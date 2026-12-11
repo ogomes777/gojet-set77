@@ -51,4 +51,4 @@ B-01 GOJET existente 401 · B-02 masters fora do pacote · B-03 autorização do
 - QA: `typecheck` ok; `vitest` 40/40; `build` ok; `validate:media` ok.
 - e2e: 57 aprovados (inclui os 8 novos de `first-ride.spec.ts`, desktop e mobile); as cinco falhas de `city-guides` (globo e navbar) e de `header Solar` no mobile **também falham no commit base** (rodado num worktree limpo), então não são regressão deste capítulo.
 - Pendências: B-06 (licença do vídeo do busto), P-08 (aparelhos reais), P-09 (manequim dos renders 01/04).
-- Publicação: preview somente, sem produção, conforme o pacote.
+- Publicação: o pacote pedia só preview, mas o usuário escolheu produção nesta execução. Deploy `dpl_Bzv1gcriY895jQm8qhyoTdi3biij` (commit `f7e8813`) no ar em https://gojet-set77.vercel.app. Conferido no site público: desktop serve o busto 2160², mobile o 1440², sem erro de página nem requisição falha. Rollback: Instant Rollback para `dpl_8heV9AzNDDDfPoGu36UBeG8paM9U`.
