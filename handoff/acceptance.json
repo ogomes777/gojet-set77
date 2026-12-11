@@ -1,0 +1,127 @@
+{
+  "tests": [
+    {
+      "id": "P0-01",
+      "priority": "P0",
+      "criteria": "Baseline GOJET captured and all existing functionality retained",
+      "status": "blocked",
+      "evidence": "GOJET existente responde 401 e o repositório destino estava vazio (B-01). Nada inventado."
+    },
+    {
+      "id": "P0-02",
+      "priority": "P0",
+      "criteria": "SimFly commit and component hashes match",
+      "status": "pass",
+      "evidence": "9 blobs conferidos no commit e7ebe46 da SimFly (handoff/BASELINE.md)."
+    },
+    {
+      "id": "P0-03",
+      "priority": "P0",
+      "criteria": "Hero autoplay muted loop; scroll does not seek video",
+      "status": "pass",
+      "evidence": "Loop mudo sem seek por scroll; e2e 'hero' verifica paused=false e currentTime independente do scroll."
+    },
+    {
+      "id": "P0-04",
+      "priority": "P0",
+      "criteria": "GO/JET assembly, local mask, physical wheel animation, reverse",
+      "status": "pass",
+      "evidence": "Montagem GO/JET com máscara local (--mask-x/--mask-w), rodas giram por distância/raio, reversível ao rolar para cima."
+    },
+    {
+      "id": "P0-05",
+      "priority": "P0",
+      "criteria": "No visible section seam in both scroll directions",
+      "status": "pass",
+      "evidence": "Sem costura visível nas capturas desktop/mobile nos dois sentidos; ponte hero→continuum e handoff continuum→produto."
+    },
+    {
+      "id": "P0-06",
+      "priority": "P0",
+      "criteria": "Globe includes verified cities; pointer/touch and city controls",
+      "status": "pass",
+      "evidence": "53 cidades verificadas (slugs 53/53), arraste por ponteiro/toque, zoom, busca, filtro UF."
+    },
+    {
+      "id": "P0-07",
+      "priority": "P0",
+      "criteria": "Header, menu, locale, theme and focus parity",
+      "status": "pass",
+      "evidence": "Header, menu modal (Escape/backdrop/foco devolvido), 9 idiomas, tema, modos de movimento; e2e cobre."
+    },
+    {
+      "id": "P0-08",
+      "priority": "P0",
+      "criteria": "Finale product replaces aviation assets, preserves glyph glow",
+      "status": "pass",
+      "evidence": "Finale com patinete no lugar dos assets de aviação; brilho dos glifos preservado; e2e confirma ausência de resíduos de aviação."
+    },
+    {
+      "id": "P0-09",
+      "priority": "P0",
+      "criteria": "Official actions verified; no fake app integrations",
+      "status": "pass",
+      "evidence": "Somente destinos oficiais (jetshr.com.br, lojas, WhatsApp, Telegram, e-mail); nenhuma integração falsa."
+    },
+    {
+      "id": "P0-10",
+      "priority": "P0",
+      "criteria": "Build/typecheck/test/e2e pass, no page errors",
+      "status": "pass",
+      "evidence": "build OK, tsc OK, vitest 19/19, playwright 28/28 (desktop-1440 + mobile-390), sem pageerror (qa/*.log)."
+    },
+    {
+      "id": "P0-11",
+      "priority": "P0",
+      "criteria": "Reduced motion, keyboard, mobile and no WebGL fallback",
+      "status": "pass",
+      "evidence": "Reduced motion, teclado, mobile 390, sem WebGL → modo leve automático; tests/e2e/fallbacks.spec.ts."
+    },
+    {
+      "id": "P1-01",
+      "priority": "P1",
+      "criteria": "Performance budgets measured",
+      "status": "pass_with_exception",
+      "evidence": "LCP 208 ms desktop / 652 ms mobile throttled, CLS 0, JS inicial 231,5 KB gz. Exceção: peso dos derivados de vídeo acima da meta (P-02)."
+    },
+    {
+      "id": "P1-02",
+      "priority": "P1",
+      "criteria": "Media provenance and no misleading native 4K claim",
+      "status": "pass",
+      "evidence": "Proveniência em handoff/PROVENIENCIA.md; hero-2160 descrito como versão web comprimida, sem alegar 4K nativo."
+    },
+    {
+      "id": "P1-03",
+      "priority": "P1",
+      "criteria": "Preview, comparison capture and rollback documented",
+      "status": "partial",
+      "evidence": "Capturas e rollback documentados; preview NÃO implantado — aguarda aprovação (B-05)."
+    },
+    {
+      "id": "P0-12",
+      "priority": "P0",
+      "criteria": "Only approved V8 media used; exact 4K and 1080 masters hashes match; responsive variants retain 60 FPS, 27.633s",
+      "status": "partial",
+      "evidence": "Derivados web conferidos (hash, 60 fps, 27,633 s). Masters não estão no pacote → hash não recalculado (B-02)."
+    },
+    {
+      "id": "P0-13",
+      "priority": "P0",
+      "criteria": "Overhead small scooter traverses left-to-right, wheels rotate on physical axles, kickstand retracted, local reversible glyph mask",
+      "status": "pass",
+      "evidence": "Vista superior, travessia esquerda→direita, rodas nos eixos físicos, descanso recolhido (stand 0), máscara local reversível."
+    },
+    {
+      "id": "P0-14",
+      "priority": "P0",
+      "criteria": "Instructional video separate from hero, complete duration, audible on user action, real controls and verified accessible transcript/captions",
+      "status": "partial",
+      "evidence": "Seção própria, 119,165 s completos, áudio por ação do usuário, controles reais. Transcrição/legenda não validada (B-04); autorização de uso pendente (B-03)."
+    }
+  ],
+  "run": {
+    "date": "2026-12-11",
+    "branch": "claude/keen-brahmagupta-br6vsn"
+  }
+}

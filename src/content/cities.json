@@ -1,0 +1,485 @@
+{
+ "asOf": "2026-12-07",
+ "checkedAt": "2026-12-11",
+ "sourceUrl": "https://jetshr.com.br/cidades/",
+ "coordinateSource": "IBGE (código municipal via servicodados.ibge.gov.br) + coordenadas da sede municipal do dataset kelvins/municipios-brasileiros (derivado do IBGE); conferido contra o mapa SVG oficial da JET (resíduo mediano 0,24 px). Centro municipal ≠ área de circulação.",
+ "cities": [
+  {
+   "name": "Anchieta",
+   "uf": "ES",
+   "ibge": 3200409,
+   "lat": -20.7955,
+   "lon": -40.6425,
+   "capital": false,
+   "slug": "anchieta"
+  },
+  {
+   "name": "Aracaju",
+   "uf": "SE",
+   "ibge": 2800308,
+   "lat": -10.9091,
+   "lon": -37.0677,
+   "capital": true,
+   "slug": "aracaju"
+  },
+  {
+   "name": "Balneário Camboriú",
+   "uf": "SC",
+   "ibge": 4202008,
+   "lat": -26.9926,
+   "lon": -48.6352,
+   "capital": false,
+   "slug": "balneario-camboriu"
+  },
+  {
+   "name": "Belém",
+   "uf": "PA",
+   "ibge": 1501402,
+   "lat": -1.4554,
+   "lon": -48.4898,
+   "capital": true,
+   "slug": "belem"
+  },
+  {
+   "name": "Belo Horizonte",
+   "uf": "MG",
+   "ibge": 3106200,
+   "lat": -19.9102,
+   "lon": -43.9266,
+   "capital": true,
+   "slug": "belo-horizonte"
+  },
+  {
+   "name": "Bertioga",
+   "uf": "SP",
+   "ibge": 3506359,
+   "lat": -23.8486,
+   "lon": -46.1396,
+   "capital": false,
+   "slug": "bertioga"
+  },
+  {
+   "name": "Blumenau",
+   "uf": "SC",
+   "ibge": 4202404,
+   "lat": -26.9155,
+   "lon": -49.0709,
+   "capital": false,
+   "slug": "blumenau"
+  },
+  {
+   "name": "Brasília",
+   "uf": "DF",
+   "ibge": 5300108,
+   "lat": -15.7795,
+   "lon": -47.9297,
+   "capital": true,
+   "slug": "brasilia"
+  },
+  {
+   "name": "Campinas",
+   "uf": "SP",
+   "ibge": 3509502,
+   "lat": -22.9053,
+   "lon": -47.0659,
+   "capital": false,
+   "slug": "campinas"
+  },
+  {
+   "name": "Campo Grande",
+   "uf": "MS",
+   "ibge": 5002704,
+   "lat": -20.4486,
+   "lon": -54.6295,
+   "capital": true,
+   "slug": "campo-grande"
+  },
+  {
+   "name": "Campos do Jordão",
+   "uf": "SP",
+   "ibge": 3509700,
+   "lat": -22.7296,
+   "lon": -45.5833,
+   "capital": false,
+   "slug": "campos-do-jordao"
+  },
+  {
+   "name": "Capão da Canoa",
+   "uf": "RS",
+   "ibge": 4304630,
+   "lat": -29.7642,
+   "lon": -50.0282,
+   "capital": false,
+   "slug": "capao-da-canoa"
+  },
+  {
+   "name": "Caraguatatuba",
+   "uf": "SP",
+   "ibge": 3510500,
+   "lat": -23.6125,
+   "lon": -45.4125,
+   "capital": false,
+   "slug": "caraguatatuba"
+  },
+  {
+   "name": "Caruaru",
+   "uf": "PE",
+   "ibge": 2604106,
+   "lat": -8.28455,
+   "lon": -35.9699,
+   "capital": false,
+   "slug": "caruaru"
+  },
+  {
+   "name": "Curitiba",
+   "uf": "PR",
+   "ibge": 4106902,
+   "lat": -25.4195,
+   "lon": -49.2646,
+   "capital": true,
+   "slug": "curitiba"
+  },
+  {
+   "name": "Florianópolis",
+   "uf": "SC",
+   "ibge": 4205407,
+   "lat": -27.5945,
+   "lon": -48.5477,
+   "capital": true,
+   "slug": "florianopolis"
+  },
+  {
+   "name": "Gramado",
+   "uf": "RS",
+   "ibge": 4309100,
+   "lat": -29.3734,
+   "lon": -50.8762,
+   "capital": false,
+   "slug": "gramado"
+  },
+  {
+   "name": "Guarapari",
+   "uf": "ES",
+   "ibge": 3202405,
+   "lat": -20.6772,
+   "lon": -40.5093,
+   "capital": false,
+   "slug": "guarapari"
+  },
+  {
+   "name": "Guaratuba",
+   "uf": "PR",
+   "ibge": 4109609,
+   "lat": -25.8817,
+   "lon": -48.5752,
+   "capital": false,
+   "slug": "guaratuba"
+  },
+  {
+   "name": "Guarujá",
+   "uf": "SP",
+   "ibge": 3518701,
+   "lat": -23.9888,
+   "lon": -46.258,
+   "capital": false,
+   "slug": "guaruja"
+  },
+  {
+   "name": "Ilhabela",
+   "uf": "SP",
+   "ibge": 3520400,
+   "lat": -23.7785,
+   "lon": -45.3552,
+   "capital": false,
+   "slug": "ilhabela"
+  },
+  {
+   "name": "Ilhéus",
+   "uf": "BA",
+   "ibge": 2913606,
+   "lat": -14.793,
+   "lon": -39.046,
+   "capital": false,
+   "slug": "ilheus"
+  },
+  {
+   "name": "Itajaí",
+   "uf": "SC",
+   "ibge": 4208203,
+   "lat": -26.9101,
+   "lon": -48.6705,
+   "capital": false,
+   "slug": "itajai"
+  },
+  {
+   "name": "Itanhaém",
+   "uf": "SP",
+   "ibge": 3522109,
+   "lat": -24.1736,
+   "lon": -46.788,
+   "capital": false,
+   "slug": "itanhaem"
+  },
+  {
+   "name": "Itapema",
+   "uf": "SC",
+   "ibge": 4208302,
+   "lat": -27.0861,
+   "lon": -48.616,
+   "capital": false,
+   "slug": "itapema"
+  },
+  {
+   "name": "Jaboatão dos Guararapes",
+   "uf": "PE",
+   "ibge": 2607901,
+   "lat": -8.11298,
+   "lon": -35.015,
+   "capital": false,
+   "slug": "jaboatao-dos-guararapes"
+  },
+  {
+   "name": "Joinville",
+   "uf": "SC",
+   "ibge": 4209102,
+   "lat": -26.3045,
+   "lon": -48.8487,
+   "capital": false,
+   "slug": "joinville"
+  },
+  {
+   "name": "Londrina",
+   "uf": "PR",
+   "ibge": 4113700,
+   "lat": -23.304,
+   "lon": -51.1691,
+   "capital": false,
+   "slug": "londrina"
+  },
+  {
+   "name": "Maceió",
+   "uf": "AL",
+   "ibge": 2704302,
+   "lat": -9.66599,
+   "lon": -35.735,
+   "capital": true,
+   "slug": "maceio"
+  },
+  {
+   "name": "Matinhos",
+   "uf": "PR",
+   "ibge": 4115705,
+   "lat": -25.8237,
+   "lon": -48.549,
+   "capital": false,
+   "slug": "matinhos"
+  },
+  {
+   "name": "Mongaguá",
+   "uf": "SP",
+   "ibge": 3531100,
+   "lat": -24.0809,
+   "lon": -46.6265,
+   "capital": false,
+   "slug": "mongagua"
+  },
+  {
+   "name": "Natal",
+   "uf": "RN",
+   "ibge": 2408102,
+   "lat": -5.79357,
+   "lon": -35.1986,
+   "capital": true,
+   "slug": "natal"
+  },
+  {
+   "name": "Osasco",
+   "uf": "SP",
+   "ibge": 3534401,
+   "lat": -23.5324,
+   "lon": -46.7916,
+   "capital": false,
+   "slug": "osasco"
+  },
+  {
+   "name": "Palhoça",
+   "uf": "SC",
+   "ibge": 4211900,
+   "lat": -27.6455,
+   "lon": -48.6697,
+   "capital": false,
+   "slug": "palhoca"
+  },
+  {
+   "name": "Paulista",
+   "uf": "PE",
+   "ibge": 2610707,
+   "lat": -7.93401,
+   "lon": -34.8684,
+   "capital": false,
+   "slug": "paulista"
+  },
+  {
+   "name": "Peruíbe",
+   "uf": "SP",
+   "ibge": 3537602,
+   "lat": -24.312,
+   "lon": -47.0012,
+   "capital": false,
+   "slug": "peruibe"
+  },
+  {
+   "name": "Porto Alegre",
+   "uf": "RS",
+   "ibge": 4314902,
+   "lat": -30.0318,
+   "lon": -51.2065,
+   "capital": true,
+   "slug": "porto-alegre"
+  },
+  {
+   "name": "Porto Belo",
+   "uf": "SC",
+   "ibge": 4213500,
+   "lat": -27.1586,
+   "lon": -48.5469,
+   "capital": false,
+   "slug": "porto-belo"
+  },
+  {
+   "name": "Praia Grande",
+   "uf": "SP",
+   "ibge": 3541000,
+   "lat": -24.0084,
+   "lon": -46.4121,
+   "capital": false,
+   "slug": "praia-grande"
+  },
+  {
+   "name": "Recife",
+   "uf": "PE",
+   "ibge": 2611606,
+   "lat": -8.04666,
+   "lon": -34.8771,
+   "capital": true,
+   "slug": "recife"
+  },
+  {
+   "name": "Ribeirão Pires",
+   "uf": "SP",
+   "ibge": 3543303,
+   "lat": -23.7067,
+   "lon": -46.4058,
+   "capital": false,
+   "slug": "ribeirao-pires"
+  },
+  {
+   "name": "Salvador",
+   "uf": "BA",
+   "ibge": 2927408,
+   "lat": -12.9718,
+   "lon": -38.5011,
+   "capital": true,
+   "slug": "salvador"
+  },
+  {
+   "name": "Santo André",
+   "uf": "SP",
+   "ibge": 3547809,
+   "lat": -23.6737,
+   "lon": -46.5432,
+   "capital": false,
+   "slug": "santo-andre"
+  },
+  {
+   "name": "São Bernardo do Campo",
+   "uf": "SP",
+   "ibge": 3548708,
+   "lat": -23.6914,
+   "lon": -46.5646,
+   "capital": false,
+   "slug": "sao-bernardo"
+  },
+  {
+   "name": "São Cristóvão",
+   "uf": "SE",
+   "ibge": 2806701,
+   "lat": -11.0084,
+   "lon": -37.2044,
+   "capital": false,
+   "slug": "sao-cristovao"
+  },
+  {
+   "name": "São José dos Campos",
+   "uf": "SP",
+   "ibge": 3549904,
+   "lat": -23.1896,
+   "lon": -45.8841,
+   "capital": false,
+   "slug": "sao-jose-dos-campos"
+  },
+  {
+   "name": "São Paulo",
+   "uf": "SP",
+   "ibge": 3550308,
+   "lat": -23.5329,
+   "lon": -46.6395,
+   "capital": true,
+   "slug": "sao-paulo"
+  },
+  {
+   "name": "Serra",
+   "uf": "ES",
+   "ibge": 3205002,
+   "lat": -20.121,
+   "lon": -40.3074,
+   "capital": false,
+   "slug": "serra"
+  },
+  {
+   "name": "Tramandaí",
+   "uf": "RS",
+   "ibge": 4321600,
+   "lat": -29.9841,
+   "lon": -50.1322,
+   "capital": false,
+   "slug": "tramandai"
+  },
+  {
+   "name": "Ubatuba",
+   "uf": "SP",
+   "ibge": 3555406,
+   "lat": -23.4332,
+   "lon": -45.0834,
+   "capital": false,
+   "slug": "ubatuba"
+  },
+  {
+   "name": "Uberlândia",
+   "uf": "MG",
+   "ibge": 3170206,
+   "lat": -18.9141,
+   "lon": -48.2749,
+   "capital": false,
+   "slug": "uberlandia"
+  },
+  {
+   "name": "Vila Velha",
+   "uf": "ES",
+   "ibge": 3205200,
+   "lat": -20.3417,
+   "lon": -40.2875,
+   "capital": false,
+   "slug": "vila-velha"
+  },
+  {
+   "name": "Xangri-lá",
+   "uf": "RS",
+   "ibge": 4323804,
+   "lat": -29.8065,
+   "lon": -50.0519,
+   "capital": false,
+   "slug": "xangri-la"
+  }
+ ]
+}

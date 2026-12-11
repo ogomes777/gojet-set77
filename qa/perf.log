@@ -1,0 +1,3 @@
+desktop {"lcp":208,"clsLoad":0,"clsAfterScroll":0,"ttfb":44,"domContentLoaded":165,}
+mobile {"lcp":652,"clsLoad":0,"clsAfterScroll":0,"ttfb":151,"domContentLoaded":637,}
+bundle {"initialJsGzipKB":231.5,"initialJsFiles":8,"cssGzipKB":12.9,"lazy3dJsGzipKB":206.1,"lazy3dFiles":5,"htmlGzipKB":14.2,"glbKB":621}

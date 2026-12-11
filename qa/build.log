@@ -1,0 +1,27 @@
+
+> gojet-set77@8.0.0 build
+> node scripts/copy-fonts.mjs && next build
+
+font BodoniModa-Variable.woff2
+font BodoniModa-Variable-Italic.woff2
+font Manrope-Variable.woff2
+font Manrope-Variable-Ext.woff2
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 27ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 183ms
+  Running TypeScript ...
+  Finished TypeScript in 2.2s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/3) ...
+✓ Generating static pages using 3 workers (3/3) in 170ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+└ ○ /_not-found
+
+
+○  (Static)  prerendered as static content
+

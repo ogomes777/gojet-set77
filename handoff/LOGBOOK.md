@@ -1,0 +1,33 @@
+# LOGBOOK
+
+## 2026-12-11 — Execução do pacote V8 (sessão única)
+**Referência:** SimFly (`ogomes777/777-labs-aviation` @ `e7ebe46`, somente leitura) · https://777-labs-aviation.vercel.app/ · pacote GOJET V8 (5 ZIPs).
+**Branch:** `claude/keen-brahmagupta-br6vsn` (repositório `ogomes777/gojet-set77` estava vazio).
+
+### Decisões (detalhe em `DECISOES.md`)
+- Port da engine SimFly (progresso por seção, portais fixos, Hermite com as mesmas keys, globo Canvas 2D, tom do header por zona).
+- Hero V8 em loop mudo, nunca ligado ao scroll; GO/JET com máscara local; patinete 3D pequeno em vista superior cruzando ←→ com rodas nos eixos reais.
+- Rig 3D próprio a partir do GLB V5 (segmentação offline), um contexto WebGL compartilhado; fallback 2D com as vistas PNG.
+- Vídeo de regras em seção própria, sem autoplay, áudio só por ação do usuário.
+- 9 idiomas, tema claro/escuro, modos Cinema/Leve/Reduzido.
+
+### Alterações
+Toda a aplicação Next.js 16 (ver `MAPA.md`): `src/app`, `src/components/**`, `src/experience/**`, `src/content/**`, `src/i18n/**`, `src/styles/**`, `public/{media,product,fonts}`, `scripts/**`, `tests/**`.
+
+### Correções feitas durante o QA
+| Problema encontrado | Correção |
+|---|---|
+| Patinete 3D pálido/lavado | NeutralToneMapping, environmentIntensity 0,55, luzes ajustadas |
+| Header não mudava de tom (lia o próprio `data-tone`) | consulta a `main [data-tone]`; `#contato` ganhou `data-tone="light"` |
+| “JET” do logo com pouco contraste no tema escuro | cor #6fb0ff |
+| Vídeo tocava em movimento reduzido (atributo `autoPlay`) | autoplay só por JS e fora do modo reduzido |
+| Patinete cobria a cópia do `#portal` | caminho mais baixo, pitch inicial 52°, largura máx. 0,24W/440 px |
+| Fonte do canvas do globo com variável CSS inválida | fonte resolvida por `getComputedStyle` |
+| vitest sem `vite` | `vite@8.4.2` como devDependency; config `.mts` |
+
+### Resultados
+- `tsc --noEmit`: ok · `next build`: ok (rota `/` estática) · vitest 19/19 · Playwright 28/28 (desktop-1440 + mobile-390) · `validate:media`: 6/6 ok.
+- Performance em `PERFORMANCE.md`; capturas em `qa/captures/` (20).
+
+### Bloqueios (detalhe em `BLOQUEIOS.md`)
+B-01 GOJET existente 401 · B-02 masters fora do pacote · B-03 autorização do vídeo de regras · B-04 transcrição não validada · B-05 preview aguardando aprovação.

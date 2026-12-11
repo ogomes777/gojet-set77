@@ -1,0 +1,9 @@
+
+ RUN  v5.1.1 /home/user/gojet-set77
+
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  02:35:46
+   Duration  178ms (import 39%, tests 29%, transform 26%, worker 7%)
+
