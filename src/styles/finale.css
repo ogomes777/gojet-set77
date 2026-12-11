@@ -131,3 +131,12 @@ html[data-motion='reduced'] .jf__wheel, html[data-motion='reduced'] .jf__front, 
 /* CJK: sem entreletra negativa e com entrelinha que não sobrepõe ideogramas */
 html:is([lang='ja'], [lang^='zh'], [lang='ko']) :is(.jf__title, .gj-section h2, .gj-cont__copy h2, .gj-cont__routes h2, .gj-pk__title, .gj-copies p) { letter-spacing: -.01em; line-height: 1.12; word-break: keep-all; }
 html:is([lang='ja'], [lang^='zh'], [lang='ko']) :is(.gj-section h2 em, .gj-cont__copy h2 em, .gj-pk__title .gj-pk__r, .gj-copies em) { font-style: normal; font-family: var(--font-sans); font-weight: 300; }
+
+/* FAQ / final: base única, entrada do céu sem corte entre capítulos. */
+.finale{background:var(--gj-paper)}
+.gj-finale-contact{position:relative;isolation:isolate;--sky-in:0;--sky-prog:0;--sky-deep:0}
+.gj-finale-contact .gj-sky{opacity:var(--sky-in,0)}
+.gj-finale-contact .gj-sky__grad{background:linear-gradient(180deg,var(--gj-paper) 0%,#dbeaf8 48%,#f3f7fb 100%)}
+html[data-theme='dark'] .gj-finale-contact .gj-sky__grad{background:linear-gradient(180deg,var(--gj-paper) 0%,#122c4a 55%,#1a3a5c 100%)}
+.gj-finale-contact .jf__stage{background:linear-gradient(180deg,transparent 0%,rgba(226,239,250,.18) 35%,rgba(255,255,255,.7) 85%)}
+html[data-theme='dark'] .gj-finale-contact .jf__stage{background:linear-gradient(180deg,transparent 0%,rgba(12,30,52,.3) 35%,rgba(10,20,36,.85) 85%)}

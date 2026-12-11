@@ -13,7 +13,7 @@ import { LANGS, initPrefs, setLang, setTheme, useLang, useM, useTheme, type Lang
 const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'ajuda', 'contato'] as const;
 const FLAGS: Record<Lang, string> = { pt: '🇧🇷', en: '🇬🇧', es: '🇪🇸', it: '🇮🇹', fr: '🇫🇷', de: '🇩🇪', ja: '🇯🇵', zh: '🇨🇳', ko: '🇰🇷' };
 const SECTION_IDS: Record<(typeof SECTIONS)[number], string[]> = {
-  produto: ['portal', 'produto'], uso: ['como-usar', 'regras'], cidades: ['rotas-preview', 'cidades'], preco: ['preco'], ajuda: ['ajuda'], contato: ['contato'],
+  produto: ['portal', 'produto'], uso: ['como-usar', 'regras'], cidades: ['rotas-preview'], preco: ['preco'], ajuda: ['ajuda'], contato: ['contato'],
 };
 
 /**
@@ -169,7 +169,7 @@ export default function SiteHeader() {
             {SECTIONS.map((s, i) => (
               <a key={s} href={`#${s}`} onClick={(e) => go(e, `#${s}`)} aria-current={current === s ? 'true' : undefined} style={{ ['--i' as string]: i } as React.CSSProperties}
                 onTouchStart={(e) => { const a = e.currentTarget; a.dataset.roll = 'true'; window.setTimeout(() => { delete a.dataset.roll; }, 900); }}>
-                <span className="sfm__dice"><span>{m.nav[s]}</span><span aria-hidden="true">{m.nav[s]}</span></span>
+                <span className="sfm__dice"><span>{s === 'ajuda' ? 'FAQ' : m.nav[s]}</span><span aria-hidden="true">{s === 'ajuda' ? 'FAQ' : m.nav[s]}</span></span>
               </a>
             ))}
           </nav>

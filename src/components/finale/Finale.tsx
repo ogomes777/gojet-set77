@@ -1,15 +1,9 @@
 'use client';
+import Help from '../sections/Help';
 import UrbanSky from './UrbanSky';
-import Parks from './Parks';
 import JetFinale from './JetFinale';
 
-/** Final contínuo: céu urbano sticky por baixo de “Estacione na sua cidade”, contato e rodapé. */
-export default function Finale() {
-  return (
-    <div className="finale">
-      <UrbanSky />
-      <section id="cidades" className="gj-parks" data-tone="light" aria-labelledby="cidades-title"><Parks /></section>
-      <JetFinale />
-    </div>
-  );
+/** FAQ junto ao final. O antigo capítulo de estacionamento não é montado. */
+export default function Finale(){
+ return <div className="finale"><Help/><div className="gj-finale-contact"><UrbanSky/><JetFinale/></div></div>;
 }

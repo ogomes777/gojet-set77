@@ -620,3 +620,20 @@ html[data-motion=reduced] .gj-product__stage{position:relative;height:75svh}
 .gj-product__stage[data-rig='2d'] .gj-product__img{left:var(--arrival-x,50%);top:var(--arrival-y,51%);transform:translate(-50%,-50%) scale(var(--arrival-scale,1));}
 .gj-product__stage[data-rig='2d'] .gj-spots{top:51%;height:70%;inset-inline:auto;left:50%;width:auto}
 .gj-product__stage[data-rig='2d'] .gj-hot__callout>i{width:clamp(12px,4vw,60px)}
+
+/* FAQ editorial integrado ao final, sem cards, linhas ou título visível. */
+.gj-section.gj-faq-end{position:relative;z-index:1;background:var(--gj-paper);color:var(--gj-ink);border:0;padding:clamp(64px,10vh,115px) var(--gutter) clamp(36px,6vh,78px);scroll-margin-top:65px}
+.gj-faq-end .gj-faq{max-width:min(100%,1050px);margin-inline:auto;border:0;display:grid;gap:clamp(6px,1.2vh,14px)}
+.gj-faq-item{border:0;min-width:0}
+.gj-faq-question{display:flex;align-items:center;justify-content:space-between;gap:26px;width:100%;min-height:48px;padding:clamp(14px,2vh,22px) 0;background:none;border:0;color:var(--gj-ink);font:500 clamp(18px,1.65vw,26px)/1.35 var(--font-sans);letter-spacing:-.025em;text-align:left;cursor:pointer;touch-action:pan-y}
+.gj-faq-plus{display:grid;place-items:center;width:30px;height:30px;flex:none;font:300 25px/1 var(--font-sans);color:var(--gj-blue);transition:transform .3s var(--ease-ui),text-shadow .25s}
+.gj-faq-item[data-open=true] .gj-faq-plus{transform:rotate(45deg);text-shadow:0 0 12px var(--gj-glow-2)}
+.gj-faq-question:focus-visible{outline:2px solid var(--gj-blue);outline-offset:5px;border-radius:5px}
+.gj-faq-answer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s var(--ease-ui),opacity .22s var(--ease-ui)}
+.gj-faq-answer>div{min-height:0;overflow:hidden}
+.gj-faq-item[data-open=true] .gj-faq-answer{grid-template-rows:1fr;opacity:1}
+.gj-faq-end .gj-faq-answer p{margin:0 42px 16px 0;max-width:68ch;font-size:clamp(14px,1.2vw,18px);line-height:1.6;color:var(--gj-ink-soft)}
+.gj-faq-end .gj-help__company{width:min(100%,1050px);max-width:none;margin:clamp(28px,5vh,55px) auto 0;font-size:12px;line-height:1.65;color:var(--gj-ink-soft)}
+@media(max-width:700px){.gj-faq-end .gj-faq{gap:5px}.gj-faq-question{gap:12px}.gj-faq-end .gj-faq-answer p{margin-right:16px}}
+html[data-motion=reduced] .gj-faq-answer,html[data-motion=reduced] .gj-faq-plus{transition:none}
+@media(prefers-reduced-motion:reduce){.gj-faq-answer,.gj-faq-plus{transition:none}}

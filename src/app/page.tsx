@@ -7,12 +7,11 @@ import Product from '@/components/sections/Product';
 import HowTo from '@/components/sections/HowTo';
 import Rules from '@/components/sections/Rules';
 import Price from '@/components/sections/Price';
-import Help from '@/components/sections/Help';
 import Finale from '@/components/finale/Finale';
 
 /**
  * Ordem dos capítulos (MAPA.md): hero → continuum (papel claro → globo das cidades) → produto → como usar + vídeo →
- * regras → preço/cupom → ajuda → final (céu urbano: estacione na sua cidade → contato + rodapé).
+ * regras → preço/cupom → final (FAQ → contato + rodapé).
  */
 export default function Page() {
   return (
@@ -29,7 +28,6 @@ export default function Page() {
         <HowTo />
         <Rules />
         <Price />
-        <Help />
         <Finale />
       </main>
     </>

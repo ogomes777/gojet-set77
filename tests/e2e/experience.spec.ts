@@ -135,7 +135,7 @@ test('links externos abrem em nova aba com rel seguro; nenhum resíduo de aviaç
 
 test('sem rolagem horizontal em nenhum ponto', async ({ page }) => {
   await openExperience(page);
-  for (const id of ['top', 'portal', 'rotas-preview', 'produto', 'como-usar', 'regras', 'preco', 'ajuda', 'cidades', 'contato']) {
+  for (const id of ['top', 'portal', 'rotas-preview', 'produto', 'como-usar', 'regras', 'preco', 'ajuda', 'contato']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded().catch(() => {});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
@@ -204,3 +204,17 @@ test('hero: dica visual recorrente nunca libera a experiência', async ({ page }
  test('portal interno da cidade abre sem sair da GOJET', async ({page})=>{await openExperience(page);await page.evaluate(()=>window.dispatchEvent(new CustomEvent('gojet:city',{detail:'anchieta'})));await expect(page.locator('.gj-city-portal:not(.gj-topic-portal)')).toBeVisible();await expect(page.locator('.gj-city-portal:not(.gj-topic-portal) h1')).toContainText('Anchieta');await expect(page).toHaveURL(/#cidade\/anchieta$/);await page.locator('.gj-city-portal:not(.gj-topic-portal) header button').first().click();await expect(page.locator('.gj-city-portal:not(.gj-topic-portal)')).not.toBeVisible();});
 
  test('V10: apresentação central e inspeção sem tooltip pré-aberto', async ({page})=>{await openExperience(page);await scrollTo(page,'produto',.62);await settle(page,1100);await expect(page.locator('#produto')).toHaveAttribute('data-inspect','false');await expect(page.locator('.gj-specs dt').last()).toHaveText('93');await scrollTo(page,'produto',.95);await settle(page,1100);await expect(page.locator('#produto')).toHaveAttribute('data-inspect','true');await expect(page.locator('.gj-hot[aria-pressed=true]')).toHaveCount(0);await scrollTo(page,'produto',.2);await settle(page,1100);await expect(page.locator('#produto')).toHaveAttribute('data-inspect','false');});
+
+test('final: somente FAQ e dados da empresa antes do contato', async ({page})=>{
+ await openExperience(page);
+ await expect(page.locator('.gj-parks,.gj-pk,.gj-channels')).toHaveCount(0);
+ await expect(page.locator('#ajuda .gj-faq-question')).toHaveCount(6);
+ await expect(page.locator('#ajuda .gj-help__company')).toContainText('54.012.434/0001-30');
+ const q=page.locator('.gj-faq-question').first();
+ await q.scrollIntoViewIfNeeded();await q.hover();
+ await expect(q).toHaveAttribute('aria-expanded','true');
+ await page.mouse.move(1,1);await expect(q).toHaveAttribute('aria-expanded','false');
+ await q.focus();await page.keyboard.press('Enter');await expect(q).toHaveAttribute('aria-expanded','true');
+ await page.keyboard.press('Escape');await expect(q).toHaveAttribute('aria-expanded','false');
+ expect(await page.evaluate(()=>!!(document.getElementById('ajuda')!.compareDocumentPosition(document.getElementById('contato')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+});

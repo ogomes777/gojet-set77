@@ -1,0 +1,2 @@
+# FAQ final
+Remove estacionamento e cards de suporte da montagem, preservando dados e componentes antigos no histórico Git. FAQ e CNPJ imediatamente antes da cena final de contato/rodapé. Hover abre temporariamente, toque/click/teclado alternam; touchmove permite prévia sem bloquear scroll. Menu aponta para #ajuda (FAQ) e cidades continua no globo. Fundo paper contínuo, céu entra gradualmente na cena de contato. Nenhuma alteração na Primeira Corrida ou nos capítulos anteriores.
