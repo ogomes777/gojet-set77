@@ -398,3 +398,78 @@ html[data-motion=reduced] .gj-cont__copy h2 .wi,html[data-motion=reduced] .gj-co
 @media(max-width:700px){.gj-cont__routes{left:6vw;top:11%;width:88vw}.gj-cont__routes h2{font-size:clamp(42px,min(12vw,8.6vh),74px);margin-bottom:10px}.gj-cont__routes .gj-cont__lede{font-size:17px;max-width:34ch;margin-bottom:10px}.gj-cont__routes .gj-cont__note{font-size:10px;line-height:1.3;margin-top:7px}.gj-cont__globe{left:0;top:49%;width:100%;height:51%}}
 html[data-motion=reduced] .gj-cont__routes h2 [data-text]::after{display:none}
 @media(prefers-reduced-motion:reduce){.gj-cont__routes h2 [data-text]::after{display:none}}
+
+
+/* V9.7 — seamless stages, constrained spherical zoom and independent controls. */
+.gj-cont__curtain{display:none}
+.gj-film video{transform:none}
+.gj-cont__paper{background:var(--gj-paper)}
+html[data-theme='dark'] .gj-cont__paper{background:var(--gj-paper)}
+.gj-cont__globe{touch-action:none;transform-origin:50% 51%}
+.gj-cont__routes,.gj-cont__path{transform-origin:68% 50%}
+.gj-cont__pearl{background:var(--gj-paper)}
+.gj-cont__routes{top:clamp(85px,17vh,180px)}
+.gj-explore__summary{font:400 12px/1.4 var(--font-sans);color:#a3b9cd}
+.gj-explore__toggle{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#ffffff2e,#16355450);box-shadow:inset 0 1px 1px #ffffff73,inset 0 -3px 6px #071a3250,0 7px 20px #0003;backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%);transition:box-shadow .25s,border-color .25s}
+.gj-explore__toggle::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 27%,#e6f9ff65 48%,#ffffff9c 51%,transparent 70%);background-size:250% 100%;opacity:0}
+.gj-explore__toggle:is(:hover,:active,:focus-visible)::before{animation:gj-arrow-glass-sweep .8s ease-out both}
+.gj-explore__toggle:is(:hover,:active,:focus-visible){box-shadow:inset 0 1px 1px #ffffffb0,0 0 20px #63c9ff40;border-color:#d5f5ff99}
+.gj-explore__toggle svg{animation:gj-search-breathe 3.4s ease-in-out infinite}
+@keyframes gj-search-breathe{0%,100%{opacity:.8}50%{opacity:1;filter:drop-shadow(0 0 4px #c4edff80)}}
+.gj-explore-dialog,.gj-guide-dialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 28px));max-height:min(75dvh,560px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid #a7c8e43d;border-radius:20px;padding:18px;color:#edf6ff;background:#0d2035f5;box-shadow:0 20px 80px #0005;scrollbar-width:thin}
+.gj-explore-dialog::backdrop,.gj-guide-dialog::backdrop{background:#030c1866;backdrop-filter:blur(5px)}
+.gj-explore-dialog__head,.gj-guide-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.gj-explore-dialog__head button,.gj-guide-dialog header button{border:0;background:none;color:inherit;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}
+.gj-explore-dialog .gj-explore__panel{padding:0;background:none;border:0;border-radius:0;backdrop-filter:none;margin:8px 0 0}
+.gj-explore-dialog .gj-explore__list{max-height:min(36dvh,290px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.gj-explore-dialog .gj-explore__fields{grid-template-columns:minmax(0,1fr) minmax(0,100px)}
+.gj-explore-dialog .gj-explore__fields :is(input,select){font-size:13px;padding:0 8px}
+.gj-explore-dialog .gj-explore__card{margin:0;padding:10px 36px 10px 10px;border-radius:10px}
+.gj-explore-dialog .gj-explore__card strong{font-size:16px}
+.gj-explore-dialog .gj-explore__card small{display:none}
+.gj-guide-dialog{width:min(620px,calc(100vw - 28px));background:var(--gj-paper);color:var(--gj-ink)}
+.gj-guide-dialog h3{margin:0;font-size:22px;font-weight:500}
+.gj-guide-dialog ol{padding-left:22px;display:grid;gap:14px}
+.gj-guide-dialog p{font-size:13px;color:var(--gj-ink-soft)}
+/* Product — the scene has no independent rectangular background. */
+.gj-product{background:var(--gj-paper);--product-accent:#827053;--product-glow:#ead7b3}
+html[data-theme='dark'] .gj-product{--product-accent:#d0bd99;--product-glow:#fff1d4}
+.gj-product__stage,html[data-theme='dark'] .gj-product__stage{background:transparent;border:0;border-radius:0;box-shadow:none}
+.gj-product__stage::after{opacity:.65}
+.gj-product h2 em,.gj-specs dt{color:var(--product-accent)}
+.gj-product h2 .wi,.gj-howto h2 .wi{background:linear-gradient(110deg,currentColor 0%,currentColor 35%,#a48a63 44%,#e2ccaa 50%,#fff4dc 52%,#b49a75 56%,currentColor 65%,currentColor 100%);background-size:300% 100%;background-position:calc(100% - var(--product-sweep,var(--howto-sweep,0))*100%) 50%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.gj-product__model{margin-bottom:30px}
+.gj-hot > span.gj-hot__info{position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);display:block;text-align:left;width:clamp(130px,14vw,205px);height:auto;padding:9px 12px;border-radius:10px;color:var(--gj-ink);background:color-mix(in srgb,var(--gj-paper) 94%,transparent);box-shadow:0 5px 20px #071a3210;font:400 12px/1.45 var(--font-sans);pointer-events:none;z-index:3}
+.gj-hot > span.gj-hot__info[data-side=left]{left:auto;right:calc(100% + 5px)}
+.gj-hot__info strong,.gj-hot__info small{display:block;font-size:inherit}
+.gj-hot__info strong{font-weight:650;margin-bottom:4px}
+.gj-hot[aria-pressed=true]{z-index:3}
+/* Instructional film and unboxed sequential steps. */
+.gj-howto{padding:0 var(--gutter);height:300svh;background:var(--gj-paper)}
+.gj-howto__sticky{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(75px,11vh,115px) 0 22px;max-width:1440px;margin:auto}
+.gj-howto__sticky .gj-section__head{margin-bottom:clamp(14px,3vh,32px)}
+.gj-howto__sticky h2{font-size:clamp(38px,5.4vw,90px);margin:0}
+.gj-howto h2 em{color:#827053}
+.gj-howto__layout{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(20px,4vw,70px);align-items:center}
+.gj-howto .gj-steps{display:grid;grid-template-columns:1fr;gap:clamp(10px,2vh,23px);margin:0}
+.gj-howto .gj-step{padding:0;opacity:var(--step-alpha,.6);background:none;border:0;border-radius:0}
+.gj-howto .gj-step h3{font-size:clamp(17px,1.55vw,25px);font-weight:500;margin-bottom:4px}
+.gj-howto .gj-step p{font-size:clamp(12px,1.02vw,16px)}
+.gj-step__progress{display:block;width:75px;height:2px;background:var(--gj-line);margin-top:10px}
+.gj-step__progress i{display:block;height:100%;background:#a48a63;transform:scaleX(var(--step-progress,0));transform-origin:left}
+.gj-howto .gj-video{width:100%;max-width:none;min-width:0}
+.gj-howto .gj-video__frame{border-radius:14px;box-shadow:none}
+.gj-howto .gj-video__frame video{display:block;object-fit:contain}
+.gj-video__controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.gj-video__controls button{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--gj-ink);cursor:pointer}
+.gj-video__controls svg{width:21px;height:21px}
+.gj-guide-link{border:0;background:none;padding:12px 0;color:var(--gj-ink);font:500 14px/1.4 var(--font-sans);cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.gj-howto .gj-section__more{margin:12px 0 0}
+@media(max-width:700px){
+ .gj-cont__routes{top:10%;width:88vw}.gj-cont__routes h2{font-size:clamp(34px,min(10.4vw,6.5vh),56px);margin-bottom:8px}.gj-cont__routes .gj-cont__lede{font-size:14px;line-height:1.28;margin-bottom:8px}.gj-cont__routes .gj-cont__note{font-size:10px;max-width:38ch}.gj-cont__globe{top:47%;height:50%;left:8%;width:84%}
+ .gj-hot > span.gj-hot__info{width:125px;padding:7px 8px;font-size:10px}
+ .gj-howto{height:auto;padding:80px var(--gutter)}.gj-howto__sticky{position:relative;min-height:0;padding:0}.gj-howto__layout{display:flex;flex-direction:column;gap:22px;align-items:stretch}.gj-howto .gj-video{order:-1}.gj-howto .gj-step{opacity:1}.gj-step__progress i{transform:scaleX(1)}.gj-howto .gj-steps{gap:18px}
+}
+@media(max-height:720px) and (min-width:701px){.gj-howto__sticky{padding-top:74px}.gj-howto__sticky h2{font-size:clamp(38px,4.5vw,68px)}.gj-howto .gj-steps{gap:10px}.gj-howto .gj-video__frame{max-height:47vh}.gj-cont__routes{top:13%}}
+html[data-motion=reduced] .gj-howto{height:auto}html[data-motion=reduced] .gj-howto__sticky{position:relative}
+@media(prefers-reduced-motion:reduce){.gj-howto{height:auto}.gj-howto__sticky{position:relative}.gj-explore__toggle svg{animation:none}.gj-product h2 .wi,.gj-howto h2 .wi{background:none;-webkit-text-fill-color:currentColor}}

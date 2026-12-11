@@ -88,6 +88,7 @@ export default function Continuum() {
       const exit = reduced ? clamp(n.top / H) : 1 - uncover;
       el.style.setProperty('--world-recede', String(mix(1,.24,recede)));
       const bridging = handoff > 0;
+      if(bridging && !reduced) next.style.setProperty('--product-arrival',String(ramp(handoff,.55,1)));
       if(bridging && globeUi.get().open) globeUi.set({open:false});
       el.dataset.handoff = String(bridging);
       if (optical.current) { optical.current.style.opacity = String(ramp(handoff, 0.48, 0.66) * (1 - ramp(handoff, 0.72, 0.79)) * 0.12); optical.current.style.setProperty('--light-x', `${mix(130, 43, ramp(handoff, 0.48, 0.79))}%`); }
@@ -99,9 +100,7 @@ export default function Continuum() {
       // The film remains visible above it until the next chapter occupies the viewport.
       el.style.setProperty('--curtain-edge', `${Math.max(0,a.top)}px`);
       el.style.setProperty('--curtain-alpha', String(reduced ? 0 : a.top > 0 ? Math.sin(Math.PI * entry) : 0));
-      el.style.clipPath = 'none';
-      el.style.zIndex = a.top > 0 ? '20' : '40';
-      d.style.setProperty('--hero-lift', `${Math.max(0, a.top)}px`);
+      el.style.clipPath = a.top > 0 ? `inset(${Math.min(H,a.top)}px 0 0 0)` : 'none';
       el.style.visibility = 'visible'; el.style.opacity = String(exit); el.inert = false; el.dataset.visible = 'true';
       if (a.top <= 1) d.dataset.gjZone = handoff >= 0.79 ? 'light' : dark > 0.55 ? 'dark' : 'light';
       else if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
@@ -146,6 +145,7 @@ export default function Continuum() {
       } else pose.current = null;
       if (want3d && !rig.failed) rig.kick(); else applyPoseToImage(sprite.current, pose.current);
 
+      if(svg.current)svg.current.style.transform = `scale(${mix(1,.24,recede)})`;
       const lineAlpha = reduced ? 0 : Math.max(ramp(p, 0.015, 0.15), .45 * entry) * spaceExit;
       const wipe = ramp(p, 0.65, 0.88), finishWipe = ramp(p, 0.88, 1);
       const shortTail = Math.min(distance, Math.min(W, H) * 0.19);
@@ -157,7 +157,7 @@ export default function Continuum() {
       setDash(trail.current, tailStart, t - tailStart, lineAlpha * mix(1, 0.66, ramp(p, 0.54, 0.91)) * (1 - ramp(g, 0.7, 1)));
       setDash(ahead.current, t, leading, lineAlpha * mix(0.18, 0.9, ramp(p, 0.43, 0.84)) * (1-ramp(g,.08,.3)));
 
-      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
+      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.clipPath = `circle(${Math.min(canvas.current.clientWidth,canvas.current.clientHeight)*.50}px at 50% 51%)`; canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
       if (globeCopy.current) {
         const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.style.transform = `scale(${mix(1,.24,recede)})`; box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
         const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
@@ -196,6 +196,7 @@ export default function Continuum() {
     const onDown = (e: PointerEvent) => { if(!inside(e))return; drag = { x: e.clientX, y: e.clientY, a: view.current.ta, t: view.current.tt, z:view.current.tz, moved: false, id: e.pointerId }; };
     const onMove = (e: PointerEvent) => {
       const r = c.getBoundingClientRect();
+      if (!drag && !inside(e)) { if(gs.current.hover>=0){gs.current.hover=-1;paint();}return; }
       if (!drag) { const i = pick(projected.current, e.clientX - r.left, e.clientY - r.top, 12); if (i !== gs.current.hover) { gs.current.hover = i; c.style.cursor = i >= 0 ? 'pointer' : 'grab'; paint(); } return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
