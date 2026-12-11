@@ -1,35 +1,50 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useM } from '@/i18n';
-import { clamp, isReduced } from '@/experience/motion';
+import { clamp, ramp, isReduced } from '@/experience/motion';
 import Words from '../Words';
 import VideoPlayer from './VideoPlayer';
 
 export default function HowTo() {
   const m=useM();
   const section=useRef<HTMLElement>(null), steps=useRef<HTMLOListElement>(null), guide=useRef<HTMLDialogElement>(null);
+  const head=useRef<HTMLElement>(null), film=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    let frame=0;
-    const draw=()=>{frame=0;const el=section.current, list=steps.current;if(!el||!list)return;
-      const r=el.getBoundingClientRect(), stage=el.querySelector<HTMLElement>('.gj-howto__sticky');
-      const span=Math.max(1,r.height-(stage?.offsetHeight||innerHeight));
-      const p=isReduced()?1:clamp(-r.top/span);
-      Array.from(list.children).forEach((node,i)=>{const li=node as HTMLElement;const bounds=li.getBoundingClientRect();const f=isReduced()?1:innerWidth<=700?clamp((innerHeight*.83-bounds.top)/(Math.max(1,bounds.height)+innerHeight*.18)):clamp(p*4-i);
-        li.style.setProperty('--step-progress',String(f));li.style.setProperty('--step-alpha',String(isReduced()?1:.42+.58*clamp(f*3+.18)));});
-      el.style.setProperty('--howto-sweep',String(p));
+    let frame=0, last='';
+    const draw=()=>{frame=0;const el=section.current,list=steps.current,stage=el?.querySelector<HTMLElement>('.gj-howto__sticky');if(!el||!list||!stage||!head.current||!film.current)return;
+      const r=el.getBoundingClientRect(), reduced=isReduced();
+      const span=Math.max(1,r.height-stage.offsetHeight);
+      const p=clamp(-r.top/span), arrival=clamp((innerHeight-r.top)/(innerHeight*.6));
+      const title=reduced?1:ramp(arrival,0,.8)*(1-ramp(p,.12,.22));
+      const video=reduced?1:ramp(p,.19,.30);
+      const t=clamp((p-.32)/.63)*4;
+      const active=Math.min(3,Math.floor(t));
+      const phase=reduced?'all':p<.19?'title':'film';
+      head.current.style.opacity=String(title);head.current.style.transform=reduced?'none':`translateY(${(1-title)*-18}px)`;
+      film.current.style.opacity=String(video);film.current.style.transform=reduced?'none':`translateY(${(1-video)*20}px)`;
+      film.current.inert=!reduced&&video<.75;
+      Array.from(list.children).forEach((node,i)=>{const li=node as HTMLElement;const f=reduced?1:clamp(t-i);
+        const visible=reduced?1:i===active?ramp(p,.30,.34)*(i===0?1:ramp(f,0,.075)):0;
+        li.style.setProperty('--step-progress',String(f));li.style.setProperty('--step-alpha',String(visible));
+        li.setAttribute('aria-hidden',String(!reduced&&i!==active));
+      });
+      el.style.setProperty('--howto-sweep',String(reduced?1:Math.max(arrival*.38,ramp(p,0,.17))));
+      el.dataset.phase=phase;el.dataset.step=String(active);
+      if(last!==phase){last=phase;window.dispatchEvent(new Event('gojet:howto-phase'));}
     };
     const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};queue();
     addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
-    return()=>{cancelAnimationFrame(frame);removeEventListener('scroll',queue);removeEventListener('resize',queue);};
+    const mq=matchMedia('(prefers-reduced-motion: reduce)');mq.addEventListener('change',queue);
+    return()=>{cancelAnimationFrame(frame);removeEventListener('scroll',queue);removeEventListener('resize',queue);mq.removeEventListener('change',queue);};
   },[]);
   return <section ref={section} id="como-usar" className="gj-section gj-howto" data-tone="light" aria-labelledby="como-usar-title">
     <div className="gj-howto__sticky">
-      <header className="gj-section__head"><h2 id="como-usar-title" data-focus-target tabIndex={-1}><Words>{m.howto.t1}</Words> <em><Words offset={2}>{m.howto.t2}</Words></em></h2></header>
-      <div className="gj-howto__layout">
-        <ol ref={steps} className="gj-steps">{m.howto.steps.map((s,i)=><li key={i} className="gj-step"><h3>{s.t}</h3><p>{s.d}</p><span className="gj-step__progress" aria-hidden="true"><i/></span></li>)}</ol>
+      <header ref={head} className="gj-section__head"><h2 id="como-usar-title" data-focus-target tabIndex={-1}><Words>{m.howto.t1}</Words> <em><Words offset={2}>{m.howto.t2}</Words></em></h2></header>
+      <div ref={film} className="gj-howto__layout">
         <VideoPlayer/>
+        <ol ref={steps} className="gj-steps">{m.howto.steps.map((s,i)=><li key={i} className="gj-step"><h3>{s.t}</h3><p>{s.d}</p><span className="gj-step__progress" aria-hidden="true"><i/></span></li>)}</ol>
+        <p className="gj-section__more"><button type="button" className="gj-guide-link" onClick={()=>guide.current?.showModal()}>{m.howto.more}</button></p>
       </div>
-      <p className="gj-section__more"><button type="button" className="gj-guide-link" onClick={()=>guide.current?.showModal()}>{m.howto.more}</button></p>
     </div>
     <dialog ref={guide} className="gj-guide-dialog" aria-label={m.howto.more}><header><h3>{m.howto.more}</h3><button type="button" aria-label={m.header.close} onClick={()=>guide.current?.close()}>×</button></header><ol>{m.howto.ten.map((step,i)=><li key={i}>{step}</li>)}</ol></dialog>
   </section>;

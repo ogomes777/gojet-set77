@@ -97,17 +97,23 @@ test('globo: busca sem acento, centraliza a cidade e abre a página oficial', as
   expect(await page.locator('.gj-explore__list button').count()).toBeGreaterThan(3);
 });
 
-test('vídeo instrucional: sem autoplay; som só após ação do usuário', async ({ page }) => {
+test('produto: números revertem com o scroll', async ({ page }) => {
   await openExperience(page);
-  await page.locator('#como-usar').scrollIntoViewIfNeeded(); await settle(page, 800);
-  const v = page.locator('.gj-video video');
-  await expect(v).toHaveAttribute('preload', 'none');
-  expect(await v.evaluate((el: HTMLVideoElement) => el.paused && !el.autoplay)).toBe(true);
-  await page.locator('.gj-video__play').click();
-  await page.waitForFunction(() => { const el = document.querySelector<HTMLVideoElement>('.gj-video video'); return !!el && !el.paused && el.currentTime > 0; }, null, { timeout: 15000 });
-  expect(await v.evaluate((el: HTMLVideoElement) => el.muted)).toBe(false);
-  await page.locator('.gj-video__tbtn').click();
-  await expect(page.locator('#gj-ten li')).toHaveCount(10);
+  const pos=async(f:number)=>page.evaluate(f=>{const el=document.getElementById('produto')!;window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*f);},f);
+  await pos(.9);await settle(page,400);await expect(page.locator('.gj-specs dt')).toHaveText(['0','0','0']);
+  await pos(.2);await settle(page,400);await expect(page.locator('.gj-specs dt')).toHaveText(['25','20','100']);
+  await pos(.9);await settle(page,400);await expect(page.locator('.gj-specs dt')).toHaveText(['0','0','0']);
+});
+test('vídeo instrucional: título, filme mudo e passos reversíveis', async ({ page }) => {
+  await openExperience(page);
+  await scrollTo(page,'como-usar',0);await settle(page);await expect(page.locator('#como-usar')).toHaveAttribute('data-phase','title');
+  await scrollTo(page,'como-usar',.42);await settle(page);await expect(page.locator('#como-usar')).toHaveAttribute('data-step','0');
+  const v=page.locator('.gj-video video');
+  await expect(v).toHaveJSProperty('muted',true);await expect(v).toHaveJSProperty('loop',true);
+  await scrollTo(page,'como-usar',.88);await settle(page);await expect(page.locator('#como-usar')).toHaveAttribute('data-step','3');
+  await scrollTo(page,'como-usar',.42);await settle(page);await expect(page.locator('#como-usar')).toHaveAttribute('data-step','0');
+  await expect(page.locator('.gj-video__controls button')).toHaveCount(2);
+  await expect(page.locator('.gj-video__fullscreen')).toBeVisible();
 });
 
 test('cupom: cópia mostra confirmação real (ou falha honesta)', async ({ page, context, browserName }) => {

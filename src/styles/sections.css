@@ -483,3 +483,50 @@ html:has(.gj-explore-dialog[open]),html:has(.gj-guide-dialog[open]){overflow-y:h
 @media(max-width:700px){.gj-howto .gj-step{opacity:var(--step-alpha,1)}.gj-step__progress i{transform:scaleX(var(--step-progress,0))}}
 html[data-motion=reduced] .gj-howto .gj-step{opacity:1}html[data-motion=reduced] .gj-step__progress i{transform:scaleX(1)}
 @media(prefers-reduced-motion:reduce){.gj-howto .gj-step{opacity:1}.gj-step__progress i{transform:scaleX(1)}}
+
+
+/* V9.8 — GOJET palette only, unclipped product and reversible instructional film. */
+.gj-product{--product-accent:var(--gj-blue);--product-glow:var(--gj-glow-3);overflow:visible;padding-block:clamp(80px,12vh,140px)}
+html[data-theme='dark'] .gj-product{--product-accent:var(--gj-blue);--product-glow:var(--gj-glow-3)}
+.gj-product__grid{max-width:1580px;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(14px,2.8vw,48px)}
+.gj-product__copy h2{font-size:clamp(52px,7.8vw,130px);line-height:.96;margin-bottom:24px}
+.gj-product__model{font-size:clamp(16px,1.35vw,23px);margin-bottom:clamp(24px,4vh,44px)}
+.gj-specs{gap:clamp(16px,3vw,48px)}
+.gj-specs dt{font-size:clamp(48px,6.1vw,100px);font-variant-numeric:tabular-nums;color:var(--gj-blue)}
+.gj-specs dd{font-size:clamp(12px,1.05vw,17px)}
+.gj-product__stage{height:min(84svh,900px);overflow:visible;min-width:0}
+.gj-product__stage::after{bottom:6%;opacity:.2}
+.gj-hot[aria-pressed=true]>span.gj-hot__info{transform:translateY(-50%);background:color-mix(in srgb,var(--gj-paper) 90%,transparent);box-shadow:none}
+.gj-product h2 em,.gj-howto h2 em{color:var(--gj-blue)}
+.gj-product h2 .wi,.gj-howto h2 .wi{background-image:linear-gradient(110deg,currentColor 0%,currentColor 35%,#1269d7 44%,#63c9ff 50%,#d5f5ff 52%,#247be2 56%,currentColor 65%,currentColor 100%)}
+.gj-howto{height:480svh;padding:0 var(--gutter);background:var(--gj-paper)}
+.gj-howto__sticky{height:100svh;min-height:0;padding:0;position:sticky;top:0;max-width:1600px;display:grid;place-items:center}
+.gj-howto__sticky>.gj-section__head{position:absolute;inset:0;display:grid;place-items:center;max-width:none;margin:0;padding:clamp(70px,10vh,110px) 0 30px;pointer-events:none}
+.gj-howto__sticky>.gj-section__head h2{text-align:center;font-size:clamp(52px,8.2vw,142px);line-height:.95;max-width:15ch;margin:0}
+.gj-howto__sticky>.gj-section__head h2 em{display:block}
+.gj-howto__layout{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(9px,1.6vh,18px);width:100%;padding:clamp(70px,10vh,100px) 0 15px;opacity:0;pointer-events:auto}
+.gj-howto .gj-video{width:min(100%,1100px,calc(49svh * 16 / 9));max-width:none;order:0}
+.gj-howto .gj-video__frame{border-radius:12px;max-height:none;aspect-ratio:16/9}
+.gj-howto .gj-steps{width:min(100%,880px);display:grid;grid-template-columns:1fr;gap:0;text-align:center;margin:0;min-height:104px;align-items:start}
+.gj-howto .gj-step{grid-area:1/1;opacity:var(--step-alpha,0);padding:0;pointer-events:none;transform:translateY(calc((1 - var(--step-alpha,0))*9px))}
+.gj-howto .gj-step h3{font-size:clamp(23px,2.2vw,38px);font-weight:500;letter-spacing:-.04em;margin:0 0 5px}
+.gj-howto .gj-step p{font-size:clamp(14px,1.2vw,19px);max-width:56ch;margin:auto}
+.gj-step__progress{width:clamp(75px,10vw,145px);margin:12px auto 0;background:var(--gj-line)}
+.gj-step__progress i{background:var(--gj-blue);transform:scaleX(var(--step-progress,0))}
+.gj-howto .gj-section__more{margin:0;text-align:center}
+.gj-guide-link{padding:5px 0;font-size:12px;color:var(--gj-ink-soft)}
+.gj-video__controls{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:10px;margin:0;pointer-events:none}
+.gj-video__controls button,.gj-video__fullscreen{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff65;border-radius:50%;color:#fff;background:#09152545;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff60;cursor:pointer;pointer-events:auto;transition:opacity .2s,background .2s}
+.gj-video__controls svg,.gj-video__fullscreen svg{width:20px;height:20px;filter:drop-shadow(0 1px 3px #0008)}
+.gj-video__frame[data-started=true] .gj-video__controls button{opacity:.48}
+.gj-video__frame:is(:hover,:focus-within) .gj-video__controls button,.gj-video__controls button:is(:focus-visible,:active){opacity:1;background:#09152580}
+.gj-video__fullscreen{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border:0;background:#09152555;border-radius:9px}
+@media(max-width:900px){.gj-product__grid{grid-template-columns:1fr}.gj-product__stage{height:min(65svh,640px);order:0}.gj-product__copy h2{font-size:clamp(46px,10vw,92px)}}
+@media(max-width:700px){.gj-product__stage{height:min(61svh,520px)}.gj-specs dt{font-size:clamp(44px,12vw,65px)}.gj-howto{height:430svh;padding:0 var(--gutter)}.gj-howto__sticky{position:sticky;height:100svh;min-height:0}.gj-howto__sticky>.gj-section__head h2{font-size:clamp(45px,12vw,75px)}.gj-howto__layout{gap:18px}.gj-howto .gj-video{order:0;width:100%}.gj-howto .gj-steps{min-height:125px;gap:0}.gj-video__frame[data-started=true] .gj-video__controls button{opacity:.8}}
+html[data-motion=reduced] .gj-howto{height:auto;padding:90px var(--gutter)}
+html[data-motion=reduced] .gj-howto__sticky{position:relative;height:auto;display:block}
+html[data-motion=reduced] .gj-howto__sticky>.gj-section__head{position:relative;display:block;padding:0;margin-bottom:24px;opacity:1!important;transform:none!important}
+html[data-motion=reduced] .gj-howto__layout{opacity:1!important;transform:none!important;padding:0}
+html[data-motion=reduced] .gj-howto .gj-step{grid-area:auto;opacity:1;transform:none}
+html[data-motion=reduced] .gj-howto .gj-steps{gap:20px}
+@media(prefers-reduced-motion:reduce){.gj-howto{height:auto;padding:90px var(--gutter)}.gj-howto__sticky{position:relative;height:auto;display:block}.gj-howto__sticky>.gj-section__head{position:relative;display:block;padding:0;margin-bottom:24px;opacity:1!important;transform:none!important}.gj-howto__layout{opacity:1!important;transform:none!important;padding:0}.gj-howto .gj-step{grid-area:auto;opacity:1;transform:none}.gj-howto .gj-steps{gap:20px}}

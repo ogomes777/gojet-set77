@@ -26,6 +26,7 @@ class Rig {
   private wheels: { f?: import('three').Object3D; r?: import('three').Object3D; s?: import('three').Object3D } = {};
   private glow: import('three').MeshStandardMaterial[] = [];
   private length = 1.15; private center = [0, 0.45, 0];
+  private bounds: [number,number,number][] = [];
   private canvas?: HTMLCanvasElement;
   private current?: Host;
   private raf = 0; private last = '';
@@ -75,6 +76,7 @@ class Rig {
           }
         });
         const box = new three.Box3().setFromObject(model);
+        this.bounds = []; for (const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) this.bounds.push([x,y,z]);
         this.length = box.max.x - box.min.x;
         this.center = [(box.max.x + box.min.x) / 2, (box.max.y + box.min.y) / 2, (box.max.z + box.min.z) / 2];
         model.position.set(-this.center[0], -this.center[1], -this.center[2]);
@@ -109,6 +111,20 @@ class Rig {
     const X = pose.x + x * s, Y = pose.y - y * s, Z = z * s;
     const D = H / 2 / Math.tan((FOV * Math.PI) / 360), k = D / (D - Z);
     return { x: W / 2 + (X - W / 2) * k, y: H / 2 + (Y - H / 2) * k, front: Z };
+  }
+
+  /** Fit the complete projected model at the current yaw; never crop the wheels or handlebars. */
+  fitProduct(pose: Pose, W: number, H: number): Pose {
+    if (!this.bounds.length || W<2 || H<2) return pose;
+    const px=Math.max(22,W*.055),py=Math.max(24,H*.065);
+    let lo=0,hi=pose.width;
+    for(let i=0;i<13;i++){
+      const width=(lo+hi)/2;
+      const q={...pose,width};
+      const fits=this.bounds.every(a=>{const p=this.project(q,a,W,H);return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=px&&p.x<=W-px&&p.y>=py&&p.y<=H-py;});
+      if(fits)lo=width;else hi=width;
+    }
+    return {...pose,width:Math.max(1,lo)};
   }
 
   register(el: HTMLElement, pose: () => Pose | null, priority = 0) {

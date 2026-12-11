@@ -25,8 +25,25 @@ export default function Product() {
   const sec = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), spotsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SpotKey>('bar');
   const [use3d, setUse3d] = useState(false);
-  const [counts,setCounts]=useState([0,0,0]);
-  useEffect(()=>{const el=sec.current;if(!el)return;let frame=0;const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();const start=performance.now();const tick=(now:number)=>{const t=isReduced()?1:clamp((now-start)/850);setCounts([PRODUCT.factoryKmh,PRODUCT.limitKmh,PRODUCT.maxKg].map(n=>Math.round(n*(1-Math.pow(1-t,3)))));if(t<1)frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);},{threshold:.18});io.observe(el);return()=>{io.disconnect();cancelAnimationFrame(frame);};},[]);
+  const numbers=useRef<HTMLDListElement>(null);
+  // Absolute scroll position is the target. Short interpolation lets fast wheel jumps
+  // still show a rapid count; scrolling back reverses and resets it.
+  useEffect(()=>{
+    const el=sec.current, list=numbers.current;if(!el||!list)return;
+    const max=[PRODUCT.factoryKmh,PRODUCT.limitKmh,PRODUCT.maxKg];
+    const nodes=Array.from(list.querySelectorAll('dt'));
+    let frame=0,current=0,from=0,target=-1,start=0;
+    const paint=(f:number)=>nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*f));if(n.textContent!==v)n.textContent=v;});
+    const tick=(now:number)=>{frame=0;const t=clamp((now-start)/250);current=mix(from,target,1-Math.pow(1-t,2));paint(current);if(t<1)frame=requestAnimationFrame(tick);};
+    const read=()=>{const r=el.getBoundingClientRect(),h=innerHeight;
+      const next=isReduced()?1:ramp((h-r.top)/h,.24,.57)*(1-ramp(-r.bottom/h,-.38,-.05));
+      if(Math.abs(next-target)<.0001)return;
+      if(frame)cancelAnimationFrame(frame);frame=0;from=current;target=next;start=performance.now();
+      if(isReduced()){current=target;paint(current);}else frame=requestAnimationFrame(tick);
+    };
+    read();addEventListener('scroll',read,{passive:true});addEventListener('resize',read);addEventListener('gojet:hero-unlocked',read);
+    return()=>{cancelAnimationFrame(frame);removeEventListener('scroll',read);removeEventListener('resize',read);removeEventListener('gojet:hero-unlocked',read);};
+  },[]);
   const yaw = useRef(Math.PI + 0.62), drag = useRef<{ x: number; y: number; yaw: number; moved: boolean; id: number } | null>(null);
   const pose = useRef<Pose | null>(null);
   useEffect(() => {
@@ -42,8 +59,9 @@ export default function Product() {
       const p = isReduced() ? 1 : clamp((innerHeight - sr.top) / (innerHeight + sr.height * 0.35));
       const intro = ramp(p, 0.15, 0.7);
       section.style.setProperty('--product-sweep',String(intro));
-      const width = Math.min(W * 0.9, H * 1.1);
-      const ph: Pose = { x: W * 0.5, y: H * mix(0.62, 0.55, intro), width: width * mix(0.86, 1, intro), pitch: mix(30, 12, intro), yaw: yaw.current + (1 - intro) * 0.9, distance: (1 - intro) * 900, stand: 1, light: ramp(p, 0.4, 0.8), opacity: 1 };
+      const width = Math.min(W * 1.25, H * 1.12);
+      const raw: Pose = { x: W * 0.5, y: H * 0.5, width: width * mix(0.86, 1, intro), pitch: mix(30, 12, intro), yaw: yaw.current + (1 - intro) * 0.9, distance: (1 - intro) * 900, stand: 1, light: ramp(p, 0.4, 0.8), opacity: 1 };
+      const ph = rig.fitProduct(raw,W,H);
       pose.current = onScreen ? ph : null;
       if (want3d && rig.ready) {
         rig.kick();
@@ -81,10 +99,10 @@ export default function Product() {
         <div className="gj-product__copy">
           <h2 id="produto-title" data-focus-target tabIndex={-1}><Words>{m.product.t1}</Words> <em><Words offset={2}>{m.product.t2}</Words></em></h2>
           <p className="gj-product__model">{m.product.model}</p>
-          <dl className="gj-specs">
-            <div><dt>{counts[0]}</dt><dd>{m.product.spec1}</dd></div>
-            <div><dt>{counts[1]}</dt><dd>{m.product.spec2}</dd></div>
-            <div><dt>{counts[2]}</dt><dd>{m.product.spec3}</dd></div>
+          <dl ref={numbers} className="gj-specs">
+            <div><dt>{0}</dt><dd>{m.product.spec1}</dd></div>
+            <div><dt>{0}</dt><dd>{m.product.spec2}</dd></div>
+            <div><dt>{0}</dt><dd>{m.product.spec3}</dd></div>
           </dl>
 
         </div>
