@@ -5,6 +5,12 @@ const scrollTo = (page: Page, id: string, f: number) => page.evaluate(([id, f]) 
   window.scrollTo(0, top + Math.max(0, el.offsetHeight - innerHeight) * (f as number));
 }, [id, f] as const);
 const settle = (page: Page, ms = 400) => page.waitForTimeout(ms);
+const openExperience = async (page: Page) => {
+  await scrollTo(page, 'top', 1);
+  await page.locator('.gj-advance').click();
+  await expect(page.locator('html')).toHaveAttribute('data-gj-hero-unlocked', 'true');
+  await page.waitForFunction(() => Math.abs(document.getElementById('portal')!.getBoundingClientRect().top) < 3);
+};
 
 test.beforeEach(async ({ page }) => { await page.goto('/?lang=pt'); await settle(page, 800); });
 
@@ -14,7 +20,7 @@ test('hero: filme V8 em autoplay, mudo, loop, inline — e o scroll NUNCA busca 
   await expect(v).toHaveJSProperty('loop', true);
   await expect(v).toHaveJSProperty('playsInline', true);
   const src = await v.evaluate((el: HTMLVideoElement) => el.currentSrc || el.src);
-  expect(src).toMatch(/hero-(720|1080)\.mp4$/);
+  expect(src).toMatch(/hero-(720|1080|2160)\.mp4$/);
   await page.evaluate(() => { const el = document.querySelector('#top video')!; (window as unknown as { seeks: number }).seeks = 0; el.addEventListener('seeking', () => { (window as unknown as { seeks: number }).seeks++; }); });
   for (const f of [0.1, 0.2, 0.4, 0.15, 0.05, 0.3]) { await scrollTo(page, 'top', f); await settle(page, 150); }
   expect(await page.evaluate(() => (window as unknown as { seeks: number }).seeks)).toBe(0);
@@ -22,11 +28,11 @@ test('hero: filme V8 em autoplay, mudo, loop, inline — e o scroll NUNCA busca 
   expect(await v.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
 });
 
-test('hero: marca e cópias são reversíveis (mesmo estado descendo e subindo)', async ({ page }) => {
-  const read = () => page.evaluate(() => { const f = document.querySelector<HTMLElement>('.gj-film')!; return [f.style.getPropertyValue('--title-alpha'), f.style.getPropertyValue('--go-x'), (document.querySelector('.gj-copies p') as HTMLElement).style.opacity]; });
-  await scrollTo(page, 'top', 0.11); await settle(page); const down = await read();
+test('hero: marca e patinete são reversíveis (mesmo estado descendo e subindo)', async ({ page }) => {
+  const read = () => page.evaluate(() => { const f = document.querySelector<HTMLElement>('.gj-film')!; return [f.style.getPropertyValue('--title-alpha'), f.style.getPropertyValue('--go-x'), f.style.getPropertyValue('--outline-alpha')]; });
+  await scrollTo(page, 'top', 0.30); await settle(page); const down = await read();
   await scrollTo(page, 'top', 0.6); await settle(page);
-  await scrollTo(page, 'top', 0.11); await settle(page); const up = await read();
+  await scrollTo(page, 'top', 0.30); await settle(page); const up = await read();
   expect(up).toEqual(down);
   expect(Number(down[0])).toBeGreaterThan(0.5);
 });
@@ -49,17 +55,17 @@ test('menu: navegar para um capítulo fecha o menu e foca o título', async ({ p
 });
 
 test('tema claro/escuro persiste após recarregar', async ({ page }) => {
-  await page.locator('.sfh__dot--dark').click();
+  await page.locator('.sfh__switch').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.goto('/'); await settle(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.locator('.sfh__dot--light').click();
+  await page.locator('.sfh__switch').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('idioma: troca ao vivo para os 9 idiomas e persiste', async ({ page }) => {
   for (const [code, html] of [['ja', 'ja'], ['ko', 'ko'], ['zh', 'zh-Hans'], ['de', 'de'], ['fr', 'fr'], ['it', 'it'], ['es', 'es'], ['en', 'en']]) {
-    await page.locator('.sfh__more').click();
+    await page.locator('.sfh__locale').click();
     await page.locator(`#sfh-langs button[lang="${html}"]`).click();
     await expect(page.locator('html')).toHaveAttribute('lang', html);
     const text = await page.locator('#produto-title').innerText();
@@ -73,6 +79,7 @@ test('idioma: troca ao vivo para os 9 idiomas e persiste', async ({ page }) => {
 });
 
 test('globo: busca sem acento, centraliza a cidade e abre a página oficial', async ({ page }) => {
+  await openExperience(page);
   await scrollTo(page, 'rotas-preview', 0.55); await settle(page, 900);
   await page.locator('.gj-explore__toggle').click();
   await page.locator('.gj-explore input[type=search]').fill('sao bern');
@@ -87,6 +94,7 @@ test('globo: busca sem acento, centraliza a cidade e abre a página oficial', as
 });
 
 test('vídeo instrucional: sem autoplay; som só após ação do usuário', async ({ page }) => {
+  await openExperience(page);
   await page.locator('#como-usar').scrollIntoViewIfNeeded(); await settle(page, 800);
   const v = page.locator('.gj-video video');
   await expect(v).toHaveAttribute('preload', 'none');
@@ -101,6 +109,7 @@ test('vídeo instrucional: sem autoplay; som só após ação do usuário', asyn
 test('cupom: cópia mostra confirmação real (ou falha honesta)', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openExperience(page);
   await page.locator('#cupom').scrollIntoViewIfNeeded();
   await page.locator('#cupom button').click();
   await expect(page.locator('.gj-promo__status')).toHaveAttribute('data-state', 'ok');
@@ -115,8 +124,46 @@ test('links externos abrem em nova aba com rel seguro; nenhum resíduo de aviaç
 });
 
 test('sem rolagem horizontal em nenhum ponto', async ({ page }) => {
+  await openExperience(page);
   for (const id of ['top', 'portal', 'rotas-preview', 'produto', 'como-usar', 'regras', 'preco', 'ajuda', 'cidades', 'contato']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded().catch(() => {});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
+});
+
+
+test('hero: trava nativa aguarda seta, sem copies nem ponte; filme continua', async ({ page }) => {
+  await expect(page.locator('.gj-advance')).toBeHidden();
+  await expect(page.locator('.gj-copies')).toHaveCount(0);
+  await expect(page.locator('.gj-bridge')).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 1e7));
+  const arrow = page.locator('.gj-advance');
+  await expect(arrow).toBeVisible();
+  await expect(page.locator('#portal')).toHaveJSProperty('inert', true);
+  const cap = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 5000);
+  await settle(page, 500);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - cap)).toBeLessThan(3);
+  const video = page.locator('#top video');
+  await expect(video).toHaveJSProperty('paused', false);
+  const t = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  await settle(page, 700);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).not.toBe(t);
+  await scrollTo(page, 'top', .3);
+  await expect(arrow).toBeHidden();
+  await openExperience(page);
+  await expect(page.locator('#portal')).toHaveJSProperty('inert', false);
+  await expect(page.locator('#portal-title')).toBeFocused();
+});
+
+test('header Solar: transparente em repouso, vidro só no hover e PNG alpha', async ({ page }) => {
+  await page.mouse.move(5, 300);
+  const bar = page.locator('.sfh__bar');
+  await expect.poll(() => bar.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('0');
+  await expect(page.locator('.sfh__raster-light')).toHaveAttribute('src', /^data:image\/png;base64,/);
+  await bar.hover();
+  await expect.poll(() => bar.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('1');
+  await page.mouse.move(5, 300);
+  await expect.poll(() => bar.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('0');
+  await expect(page.locator('.sfh__contact-icon')).toHaveAttribute('href', '#contato');
 });

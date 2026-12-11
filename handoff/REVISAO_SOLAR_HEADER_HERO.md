@@ -14,3 +14,5 @@ Fonte consultada: app/index.html, app/src/styles/navigation.css (blob 6f2a2ceecf
 5. Atualizar testes antigos que exigem hero com copies ou ponte urbana (mudança intencional); nenhum relaxamento de testes de outras seções. Capturar evidência real, corrigir regressões, não publicar sem validação.
 ## Estado
 Alteração de código em branch de revisão. Build e QA visual não executados nesta sessão; não é produção.
+
+Testes E2E de experiência e fallback foram adaptados ao novo contrato; casos dedicados de gate e vidro/PNG foram adicionados. Os testes ainda precisam ser executados em ambiente com dependências e navegador.

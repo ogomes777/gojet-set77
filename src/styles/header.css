@@ -194,3 +194,15 @@ html:not([data-theme=dark]) .sfh__bar:is([data-touched=true],[data-lang-open=tru
 @media(hover:hover) and (pointer:fine){html:not([data-theme=dark]) .sfh__bar:hover .sfh__raster-light{display:none}html:not([data-theme=dark]) .sfh__bar:hover .sfh__raster-dark{display:block}}
 @media(max-width:600px){.sfh{padding-inline:10px}.sfh__bar{height:58px;padding:0 4px;gap:3px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.sfh__left,.sfh__right{gap:2px}.sfh__locale{width:32px}.sfh__locale-code,.sfh__locale>.sfh__flag{width:27px;height:27px}.sfh__switch{width:49px;height:27px;padding:0 2px}.sfh__switch-thumb{width:21px;height:21px}.sfh__switch[data-theme=dark] .sfh__switch-thumb{transform:translateX(22px)}.sfh__switch svg{width:13px;height:13px}.sfh__app-icon,.sfh__contact-icon,.sfh__bar .sfh__burger{width:32px;height:44px}.sfh__app-icon svg,.sfh__contact-icon svg{width:25px;height:25px}.sfh__brand{padding:0 3px}.sfh__raster{min-width:70px}.sfh__raster img{height:25px;max-width:82px}.sfh__locale-pop{left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px)}}
 @media(prefers-reduced-motion:reduce){.sfh__bar::before,.sfh__bar::after,.sfh__switch-thumb,.sfh__locale-code,.sfh__locale>.sfh__flag{transition:none}}
+
+
+/* Bandeiras locais: sem depender do suporte de emoji do Windows. Padrões do seletor Solar. */
+.sfh__flag--pt,.sfh__flag--en,.sfh__flag--es,.sfh__flag--it,.sfh__flag--fr,.sfh__flag--de,.sfh__flag--ja {font-size:0!important;position:relative;overflow:hidden}
+.sfh__locale-list .sfh__flag{width:22px;height:15px;border-radius:2px}
+.sfh__flag--pt{background:#009b3a}.sfh__flag--pt::before{content:'';position:absolute;inset:12% 10%;background:#ffdf00;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.sfh__flag--pt::after{content:'';position:absolute;width:38%;aspect-ratio:1;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);background:#002776}
+.sfh__flag--en{background:linear-gradient(90deg,transparent 43%,#c8102e 43% 57%,transparent 57%),linear-gradient(transparent 41%,#c8102e 41% 59%,transparent 59%),linear-gradient(90deg,transparent 36%,white 36% 64%,transparent 64%),linear-gradient(transparent 32%,white 32% 68%,transparent 68%),linear-gradient(34deg,transparent 44%,white 44% 56%,transparent 56%),linear-gradient(-34deg,transparent 44%,white 44% 56%,transparent 56%),#012169}
+.sfh__flag--es{background:linear-gradient(#aa151b 25%,#f1bf00 25% 75%,#aa151b 75%)}
+.sfh__flag--it{background:linear-gradient(90deg,#009246 33.33%,white 33.33% 66.66%,#ce2b37 66.66%)}
+.sfh__flag--fr{background:linear-gradient(90deg,#0055a4 33.33%,white 33.33% 66.66%,#ef4135 66.66%)}
+.sfh__flag--de{background:linear-gradient(#000 33.33%,#dd0000 33.33% 66.66%,#ffce00 66.66%)}
+.sfh__flag--ja{background:radial-gradient(circle,#bc002d 0 32%,white 33%)}

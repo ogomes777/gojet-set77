@@ -8,6 +8,7 @@ test('movimento reduzido: hero estático, marca visível, sem ponte nem patinete
   const h = await page.locator('#top').evaluate((el) => el.getBoundingClientRect().height);
   expect(h).toBeLessThanOrEqual(901);
   await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('.gj-advance')).toBeVisible();
   expect(await page.locator('#top video').evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
   await ctx.close();
 });
@@ -17,6 +18,9 @@ test('sem WebGL: modo leve automático e imagens no lugar do 3D', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('data-webgl', '0');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'lite');
   expect(await page.locator('canvas.gj-rig').count()).toBe(0);
+  await page.evaluate(() => window.scrollTo(0, 1e7));
+  await page.locator('.gj-advance').click();
+  await expect(page.locator('html')).toHaveAttribute('data-gj-hero-unlocked', 'true');
   await page.locator('#produto').scrollIntoViewIfNeeded();
   await expect(page.locator('.gj-product__img')).toBeVisible();
   await expect(page.locator('.gj-hot')).toHaveCount(6);
