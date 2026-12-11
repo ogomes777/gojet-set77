@@ -36,7 +36,7 @@ const pt = {
     search: 'Buscar cidade', searchPh: 'Digite uma cidade', allUf: 'Todos os estados', results: '{a} de {n} cidades', none: 'Não encontramos essa cidade na lista da JET.',
     open: 'Abrir guia oficial de {city}', bike: 'Bicicleta elétrica também', capital: 'Capital',
     zoomIn: 'Aproximar', zoomOut: 'Afastar', reset: 'Ver o Brasil inteiro', toggle: 'Buscar cidades', hideList: 'Fechar busca',
-    note: 'Pontos marcam a sede de cada município (IBGE), não a área de uso. Linhas ilustram o alcance a partir de Itajaí (SC), a primeira cidade, em dezembro de 2023 — não são rotas de aluguel. Lista de {date}.',
+    note: "Pontos: municípios (IBGE). Arcos ilustrativos, não trajetos de aluguel. {date}.",
     live: 'Disponibilidade em tempo real, zonas e preços só no app Go JET.',
   },
   product: {

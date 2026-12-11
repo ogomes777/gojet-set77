@@ -33,7 +33,7 @@ const it: Messages = {
     search: 'Cerca città', searchPh: 'Digita una città', allUf: 'Tutti gli stati', results: '{a} di {n} città', none: 'Non abbiamo trovato questa città nell’elenco di JET.',
     open: 'Apri la guida ufficiale di {city}', bike: 'Anche bici elettrica', capital: 'Capitale',
     zoomIn: 'Avvicina', zoomOut: 'Allontana', reset: 'Vedi tutto il Brasile', toggle: 'Cerca città', hideList: 'Chiudi ricerca',
-    note: 'I punti indicano la sede di ogni comune (IBGE), non l’area d’uso. Le linee illustrano la diffusione a partire da Itajaí (SC), la prima città, nel dicembre 2023 — non sono percorsi di noleggio. Elenco del {date}.',
+    note: "Punti: comuni (IBGE). Archi illustrativi, non percorsi di noleggio. {date}.",
     live: 'Disponibilità in tempo reale, zone e prezzi solo nell’app Go JET.',
   },
   product: {
