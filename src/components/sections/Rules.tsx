@@ -1,4 +1,5 @@
 'use client';
+import {guideHref} from '@/content/guides';
 import { useM, fmt } from '@/i18n';
 import { LINKS, PRODUCT } from '@/content/jet';
 import Words from '../Words';
@@ -19,7 +20,7 @@ export default function Rules() {
       <p className="gj-rules__note">{m.rules.helmet}</p>
       <ul className="gj-chips">
         {(['rules', 'parking', 'safety', 'insurance', 'school'] as const).map((k) => (
-          <li key={k}><a href={LINKS[k]} target="_blank" rel="noopener noreferrer">{m.rules.links[k]} ↗</a></li>
+          <li key={k}><a href={guideHref(LINKS[k])} target="_blank" rel="noopener noreferrer">{m.rules.links[k]} ↗</a></li>
         ))}
       </ul>
     </section>

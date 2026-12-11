@@ -88,3 +88,5 @@ export const GUIDES:Guide[]=[
  ['Entenda o tratamento','A política aborda cadastro, autenticação, localização, pagamentos, suporte e comunicações. Consulte a versão integral para finalidades, bases legais e compartilhamentos.'],
  ['Seus direitos','Use os canais indicados no documento oficial para solicitações relacionadas a dados pessoais. Esta experiência não administra sua conta do aplicativo.']])
 ];
+/** Links are local even when opened in another tab or copied from the menu. */
+export function guideHref(url:string){const slug=url.replace(/^https:\/\/jetshr\.com\.br\//,'').replace(/\/$/,'');return GUIDES.some(g=>g.slug===slug)?`#guia/${slug}`:url;}

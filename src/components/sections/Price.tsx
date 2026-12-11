@@ -1,4 +1,5 @@
 'use client';
+import {guideHref} from '@/content/guides';
 import { useEffect, useState } from 'react';
 import { useM, fmt, fmtDate, fmtNum, useLang } from '@/i18n';
 import { PRICE, PROMO, promoActive } from '@/content/jet';
@@ -31,7 +32,7 @@ export default function Price() {
           <p className="gj-fine">{fmt(m.price.fromNote, { date: fmtDate(PRICE.asOf, lang, { month: 'long', year: 'numeric' }) })}</p>
           <p className="gj-lede">{m.price.p}</p>
           <p className="gj-fine">{m.price.packages}</p>
-          <p className="gj-links"><a className="gj-link" href={PRICE.page} target="_blank" rel="noopener noreferrer">{m.price.page} ↗</a> <a className="gj-link" href={PRICE.plus} target="_blank" rel="noopener noreferrer">{m.price.plus} ↗</a></p>
+          <p className="gj-links"><a className="gj-link" href={guideHref(PRICE.page)} target="_blank" rel="noopener noreferrer">{m.price.page} ↗</a> <a className="gj-link" href={guideHref(PRICE.plus)} target="_blank" rel="noopener noreferrer">{m.price.plus} ↗</a></p>
         </div>
         <div id="cupom" className="gj-promo gj-card">
           {active ? (
@@ -45,13 +46,13 @@ export default function Price() {
               <p className="gj-promo__status" role="status" data-state={state}>{state === 'ok' ? m.promo.copied : state === 'fail' ? m.promo.copyFail : ''}</p>
               <p>{fmt(m.promo.terms, { code: PROMO.code, pct: PROMO.percent, rides: PROMO.rides, cap: PROMO.capBRL, days: PROMO.days, acts: fmtNum(PROMO.activations, lang) })}</p>
               <p className="gj-fine">{m.promo.how}</p>
-              <p className="gj-fine">{fmt(m.promo.checked, { date: checked })} <a className="gj-link" href={PROMO.page} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></p>
+              <p className="gj-fine">{fmt(m.promo.checked, { date: checked })} <a className="gj-link" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></p>
             </>
           ) : (
             <>
               <h3>{m.promo.t}</h3>
               <p>{m.promo.ended}</p>
-              <a className="gj-btn gj-btn--solid" href={PROMO.page} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a>
+              <a className="gj-btn gj-btn--solid" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a>
             </>
           )}
         </div>

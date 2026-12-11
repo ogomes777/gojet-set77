@@ -1,4 +1,5 @@
 'use client';
+import {guideHref} from '@/content/guides';
 import { useEffect, useRef } from 'react';
 import { useM, fmt, fmtDate, useLang } from '@/i18n';
 import { APP, IDENTITY, LINKS, SUPPORT, waLink, CHECKED_AT, SITE } from '@/content/jet';
@@ -115,23 +116,23 @@ export default function JetFinale() {
           <p className="jf__lede">{m.footer.text}</p>
           <nav className="jf__cols" aria-label={m.footer.docs}>
             <div><h3>{m.footer.docs}</h3><ul>
-              <li><a href={LINKS.terms} target="_blank" rel="noopener noreferrer">{m.footer.terms}</a></li>
-              <li><a href={LINKS.privacy} target="_blank" rel="noopener noreferrer">{m.footer.privacy}</a></li>
-              <li><a href={LINKS.insurance} target="_blank" rel="noopener noreferrer">{m.footer.insurance}</a></li>
-              <li><a href={LINKS.rules} target="_blank" rel="noopener noreferrer">{m.rules.links.rules}</a></li>
+              <li><a href={guideHref(LINKS.terms)} target="_blank" rel="noopener noreferrer">{m.footer.terms}</a></li>
+              <li><a href={guideHref(LINKS.privacy)} target="_blank" rel="noopener noreferrer">{m.footer.privacy}</a></li>
+              <li><a href={guideHref(LINKS.insurance)} target="_blank" rel="noopener noreferrer">{m.footer.insurance}</a></li>
+              <li><a href={guideHref(LINKS.rules)} target="_blank" rel="noopener noreferrer">{m.rules.links.rules}</a></li>
             </ul></div>
             <div><h3>{m.footer.service}</h3><ul>
-              <li><a href={SUPPORT.help} target="_blank" rel="noopener noreferrer">{m.help.channels.center}</a></li>
+              <li><a href={guideHref(SUPPORT.help)} target="_blank" rel="noopener noreferrer">{m.help.channels.center}</a></li>
               <li><a href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp {SUPPORT.whatsappLabel}</a></li>
               <li><a href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a></li>
               <li><a href={SUPPORT.telegram} target="_blank" rel="noopener noreferrer">Telegram {SUPPORT.telegramLabel}</a></li>
             </ul></div>
             <div><h3>{m.footer.company}</h3><ul>
-              <li><a href={LINKS.about} target="_blank" rel="noopener noreferrer">{m.footer.about}</a></li>
-              <li><a href={LINKS.news} target="_blank" rel="noopener noreferrer">{m.footer.news}</a></li>
-              <li><a href={LINKS.data} target="_blank" rel="noopener noreferrer">{m.footer.data}</a></li>
-              <li><a href={LINKS.jobs} target="_blank" rel="noopener noreferrer">{m.footer.jobs}</a></li>
-              <li><a href={LINKS.partners} target="_blank" rel="noopener noreferrer">{m.footer.partners}</a></li>
+              <li><a href={guideHref(LINKS.about)} target="_blank" rel="noopener noreferrer">{m.footer.about}</a></li>
+              <li><a href={guideHref(LINKS.news)} target="_blank" rel="noopener noreferrer">{m.footer.news}</a></li>
+              <li><a href={guideHref(LINKS.data)} target="_blank" rel="noopener noreferrer">{m.footer.data}</a></li>
+              <li><a href={guideHref(LINKS.jobs)} target="_blank" rel="noopener noreferrer">{m.footer.jobs}</a></li>
+              <li><a href={guideHref(LINKS.partners)} target="_blank" rel="noopener noreferrer">{m.footer.partners}</a></li>
               <li><a href={IDENTITY.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
             </ul></div>
           </nav>

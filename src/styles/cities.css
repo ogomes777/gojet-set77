@@ -114,3 +114,4 @@ html[data-motion=reduced] .gj-city-portal [data-city-reveal]{opacity:1;transform
 .gj-guide-directory button{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:48px;padding:12px 0;border:0;background:none;color:#e6f1fa;text-align:left;font:400 16px var(--font-sans);cursor:pointer}
 .gj-guide-directory button>span{font-size:10px;color:#9abedb}.gj-guide-directory i{font-style:normal;color:#8acbff}
 .gj-guide-directory button:hover{color:#8acbff}
+.gj-city-portal [data-city-reveal]:focus-within{opacity:1!important;filter:none!important}

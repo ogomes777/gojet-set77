@@ -1,4 +1,5 @@
 'use client';
+import {guideHref} from '@/content/guides';
 import {AppDownloadLink} from '../AppDownload';
 import { useM, fmt } from '@/i18n';
 import { APP, IDENTITY, SUPPORT, waLink } from '@/content/jet';
@@ -12,7 +13,7 @@ export default function Help() {
     { k: 'whatsapp', href: waLink(), v: SUPPORT.whatsappLabel },
     { k: 'email', href: `mailto:${SUPPORT.email}`, v: SUPPORT.email },
     { k: 'telegram', href: SUPPORT.telegram, v: SUPPORT.telegramLabel },
-    { k: 'center', href: SUPPORT.help, v: 'jetshr.com.br/ajuda' },
+    { k: 'center', href: guideHref(SUPPORT.help), v: 'jetshr.com.br/ajuda' },
   ] as const;
   return (
     <section id="ajuda" className="gj-section gj-help" data-tone="light" aria-labelledby="ajuda-title">

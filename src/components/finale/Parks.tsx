@@ -1,4 +1,5 @@
 'use client';
+import {guideHref} from '@/content/guides';
 import { useEffect, useRef } from 'react';
 import { useM, fmt, fmtDate, useLang } from '@/i18n';
 import { CITY_GROUPS, LINKS, NUMBERS } from '@/content/jet';
@@ -86,7 +87,7 @@ export default function Parks() {
             </li>
           ))}
         </ul>
-        <p className="gj-pk__cta"><a className="gj-btn" href={LINKS.cities} target="_blank" rel="noopener noreferrer">{m.parks.cta} ↗</a></p>
+        <p className="gj-pk__cta"><a className="gj-btn" href={guideHref(LINKS.cities)} target="_blank" rel="noopener noreferrer">{m.parks.cta} ↗</a></p>
         {ORDER.map((k) => (
           <div key={k} className="gj-scoot" data-k={k} aria-hidden="true">
             <span className="gj-scoot__trail" />
