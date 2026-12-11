@@ -8,6 +8,7 @@ import { track } from '@/lib/analytics';
 
 import BrandMark from './BrandMark';
 import WheelMacro from './WheelMacro';
+import OfficialScooterMotion from './OfficialScooterMotion';
 
 /** Contact: the approved scooter asset travels through the scene, followed by the existing footer. */
 export default function JetFinale() {
@@ -71,7 +72,7 @@ export default function JetFinale() {
         <p className="jf__giant jf__giant--a" aria-hidden="true"><span>{m.nav.contato}</span><span className="jf__outline-glow">{m.nav.contato}</span></p>
         <p className="jf__giant jf__giant--b" aria-hidden="true">GOJET</p>
         <WheelMacro/>
-        <div className="jf__front" aria-hidden="true"><img src="/product/jet-scooter.webp" alt="" width={481} height={799} decoding="async" loading="lazy" /></div>
+        <OfficialScooterMotion/>
 
         <section className="jf-a" aria-labelledby="contato-title">
           <h2 id="contato-title" className="jf__title" data-focus-target tabIndex={-1}><span className="jf-glow-sweep">{m.contact.t1}</span> <span className="jf-glow-sweep">{m.contact.t2}</span></h2>
