@@ -5,6 +5,7 @@ import { rig } from '@/experience/scooter/rig';
 import { useM, useLang } from '@/i18n';
 import Cursor from './Cursor';
 import TextReact from './TextReact';
+import CityPortal from './CityPortal';
 
 /** Raiz da experiência: aplica as preferências lidas antes do paint (data-motion/data-webgl), pré-carrega o rig 3D ocioso e monta os efeitos globais. */
 export default function ExperienceRoot() {
@@ -19,5 +20,5 @@ export default function ExperienceRoot() {
     }
   }, []);
   useEffect(() => { document.title = m.meta.title; document.querySelector('meta[name="description"]')?.setAttribute('content', m.meta.description); }, [m, lang]);
-  return (<><Cursor /><TextReact /></>);
+  return (<><Cursor /><TextReact /><CityPortal /></>);
 }

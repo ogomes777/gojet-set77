@@ -26,23 +26,33 @@ export default function Product() {
   const [active, setActive] = useState<SpotKey>('bar');
   const [use3d, setUse3d] = useState(false);
   const numbers=useRef<HTMLDListElement>(null);
-  // Absolute scroll position is the target. Short interpolation lets fast wheel jumps
-  // still show a rapid count; scrolling back reverses and resets it.
+  // A dedicated sticky product stage starts AFTER the continuum handoff.
+  // The count is visible throughout its own scroll interval, in either direction.
+  const progress=useRef(0);
   useEffect(()=>{
-    const el=sec.current, list=numbers.current;if(!el||!list)return;
-    const max=[PRODUCT.factoryKmh,PRODUCT.limitKmh,PRODUCT.maxKg];
-    const nodes=Array.from(list.querySelectorAll('dt'));
-    let frame=0,current=0,from=0,target=-1,start=0;
-    const paint=(f:number)=>nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*f));if(n.textContent!==v)n.textContent=v;});
-    const tick=(now:number)=>{frame=0;const t=clamp((now-start)/250);current=mix(from,target,1-Math.pow(1-t,2));paint(current);if(t<1)frame=requestAnimationFrame(tick);};
-    const read=()=>{const r=el.getBoundingClientRect(),h=innerHeight;
-      const next=isReduced()?1:ramp((h-r.top)/h,.24,.57)*(1-ramp(-r.bottom/h,-.38,-.05));
-      if(Math.abs(next-target)<.0001)return;
-      if(frame)cancelAnimationFrame(frame);frame=0;from=current;target=next;start=performance.now();
-      if(isReduced()){current=target;paint(current);}else frame=requestAnimationFrame(tick);
+    const el=sec.current,list=numbers.current;if(!el||!list)return;
+    const max=[PRODUCT.factoryKmh,PRODUCT.limitKmh,PRODUCT.maxKg],nodes=Array.from(list.querySelectorAll('dt'));
+    let frame=0,current=0,last=0;
+    const paint=(now:number)=>{frame=0;const r=el.getBoundingClientRect(),h=innerHeight, reduced=isReduced();
+      const stage=el.querySelector<HTMLElement>('.gj-product__sticky')!;
+      const p=reduced?1:clamp(-r.top/Math.max(1,r.height-stage.offsetHeight));
+      const title=reduced?1:ramp(p,0,.20), model=reduced?1:ramp(p,.18,.31), stats=reduced?1:ramp(p,.25,.36);
+      const target=reduced?1:clamp((p-.34)/.30);
+      const dt=last?Math.min(40,now-last):16;last=now;
+      current=reduced?1:current+(target-current)*Math.min(1,dt/135);
+      if(Math.abs(current-target)<.002)current=target;
+      const view=reduced?1:ramp(p,.68,.86);
+      progress.current=view;
+      el.style.setProperty('--product-title-in',String(title));el.style.setProperty('--product-model-in',String(model));el.style.setProperty('--product-stats-in',String(stats));el.style.setProperty('--product-3d-in',String(view));
+      el.style.setProperty('--product-sweep',String(ramp(p,.03,.28)));
+      nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*current));if(n.textContent!==v)n.textContent=v;});
+      if(host.current)host.current.inert=view<.85;
+      if(Math.abs(current-target)>.002)frame=requestAnimationFrame(paint);else last=0;
     };
+    const read=()=>{if(!frame)frame=requestAnimationFrame(paint);};
     read();addEventListener('scroll',read,{passive:true});addEventListener('resize',read);addEventListener('gojet:hero-unlocked',read);
-    return()=>{cancelAnimationFrame(frame);removeEventListener('scroll',read);removeEventListener('resize',read);removeEventListener('gojet:hero-unlocked',read);};
+    const obs=new MutationObserver(read);obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+    return()=>{cancelAnimationFrame(frame);obs.disconnect();removeEventListener('scroll',read);removeEventListener('resize',read);removeEventListener('gojet:hero-unlocked',read);};
   },[]);
   const yaw = useRef(Math.PI + 0.62), drag = useRef<{ x: number; y: number; yaw: number; moved: boolean; id: number } | null>(null);
   const pose = useRef<Pose | null>(null);
@@ -58,11 +68,11 @@ export default function Product() {
       const sr = section.getBoundingClientRect();
       const p = isReduced() ? 1 : clamp((innerHeight - sr.top) / (innerHeight + sr.height * 0.35));
       const intro = ramp(p, 0.15, 0.7);
-      section.style.setProperty('--product-sweep',String(intro));
+      // Geometry and the previously approved framing remain unchanged.
       const width = Math.min(W * 1.25, H * 1.12);
       const raw: Pose = { x: W * 0.5, y: H * 0.5, width: width * mix(0.86, 1, intro), pitch: mix(30, 12, intro), yaw: yaw.current + (1 - intro) * 0.9, distance: (1 - intro) * 900, stand: 1, light: ramp(p, 0.4, 0.8), opacity: 1 };
       const ph = rig.fitProduct(raw,W,H);
-      pose.current = onScreen ? ph : null;
+      pose.current = onScreen && sr.top<=0 && progress.current>.001 ? ph : null;
       if (want3d && rig.ready) {
         rig.kick();
         const box = spotsRef.current;
@@ -95,7 +105,7 @@ export default function Product() {
   const spot = m.product.spots[active];
   return (
     <section ref={sec} id="produto" className="gj-section gj-product" data-tone="light" aria-labelledby="produto-title">
-      <div className="gj-product__grid">
+      <div className="gj-product__sticky"><div className="gj-product__grid">
         <div className="gj-product__copy">
           <h2 id="produto-title" data-focus-target tabIndex={-1}><Words>{m.product.t1}</Words> <em><Words offset={2}>{m.product.t2}</Words></em></h2>
           <p className="gj-product__model">{m.product.model}</p>
@@ -119,7 +129,7 @@ export default function Product() {
           </div>
           <p className="sr-only" aria-live="polite">{fmt(spot.t,vars)}. {fmt(spot.d,vars)}. {m.product.disclaimer}</p>
         </div>
-      </div>
+      </div></div>
     </section>
   );
 }

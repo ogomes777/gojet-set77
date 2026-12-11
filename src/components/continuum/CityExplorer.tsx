@@ -1,8 +1,7 @@
 'use client';
-import { useId, useMemo, useEffect, useRef } from 'react';
+import { useId, useMemo, useEffect, useRef, useState } from 'react';
 import { useM, fmt } from '@/i18n';
 import { CITIES, UFS, searchCities, hasBike } from '@/content/cities';
-import { LINKS } from '@/content/jet';
 import { globeUi } from './globeStore';
 import { track } from '@/lib/analytics';
 
@@ -13,7 +12,10 @@ export default function CityExplorer() {
   const { selected, query, uf, open } = globeUi.useStore((s) => s);
   const list = useMemo(() => searchCities(query, uf), [query, uf]);
   const city = selected >= 0 ? CITIES[selected] : null;
-  const dialog=useRef<HTMLDialogElement>(null);
+  const dialog=useRef<HTMLDialogElement>(null), scrollList=useRef<HTMLUListElement>(null);
+  const [listProgress,setListProgress]=useState(0);
+  const updateProgress=()=>{const el=scrollList.current;if(el)setListProgress(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight));};
+  useEffect(()=>{setListProgress(0);if(scrollList.current)scrollList.current.scrollTop=0;},[query,uf]);
   useEffect(()=>{const d=dialog.current;if(!d)return;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();},[open]);
   const close=()=>globeUi.set({open:false});
   const choose = (name: string) => { const i = CITIES.findIndex((c) => c.name === name); globeUi.set({ selected: i }); track('city_select', { city: name, from: 'list' }); };
@@ -29,7 +31,7 @@ export default function CityExplorer() {
       {city && (
         <div className="gj-explore__card" aria-live="polite">
           <p><strong>{city.name}</strong> <span>{city.uf}</span>{city.capital && <small>{m.routes.capital}</small>}{hasBike(city) && <small>{m.routes.bike}</small>}</p>
-          <a className="gj-link" href={LINKS.city(city.slug)} target="_blank" rel="noopener noreferrer" onClick={() => track('city_open', { city: city.name })}>{fmt(m.routes.open, { city: city.name })} ↗</a>
+          <button type="button" className="gj-link gj-city-enter" onClick={()=>{track("city_open",{city:city.name});close();window.dispatchEvent(new CustomEvent("gojet:city",{detail:city.slug}));}}>{fmt(m.routes.open,{city:city.name})} →</button>
           <button type="button" className="gj-explore__x" aria-label={m.header.close} onClick={() => globeUi.set({ selected: -1 })}>×</button>
         </div>
       )}
@@ -46,11 +48,11 @@ export default function CityExplorer() {
           </label>
         </div>
         <p id={`${id}-count`} className="gj-explore__count" role="status">{list.length ? fmt(m.routes.results, { a: list.length, n: CITIES.length }) : m.routes.none}</p>
-        <ul className="gj-explore__list">
+        <div className="gj-city-list-wrap"><ul ref={scrollList} onScroll={updateProgress} className="gj-explore__list" tabIndex={0}>
           {list.map((c) => (
             <li key={c.ibge}><button type="button" aria-pressed={city?.ibge === c.ibge} onClick={() => choose(c.name)}>{c.name}<small>{c.uf}</small></button></li>
           ))}
-        </ul>
+        </ul><span className="gj-city-list-rail" aria-hidden="true"><i style={{height:"25%",top:`${listProgress*75}%`}}/></span></div>
       </div>
       </dialog>
     </div>

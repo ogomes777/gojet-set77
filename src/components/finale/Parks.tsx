@@ -81,7 +81,7 @@ export default function Parks() {
               <span className="gj-pcard__kind">{m.parks.cards[k].kind}</span>
               <p className="gj-pcard__line">{fmt(m.parks.cards[k].line, { date: latest })}</p>
               <ul className="gj-pcard__cities">
-                {CITY_GROUPS[k].map((name) => { const c = byName(name); return c ? <li key={name}><a href={LINKS.city(c.slug)} target="_blank" rel="noopener noreferrer" onClick={() => track('city_open', { city: name, from: 'parks' })}>{name}<small>{c.uf}</small></a></li> : null; })}
+                {CITY_GROUPS[k].map((name) => { const c = byName(name); return c ? <li key={name}><a href={`#cidade/${c.slug}`} onClick={(e) => {e.preventDefault();track("city_open",{city:name,from:"parks"});window.dispatchEvent(new CustomEvent("gojet:city",{detail:c.slug}));}}>{name}<small>{c.uf}</small></a></li> : null; })}
               </ul>
             </li>
           ))}
