@@ -1,0 +1,2 @@
+# GOJET V9.4 — refino da seta
+Seta 46px desktop / 44px mobile, glifo 22/20px, glass mais transparente, reflexo recortado em hover/foco/toque. Área clicável centralizada e estável; movimento vertical do glifo permanece. Dica decorativa menor, 2.2s, reaparece a cada 7s enquanto gate fechado, cancela no unlock, pausa em aba oculta e respeita movimento reduzido. Não simula clique. Preserva filme, glow SimFly, navbar, menu, patinete e capítulos. Teste E2E atualizado para recorrência e bloqueio. Conferência visual ainda necessária.

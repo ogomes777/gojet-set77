@@ -16,14 +16,30 @@ export default function GoJetHero() {
   const m = useM(), lang = useLang();
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState(false);
-  const hinted = useRef(false);
+  // Decorative instruction only: repeat while the visitor is waiting, never dispatch input.
   useEffect(() => {
     if (!ready) { setHint(false); return; }
-    if (hinted.current || isReduced() || document.documentElement.dataset.gjHeroUnlocked === 'true') return;
-    hinted.current = true;
-    setHint(true);
-    const timer = window.setTimeout(() => setHint(false), 2400);
-    return () => window.clearTimeout(timer);
+    let interval = 0, timeout = 0;
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    const clear = () => { window.clearInterval(interval); window.clearTimeout(timeout); interval = timeout = 0; setHint(false); };
+    const allowed = () => !document.hidden && !isReduced() && document.documentElement.dataset.gjHeroUnlocked !== 'true';
+    const show = () => {
+      if (!allowed() || document.querySelector('dialog.sfm[open]')) { setHint(false); return; }
+      window.clearTimeout(timeout);
+      setHint(true);
+      timeout = window.setTimeout(() => setHint(false), 2200);
+    };
+    const restart = () => { clear(); if (allowed()) { show(); interval = window.setInterval(show, 7000); } };
+    restart();
+    window.addEventListener('gojet:hero-unlocked', clear);
+    document.addEventListener('visibilitychange', restart);
+    mq.addEventListener('change', restart);
+    return () => {
+      window.clearInterval(interval); window.clearTimeout(timeout);
+      window.removeEventListener('gojet:hero-unlocked', clear);
+      document.removeEventListener('visibilitychange', restart);
+      mq.removeEventListener('change', restart);
+    };
   }, [ready]);
   const arrowLabels = { pt: 'Continuar a experiência', en: 'Continue the experience', es: 'Continuar la experiencia', it: 'Continua l’esperienza', fr: 'Continuer l’expérience', de: 'Erlebnis fortsetzen', ja: '体験を続ける', zh: '继续体验', ko: '체험 계속하기' } as const;
   const root = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), rigHost = useRef<HTMLDivElement>(null), sprite = useRef<HTMLImageElement>(null);

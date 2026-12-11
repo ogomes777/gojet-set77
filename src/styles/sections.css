@@ -302,18 +302,43 @@ html:not([data-gj-hero-unlocked=true]) .gj-cont { visibility:hidden!important;op
 .gj-film[data-ready=true] .gj-title:not(.gj-title--outline) span:last-child {animation-play-state:paused}
 html:not([data-gj-zone=hero]) .gj-title:not(.gj-title--outline) span:last-child {animation-play-state:paused}
 
-/* Stable hit area; only the arrow inside gently floats. No simulated input. */
-.gj-advance {--gj-advance-size:54px;--gj-advance-bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px));width:var(--gj-advance-size);height:var(--gj-advance-size);bottom:var(--gj-advance-bottom);border:1px solid #ffffff82;background:linear-gradient(145deg,#ffffff32,#10233755);box-shadow:inset 0 1px 1px #ffffff80,inset 0 -2px 4px #10203440,0 5px 20px #0004}
-.gj-advance .gj-advance__arrow {width:26px;height:26px;animation:gj-arrow-breathe 2.8s ease-in-out infinite}
-@keyframes gj-arrow-breathe {0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-.gj-advance:is(:hover,:focus-visible) .gj-advance__arrow {animation-play-state:paused}
-.gj-advance-hint {position:absolute;left:50%;bottom:calc(max(26px,calc(env(safe-area-inset-bottom) + 10px)) + 27px);z-index:9;width:0;height:0;pointer-events:none;user-select:none}
+/* V9.4 — smaller, optically clear glass. Stationary target, animated glyph.
+   The reflection is clipped to the button, not the film. */
+.gj-advance {
+  --gj-advance-size:46px;
+  --gj-advance-bottom:max(24px,calc(env(safe-area-inset-bottom) + 10px));
+  width:var(--gj-advance-size);height:var(--gj-advance-size);bottom:var(--gj-advance-bottom);
+  transform:translateX(-50%);isolation:isolate;overflow:hidden;
+  border:1px solid #ffffff59;
+  background:linear-gradient(145deg,#ffffff29,#1023372e);
+  backdrop-filter:blur(10px) saturate(118%);-webkit-backdrop-filter:blur(10px) saturate(118%);
+  box-shadow:inset 0 1px 1px #ffffff80,inset 0 -2px 5px #0b182629,0 5px 18px #03102038;
+  transition:background .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.gj-advance::before {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 27%,#e6f9ff65 48%,#ffffff9c 51%,transparent 70%);
+  background-size:250% 100%;background-position:100% 50%;opacity:0;
+}
+.gj-advance .gj-advance__arrow {width:22px;height:22px;opacity:.96;animation:gj-arrow-breathe 2.8s ease-in-out infinite;filter:drop-shadow(0 1px 3px #0009)}
+@keyframes gj-arrow-breathe {0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+@keyframes gj-arrow-glass-sweep {0%{background-position:100% 50%;opacity:0}20%{opacity:1}75%{opacity:.85}100%{background-position:0% 50%;opacity:0}}
+.gj-advance:is(:focus-visible,:active) {border-color:#d5f5ffbb;background:linear-gradient(145deg,#ffffff3d,#247be22b);box-shadow:inset 0 1px 1px #ffffffbb,inset 0 -2px 5px #10203433,0 0 16px #63c9ff30,0 5px 20px #03102040}
+.gj-advance:is(:focus-visible,:active)::before {animation:gj-arrow-glass-sweep .8s ease-out both}
+.gj-advance:is(:focus-visible,:active) .gj-advance__arrow {filter:drop-shadow(0 0 5px #d5f5ff80)}
+.gj-advance:active {transform:translateX(-50%) scale(.97)}
+@media(hover:hover) and (pointer:fine) {
+  .gj-advance:hover {border-color:#d5f5ffbb;background:linear-gradient(145deg,#ffffff3d,#247be22b);box-shadow:inset 0 1px 1px #ffffffbb,inset 0 -2px 5px #10203433,0 0 16px #63c9ff30,0 5px 20px #03102040}
+  .gj-advance:hover::before {animation:gj-arrow-glass-sweep .8s ease-out both}
+  .gj-advance:hover .gj-advance__arrow {filter:drop-shadow(0 0 5px #d5f5ff80)}
+}
+.gj-advance-hint {position:absolute;left:50%;bottom:calc(max(24px,calc(env(safe-area-inset-bottom) + 10px)) + 23px);z-index:9;width:0;height:0;pointer-events:none;user-select:none}
 .gj-advance-hint * {pointer-events:none}
-.gj-advance-hint__hand {position:absolute;width:31px;height:36px;left:0;top:0;filter:drop-shadow(0 2px 5px #0715268c);opacity:0;animation:gj-guide-hand 2.2s ease both}
-.gj-advance-hint__ring {position:absolute;width:30px;height:30px;left:-15px;top:-15px;border:1.5px solid #f3faff;border-radius:50%;opacity:0;animation:gj-guide-ring 2.2s ease-out both}
-@keyframes gj-guide-hand {0%,12%{transform:translate(35px,14px);opacity:0}30%{transform:translate(18px,-2px);opacity:1}44%{transform:translate(-12px,-5px);opacity:1}52%{transform:translate(-12px,-5px) scale(.88);opacity:1}62%{transform:translate(-12px,-5px);opacity:1}85%,100%{transform:translate(20px,12px);opacity:0}}
-@keyframes gj-guide-ring {0%,50%{transform:scale(.5);opacity:0}53%{transform:scale(.6);opacity:.85}76%,100%{transform:scale(1.75);opacity:0}}
-@media(max-width:700px){.gj-advance{--gj-advance-size:50px}.gj-advance .gj-advance__arrow{width:24px;height:24px}.gj-advance-hint{bottom:calc(max(26px,calc(env(safe-area-inset-bottom) + 10px)) + 25px)}}
-html[data-motion=reduced] .gj-advance__arrow,html[data-motion=reduced] .gj-title:not(.gj-title--outline) span:last-child{animation:none}
+.gj-advance-hint__hand {position:absolute;width:26px;height:30px;left:0;top:0;filter:drop-shadow(0 2px 4px #07152666);opacity:0;animation:gj-guide-hand 2s ease both}
+.gj-advance-hint__ring {position:absolute;width:24px;height:24px;left:-12px;top:-12px;border:1px solid #f3faffdd;border-radius:50%;opacity:0;animation:gj-guide-ring 2s ease-out both}
+@keyframes gj-guide-hand {0%,12%{transform:translate(27px,12px);opacity:0}30%{transform:translate(12px,0);opacity:.95}45%{transform:translate(-9px,-4px);opacity:.95}54%{transform:translate(-9px,-4px) scale(.9);opacity:.95}65%{transform:translate(-9px,-4px);opacity:.95}88%,100%{transform:translate(17px,10px);opacity:0}}
+@keyframes gj-guide-ring {0%,51%{transform:scale(.55);opacity:0}54%{transform:scale(.7);opacity:.7}80%,100%{transform:scale(1.65);opacity:0}}
+@media(max-width:700px){.gj-advance{--gj-advance-size:44px}.gj-advance .gj-advance__arrow{width:20px;height:20px}.gj-advance-hint{bottom:calc(max(24px,calc(env(safe-area-inset-bottom) + 10px)) + 22px)}}
+html[data-motion=reduced] .gj-advance__arrow,html[data-motion=reduced] .gj-advance::before,html[data-motion=reduced] .gj-title:not(.gj-title--outline) span:last-child{animation:none}
 html[data-motion=reduced] .gj-advance-hint{display:none}
-@media(prefers-reduced-motion:reduce){.gj-advance__arrow,.gj-title:not(.gj-title--outline) span:last-child{animation:none!important}.gj-advance-hint{display:none}}
+@media(prefers-reduced-motion:reduce){.gj-advance,.gj-advance .gj-advance__arrow{transition:none}.gj-advance__arrow,.gj-advance::before,.gj-title:not(.gj-title--outline) span:last-child{animation:none!important}.gj-advance-hint{display:none}}
