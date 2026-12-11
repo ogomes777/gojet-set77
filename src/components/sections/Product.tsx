@@ -76,9 +76,9 @@ export default function Product() {
     <section ref={sec} id="produto" className="gj-section gj-product" data-tone="light" aria-labelledby="produto-title">
       <div className="gj-product__grid">
         <div className="gj-product__copy">
-          <p className="gj-kicker">{m.product.model}</p>
           <h2 id="produto-title" data-focus-target tabIndex={-1}><Words>{m.product.t1}</Words> <em><Words offset={2}>{m.product.t2}</Words></em></h2>
           <p className="gj-lede">{m.product.lede}</p>
+          <p className="gj-product__model">{m.product.model}</p>
           <dl className="gj-specs">
             <div><dt>{PRODUCT.factoryKmh}</dt><dd>{m.product.spec1}</dd></div>
             <div><dt>{PRODUCT.limitKmh}</dt><dd>{m.product.spec2}</dd></div>

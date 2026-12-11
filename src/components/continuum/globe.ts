@@ -13,7 +13,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const land = (dots as [number, number][]).map(([a, b]) => ({ v: world(a, b), br: a > -34.5 && a < 5.5 && b > -74.5 && b < -34.5 }));
 const brazil = (outline as [number, number][][]).map((ring) => ring.map(([a, b]) => world(a, b)));
 export const cityVec = CITIES.map((c) => world(c.lat, c.lon));
-function arc(a: Vec, b: Vec, t: number, lift = 0.06): Vec {
+function arc(a: Vec, b: Vec, t: number, lift = 0.23): Vec {
   const ang = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), den = Math.sin(ang) || 1;
   const l = Math.sin((1 - t) * ang) / den, r = Math.sin(t * ang) / den, alt = 1 + lift * Math.sin(Math.PI * t);
   return [(a[0] * l + b[0] * r) * alt, (a[1] * l + b[1] * r) * alt, (a[2] * l + b[2] * r) * alt];
@@ -21,7 +21,7 @@ function arc(a: Vec, b: Vec, t: number, lift = 0.06): Vec {
 const origin = world(ORIGIN.lat, ORIGIN.lon);
 /** arcos ILUSTRATIVOS: Itajaí (primeira cidade, dez/2023) → cidade-sede de cada UF. Não são rotas de aluguel. */
 export const ARCS = Object.values(UF_HUB).filter((c) => c !== ORIGIN).sort((a, b) => world(a.lat, a.lon)[1] - world(b.lat, b.lon)[1])
-  .map((c) => ({ city: c, pts: Array.from({ length: 49 }, (_, i) => arc(origin, world(c.lat, c.lon), i / 48, 0.035 + 0.05 * Math.min(1, Math.hypot(c.lat - ORIGIN.lat, c.lon - ORIGIN.lon) / 30))) }));
+  .map((c) => ({ city: c, pts: Array.from({ length: 97 }, (_, i) => arc(origin, world(c.lat, c.lon), i / 96)) }));
 const grids: Vec[][] = [];
 for (let la = -60; la <= 60; la += 30) grids.push(Array.from({ length: 121 }, (_, i) => world(la, i * 3 - 180)));
 for (let lo = -180; lo < 180; lo += 30) grids.push(Array.from({ length: 61 }, (_, i) => world(i * 3 - 90, lo)));
@@ -52,12 +52,12 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
   const disk = (r: number) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); };
   const fade = 1 - s.glow;
   // atmosfera sempre dentro do canvas
-  const HR = Math.max(R, Math.min(R * 1.32, Math.min(w - cx, cx, h - cy, cy) - 1));
+  const HR = Math.max(R, Math.min(R * 1.4, Math.min(w - cx, cx, h - cy, cy) - 1));
   let g = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, HR);
-  g.addColorStop(0, `rgba(140,205,255,${0.4 * fade})`); g.addColorStop(0.25, `rgba(92,170,255,${0.18 * fade})`); g.addColorStop(1, 'rgba(24,118,223,0)');
+  g.addColorStop(0, `rgba(140,205,255,${0.42 * fade})`); g.addColorStop(0.22, `rgba(92,170,255,${0.2 * fade})`); g.addColorStop(0.6, `rgba(60,140,240,${0.05 * fade})`); g.addColorStop(1, 'rgba(24,118,223,0)');
   ctx.fillStyle = g; disk(HR); ctx.fill();
   g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.46, R * 0.02, cx + R * 0.16, cy + R * 0.13, R * 1.23);
-  g.addColorStop(0, '#2f6aa6'); g.addColorStop(0.33, '#173f6c'); g.addColorStop(0.68, '#0d2846'); g.addColorStop(1, '#051221');
+  g.addColorStop(0, '#386f9e'); g.addColorStop(0.33, '#1b426b'); g.addColorStop(0.68, '#102b48'); g.addColorStop(1, '#051221');
   ctx.fillStyle = g; disk(R); ctx.fill();
   ctx.save(); disk(R); ctx.clip();
   const trace = (vs: Vec[], color: string, width: number, close = false) => {
@@ -66,7 +66,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     if (close && pen) { const q = project(vs[0]); if (q.z >= 0) ctx.lineTo(q.x, q.y); }
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   };
-  for (const vs of grids) trace(vs, '#a2d1ff14', 0.55);
+  for (const vs of grids) trace(vs, '#a2d1ff17', 0.55);
   // terra em 5 faixas de luz (um path por faixa: barato)
   const bins: { x: number; y: number; s: number }[][] = Array.from({ length: 5 }, () => []);
   const brBins: { x: number; y: number; s: number }[] = [];
@@ -79,33 +79,34 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     const item = { x: q.x, y: q.y, s: (0.65 + q.z * 1.05) * dotScale };
     if (land[j].br) brBins.push(item); else bins[Math.min(4, Math.floor(light * 5))].push(item);
   }
-  bins.forEach((bin, i) => { ctx.beginPath(); for (const q of bin) { ctx.moveTo(q.x + q.s, q.y); ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2); } ctx.fillStyle = `rgba(153,201,245,${0.26 + i * 0.1})`; ctx.fill(); });
+  bins.forEach((bin, i) => { ctx.beginPath(); for (const q of bin) { ctx.moveTo(q.x + q.s, q.y); ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2); } ctx.fillStyle = `rgba(153,201,245,${0.32 + i * 0.12})`; ctx.fill(); });
   ctx.beginPath(); for (const q of brBins) { ctx.moveTo(q.x + q.s, q.y); ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2); } ctx.fillStyle = 'rgba(178,220,255,.62)'; ctx.fill();
   for (const ring of brazil) trace(ring, `rgba(190,228,255,${0.28 + 0.2 * ramp(s.zoom, 1, 2.2)})`, 0.9, true);
   const shade = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.36, R * 0.12, cx + R * 0.1, cy + R * 0.15, R * 1.16);
   shade.addColorStop(0, '#07132200'); shade.addColorStop(0.65, '#07132200'); shade.addColorStop(1, '#0713228c');
   ctx.fillStyle = shade; disk(R); ctx.fill(); ctx.restore();
-  ctx.strokeStyle = `rgba(200,232,255,${0.6 * (0.35 + 0.65 * fade)})`; ctx.lineWidth = 1.2; disk(R); ctx.stroke();
+  { ctx.save(); disk(R); ctx.clip(); const rim = ctx.createRadialGradient(cx-R*.12,cy-R*.1,R*.62,cx,cy,R*1.01); rim.addColorStop(0,'rgba(150,210,255,0)'); rim.addColorStop(.82,'rgba(150,210,255,.06)'); rim.addColorStop(1,`rgba(190,230,255,${.5*fade})`); ctx.fillStyle=rim; disk(R); ctx.fill(); ctx.restore(); }
+  ctx.strokeStyle = `rgba(200,232,255,${0.62 * (0.35 + 0.65 * fade)})`; ctx.lineWidth = 1.2; disk(R); ctx.stroke();
 
   // arcos ilustrativos + luz que percorre o traço pela POSIÇÃO do scroll (reverter o scroll reverte a luz)
-  const reveal = ramp(s.progress, 0.04, 0.6);
+  const reveal = ramp(s.progress, 0.06, 0.74);
   const visible = (q: ReturnType<typeof project>) => q.z >= 0 || q.rho > 1.002;
-  const N = 48;
+  const N = 96;
   ARCS.forEach((a, k) => {
-    const extent = ramp(reveal, k * 0.04, 0.5 + k * 0.04) * N; if (extent < 0.001) return;
+    const extent = ramp(reveal, k * 0.022, 0.66 + k * 0.022) * N; if (extent < 0.001) return;
     const n = Math.floor(extent), pts = a.pts.slice(0, n + 1).map(project);
     if (n < N && extent > n) { const A = a.pts[n], B = a.pts[n + 1], f = extent - n; pts.push(project([mix(A[0], B[0], f), mix(A[1], B[1], f), mix(A[2], B[2], f)])); }
     const path = () => { ctx.beginPath(); let pen = false; for (const q of pts) { if (!visible(q)) { pen = false; continue; } if (!pen) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); pen = true; } };
     const active = s.selected < 0 || CITIES[s.selected]?.uf === a.city.uf;
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    path(); ctx.strokeStyle = active ? '#3e9dff38' : '#2770b51c'; ctx.lineWidth = active ? 5 : 2.5; ctx.stroke();
-    path(); ctx.strokeStyle = active ? '#b6e3ffd0' : '#5897ce70'; ctx.lineWidth = active ? 1.5 : 0.9; ctx.stroke();
+    path(); ctx.strokeStyle = active ? '#3e9dff45' : '#2770b525'; ctx.lineWidth = active ? 6 : 3; ctx.stroke();
+    path(); ctx.strokeStyle = active ? '#b6e3ff' : '#5897ce8a'; ctx.lineWidth = active ? 1.9 : 1; ctx.stroke();
     const center = Math.min(extent, N * clamp((s.progress - (0.04 + k * 0.02)) / (0.9 - k * 0.02)));
-    ctx.lineCap = 'butt'; ctx.lineWidth = active ? 1.6 : 0.9;
+    ctx.lineCap = 'butt'; ctx.lineWidth = active ? 1.9 : 1;
     for (let j = 1; j < pts.length; j++) {
       const A = pts[j - 1], B = pts[j]; if (!visible(A) || !visible(B)) continue;
-      const la = clamp(1 - Math.abs(j - 1 - center) / 8), lb = clamp(1 - Math.abs(j - center) / 8);
-      const aa = la * la * (3 - 2 * la) * 0.9, bb = lb * lb * (3 - 2 * lb) * 0.9; if (Math.max(aa, bb) < 0.01) continue;
+      const la = clamp(1 - Math.abs(j - 1 - center) / 15), lb = clamp(1 - Math.abs(j - center) / 8);
+      const aa = la * la * (3 - 2 * la) * (active ? .95 : .55), bb = lb * lb * (3 - 2 * lb) * (active ? .95 : .55); if (Math.max(aa, bb) < 0.008 || Math.hypot(B.x-A.x,B.y-A.y)<.001) continue;
       const shine = ctx.createLinearGradient(A.x, A.y, B.x, B.y); shine.addColorStop(0, `rgba(240,251,255,${aa})`); shine.addColorStop(1, `rgba(240,251,255,${bb})`);
       ctx.strokeStyle = shine; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
     }

@@ -17,12 +17,9 @@ export default function CityExplorer() {
   return (
     <div className="gj-explore" data-open={open}>
       <div className="gj-explore__bar">
-        <button type="button" className="gj-explore__toggle" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => globeUi.set({ open: !open })}>{open ? m.routes.hideList : m.routes.toggle}</button>
-        <div className="gj-explore__zoom" role="group" aria-label={m.routes.globe.split('.')[0]}>
-          <button type="button" aria-label={m.routes.zoomIn} title={m.routes.zoomIn} onClick={() => globeUi.set((s) => ({ zoomReq: s.zoomReq + 1 }))}>+</button>
-          <button type="button" aria-label={m.routes.zoomOut} title={m.routes.zoomOut} onClick={() => globeUi.set((s) => ({ zoomReq: s.zoomReq - 1 }))}>−</button>
-          <button type="button" aria-label={m.routes.reset} title={m.routes.reset} onClick={() => globeUi.set((s) => ({ resetReq: s.resetReq + 1, selected: -1 }))}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11" fill="none" stroke="currentColor" strokeWidth=".9" /></svg></button>
-        </div>
+        <button type="button" className="gj-explore__toggle" aria-label={open ? m.routes.hideList : m.routes.toggle} title={open ? m.routes.hideList : m.routes.toggle} aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => { if(open) globeUi.set({ open: false, selected: -1, query: '', uf: '', resetReq: globeUi.get().resetReq + 1 }); else globeUi.set({ open: true }); }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        </button>
       </div>
       {city && (
         <div className="gj-explore__card" aria-live="polite">

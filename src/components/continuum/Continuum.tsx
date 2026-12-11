@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useM, fmt, fmtDate, useLang } from '@/i18n';
 import { clamp, mix, ramp, isReduced, allowWebGL } from '@/experience/motion';
 import { rig } from '@/experience/scooter/rig';
-import { applyPoseToImage, hermite, JOURNEY_KEYS, type Pose } from '@/experience/scooter/pose';
+import { applyPoseToImage, hermite, type Pose } from '@/experience/scooter/pose';
 import { NUMBERS, PRODUCT } from '@/content/jet';
 import { CITIES, CITIES_AS_OF } from '@/content/cities';
 import Words from '../Words';
@@ -13,6 +13,7 @@ import { globeUi } from './globeStore';
 import CityExplorer from './CityExplorer';
 import { track } from '@/lib/analytics';
 
+const CINEMA_KEYS = [[0,0,.72],[.20,.26,1.45],[.46,.56,1.05],[.68,.77,.95],[.88,.94,.7],[1,1,.55]];
 /**
  * Continuum — engine SimFlyJourney adaptada. Os dois capítulos (#portal e #rotas-preview) dividem UM palco fixo,
  * UM patinete e UM caminho geométrico: entra no papel claro, curva, escurece para o globo e orbita; depois aproxima,
@@ -22,7 +23,7 @@ export default function Continuum() {
   const m = useM(); const lang = useLang();
   const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), rigHost = useRef<HTMLDivElement>(null), sprite = useRef<HTMLImageElement>(null);
   const track$ = useRef<SVGPathElement>(null), measure = useRef<SVGPathElement>(null), trail = useRef<SVGPathElement>(null), ahead = useRef<SVGPathElement>(null), svg = useRef<SVGSVGElement>(null);
-  const copy = useRef<HTMLDivElement>(null), globeCopy = useRef<HTMLDivElement>(null), night = useRef<HTMLDivElement>(null), meta = useRef<HTMLDivElement>(null), wordmark = useRef<HTMLDivElement>(null), optical = useRef<HTMLDivElement>(null), pearl = useRef<HTMLDivElement>(null), street = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null), globeCopy = useRef<HTMLDivElement>(null), night = useRef<HTMLDivElement>(null), wordmark = useRef<HTMLDivElement>(null), optical = useRef<HTMLDivElement>(null), pearl = useRef<HTMLDivElement>(null), street = useRef<HTMLDivElement>(null);
   const pose = useRef<Pose | null>(null);
   const gs = useRef<GlobeState>({ progress: 0, angle: BRAZIL_VIEW.angle, tilt: BRAZIL_VIEW.tilt, zoom: 1, selected: -1, hover: -1, filter: null, glow: 0, ambient: 0, dark: true });
   const view = useRef({ angle: BRAZIL_VIEW.angle, tilt: BRAZIL_VIEW.tilt, zoom: 1, ta: BRAZIL_VIEW.angle, tt: BRAZIL_VIEW.tilt, tz: 1 });
@@ -89,38 +90,45 @@ export default function Continuum() {
       if (optical.current) { optical.current.style.opacity = String(ramp(handoff, 0.48, 0.66) * (1 - ramp(handoff, 0.72, 0.79)) * 0.42); optical.current.style.setProperty('--light-x', `${mix(130, 43, ramp(handoff, 0.48, 0.79))}%`); }
       if (pearl.current) pearl.current.style.opacity = String(white);
       gs.current.glow = reduced ? 0 : ramp(handoff, 0.03, 0.42);
+      const entry = clamp(1 - a.top / H);
       const dark = ramp(p, 0.76, 0.985), globeAlpha = ramp(p, 0.84, 1), cityAlpha = ramp(g, 0, 0.25) * globeAlpha;
       // During the arrow descent, reveal only the part physically inside the viewport.
       // The film remains visible above it until the next chapter occupies the viewport.
+      el.style.setProperty('--curtain-edge', `${Math.max(0,a.top)}px`);
+      el.style.setProperty('--curtain-alpha', String(reduced ? 0 : a.top > 0 ? Math.sin(Math.PI * entry) : 0));
       el.style.clipPath = a.top > 0 ? `inset(${Math.min(H, a.top)}px 0 0 0)` : 'none';
       el.style.visibility = 'visible'; el.style.opacity = String(exit); el.inert = false; el.dataset.visible = 'true';
       if (a.top <= 1) d.dataset.gjZone = handoff >= 0.79 ? 'light' : dark > 0.55 ? 'dark' : 'light';
       else if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
       if (night.current) night.current.style.opacity = String(dark);
-      if (street.current) { street.current.style.opacity = String((1 - dark) * ramp(p, 0, 0.08)); street.current.style.setProperty('--street-shift', `${p * -42}vw`); }
+      if (street.current) { street.current.style.opacity = String((1 - dark) * Math.max(ramp(p, 0, 0.08), entry * .7)); street.current.style.setProperty('--street-shift', `${-(entry * 12 + p * 155)}vw`); }
       if (wordmark.current) wordmark.current.style.opacity = String(0.7 * ramp(g, 0.16, 0.48) * globeAlpha * copyExit);
       const firstCopy = reduced && b.top > 0 ? 1 : Math.max(ramp(p, 0.012, 0.115), 0.75 * ramp(1 - clamp(a.top / H), 0.35, 0.92) * (1 - ramp(p, 0.06, 0.115))) * (1 - ramp(p, 0.37, 0.47)), secondCopy = reduced ? 0 : ramp(p, 0.43, 0.55) * (1 - ramp(p, 0.76, 0.86));
       const articles = copy.current?.children; alpha(articles?.[0], firstCopy, (1 - firstCopy) * 19); alpha(articles?.[1], secondCopy, (1 - secondCopy) * 19);
-      alpha(meta.current, ramp(p, 0.02, 0.12) * (1 - ramp(p, 0.73, 0.86)));
+      const sweep = (node: Element | undefined, t: number) => {
+        (node as HTMLElement | undefined)?.style.setProperty('--copy-sweep', String(t));
+      };
+      sweep(articles?.[0], Math.max(ramp(p, .012, .27), entry * .24));
+      sweep(articles?.[1], ramp(p, .43, .76));
 
       // UMA distância derivada do scroll comanda patinete, tangente, traço e giro das rodas
       const path = track$.current!;
-      const approachFrac = hermite(JOURNEY_KEYS, p);
+      const approachFrac = hermite(CINEMA_KEYS, reduced ? p : .09 * entry + .91 * p);
       const entrySlope = Math.min(2.4, Math.max(0.001, ((0.55 * approach) / Math.max(1, first.offsetHeight)) * Math.max(1, second.offsetHeight - H) / Math.max(1, length - approach)));
       const orbit = clamp((entrySlope - 2) * g * g * g + (3 - 2 * entrySlope) * g * g + entrySlope * g);
       const distance = approach * approachFrac + (length - approach) * orbit;
       const t = clamp(distance / length), q = path.getPointAtLength(distance), q0 = path.getPointAtLength(Math.max(0, distance - 3)), q1 = path.getPointAtLength(Math.min(length, distance + 3));
       const heading = Math.atan2(q1.y - q0.y, q1.x - q0.x);
       const settle = ramp(g, 0.86, 1);
-      const scooterAlpha = reduced && b.top <= 0 ? 0 : ramp(p, 0.1, 0.19);
+      const scooterAlpha = reduced && b.top <= 0 ? 0 : Math.max(ramp(p, 0.015, 0.11), .65 * ramp(entry, .35, 1));
       const shrink = ramp(p, 0.61, 1);
-      const baseW = mix(Math.min(W * (W <= 700 ? 0.6 : 0.24), 440), Math.max(64, Math.min(W * 0.1, 150)), shrink) * (1 - settle * 0.08);
+      const baseW = mix(Math.min(W * (W <= 700 ? 0.64 : 0.29), 510), Math.max(64, Math.min(W * 0.1, 150)), shrink) * (1 - settle * 0.08);
       const maxW = Math.min(980, W * (W <= 700 ? 0.86 : 0.62));
       const width = mix(baseW, maxW, push);
       const x = mix(q.x, W * 0.5, push) + (W * 0.5 + width * 0.62) * acceleration;
       const y = mix(q.y, H * 0.56, push) - H * 0.04 * acceleration;
       // câmera: entra quase de lado (perspectiva de rua), sobe para vista superior na órbita; na aproximação final, 3/4 frontal
-      const pitch = mix(mix(52, 82, ramp(p, 0.35, 0.95)), 20, push);
+      const pitch = mix(mix(39, 82, ramp(p, 0.20, 0.95)), 20, push);
       const life = ramp(handoff, 0.05, 0.24);
       const yawFront = Math.PI + 0.62; // 3/4: frente do patinete voltada para o leitor, à direita
       const stand = 0;
@@ -133,7 +141,7 @@ export default function Continuum() {
       } else pose.current = null;
       if (want3d && !rig.failed) rig.kick(); else applyPoseToImage(sprite.current, pose.current);
 
-      const lineAlpha = reduced ? 0 : ramp(p, 0.2, 0.3) * spaceExit;
+      const lineAlpha = reduced ? 0 : Math.max(ramp(p, 0.015, 0.15), .45 * entry) * spaceExit;
       const wipe = ramp(p, 0.65, 0.88), finishWipe = ramp(p, 0.88, 1);
       const shortTail = Math.min(distance, Math.min(W, H) * 0.19);
       const remaining = p < 1 ? mix(distance, shortTail, wipe) * (1 - finishWipe) : 0;
@@ -147,7 +155,8 @@ export default function Continuum() {
       if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
       if (globeCopy.current) {
         const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
-        const beats = [ramp(g, 0.01, 0.085), ramp(g, 0.035, 0.13), ramp(g, 0.115, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
+        const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
+        box.style.setProperty('--copy-sweep', String(ramp(g, .015, .45)));
         Array.from(box.children).forEach((child, i) => { const aa = reduced ? 1 : beats[i] ?? 1; alpha(child, aa, (1 - aa) * 15); });
       }
       gs.current.progress = reduced ? 1 : g;
@@ -236,7 +245,6 @@ export default function Continuum() {
           <div ref={street} className="gj-cont__street" aria-hidden="true"><i /><i /><i /></div>
           <div ref={night} className="gj-cont__night" aria-hidden="true" />
           <div ref={wordmark} className="gj-cont__wordmark" aria-hidden="true">GOJET</div>
-          <div ref={meta} className="gj-cont__meta" aria-hidden="true"><span>{PRODUCT.model}</span><span>{fmt(m.routes.t2, { n: NUMBERS.cities })} · {NUMBERS.states} UF</span></div>
           <div ref={copy} className="gj-cont__copy">
             <article><h2><Words>{m.about.a1}</Words><br /><Words>{m.about.a2}</Words> <em><Words>{m.about.a3}</Words></em></h2><p>{fmt(m.about.ap, { factory: PRODUCT.factoryKmh, kmh: PRODUCT.limitKmh })}</p></article>
             <article><h2><Words>{m.about.b1}</Words><br /><Words>{m.about.b2}</Words> <em><Words>{m.about.b3}</Words></em></h2><p>{m.about.bp}</p></article>
@@ -250,14 +258,14 @@ export default function Continuum() {
           </svg>
           <div ref={rigHost} className="gj-cont__rig" aria-hidden="true">{!use3d && <img ref={sprite} className="gj-sprite" src="/product/jet-top-68.webp" alt="" decoding="async" />}</div>
           <div ref={globeCopy} className="gj-cont__routes">
-            <p className="gj-kicker">{m.routes.t1}</p>
-            <h2 id="routes-title"><span>{fmt(m.routes.t2, { n: NUMBERS.cities })}</span> <em>{fmt(m.routes.t3, { u: NUMBERS.states })}</em></h2>
+            <h2 id="routes-title"><span><Words>{fmt(m.routes.t2, { n: NUMBERS.cities })}</Words></span> <em><Words>{fmt(m.routes.t3, { u: NUMBERS.states })}</Words></em></h2>
             <p className="gj-cont__lede">{m.routes.p}</p>
             <CityExplorer />
             <p className="gj-cont__note">{fmt(m.routes.note, { date: asOf })} <span>{m.routes.live}</span></p>
           </div>
           <div ref={optical} className="gj-cont__optical" aria-hidden="true" />
           <div ref={pearl} className="gj-cont__pearl" aria-hidden="true" />
+          <div className="gj-cont__curtain" aria-hidden="true" />
         </div>, document.body)}
     </>
   );
