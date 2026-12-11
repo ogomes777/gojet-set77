@@ -6,106 +6,75 @@ import { APP, IDENTITY, LINKS, SUPPORT, waLink, CHECKED_AT, SITE } from '@/conte
 import GoJetLogo from '../GoJetLogo';
 import { track } from '@/lib/analytics';
 
-/**
- * Contato + rodapé (JetFinale adaptado): no lugar da turbina, a RODA do patinete em close (SVG original: pneu, aro azul
- * de 5 raios duplos, disco de freio), que sobe, acelera com o scroll e desce; o patinete frontal entra de cima e assenta;
- * a assinatura GOJET acende com varredura de brilho nos glifos. Rodapé real com documentos, suporte e créditos.
- */
-const C = 500;
-const pol = (r: number, a: number) => `${(C + r * Math.cos(a)).toFixed(1)},${(C + r * Math.sin(a)).toFixed(1)}`;
-const SPOKES = Array.from({ length: 5 }, (_, i) => {
-  const a = (i / 5) * Math.PI * 2, w = 0.11;
-  return [a - 0.17, a + 0.17].map((b) => `M${pol(120, b - w * 0.6)} L${pol(300, b - w * 0.35)} L${pol(300, b + w * 0.35)} L${pol(120, b + w * 0.6)} Z`).join(' ');
-});
-const TREAD = Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2; return `M${pol(392, a)} L${pol(452, a + 0.03)}`; }).join(' ');
-const DISC = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return `M${pol(150, a)} L${pol(190, a + 0.2)}`; }).join(' ');
+import BrandMark from './BrandMark';
 
-function Wheel() {
-  return (
-    <svg viewBox="0 0 1000 1000" className="jf-wheel__svg" aria-hidden="true">
-      <defs>
-        <radialGradient id="jf-tire" cx="500" cy="500" r="470" gradientUnits="userSpaceOnUse"><stop offset=".78" stopColor="#0b0f16" /><stop offset=".9" stopColor="#1b2230" /><stop offset="1" stopColor="#05070b" /></radialGradient>
-        <linearGradient id="jf-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5c93ea" /><stop offset=".45" stopColor="#2059ac" /><stop offset="1" stopColor="#0f3270" /></linearGradient>
-        <radialGradient id="jf-hub" cx="470" cy="470" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#c9d6e8" /><stop offset=".6" stopColor="#6b7a90" /><stop offset="1" stopColor="#2a3342" /></radialGradient>
-      </defs>
-      <circle cx="500" cy="500" r="470" fill="url(#jf-tire)" />
-      <path d={TREAD} stroke="#2a3446" strokeWidth="9" strokeLinecap="round" />
-      <circle cx="500" cy="500" r="388" fill="#0d1726" />
-      <circle cx="500" cy="500" r="372" fill="none" stroke="url(#jf-rim)" strokeWidth="56" />
-      <circle cx="500" cy="500" r="344" fill="none" stroke="#9cc2ff55" strokeWidth="2" />
-      {SPOKES.map((d, i) => <path key={i} d={d} fill="url(#jf-rim)" stroke="#8fb9ff66" strokeWidth="2" />)}
-      <circle cx="500" cy="500" r="200" fill="none" stroke="#7d8898" strokeWidth="14" />
-      <path d={DISC} stroke="#3a4352" strokeWidth="12" strokeLinecap="round" />
-      <circle cx="500" cy="500" r="122" fill="url(#jf-rim)" />
-      <circle cx="500" cy="500" r="70" fill="url(#jf-hub)" />
-      <text x="500" y="512" textAnchor="middle" fontFamily="'GOJET Grotesk', Arial, sans-serif" fontWeight="800" fontSize="36" fill="#eaf3ff" letterSpacing="-1">JET</text>
-    </svg>
-  );
-}
-
+/** Contact: the approved scooter asset travels through the scene, followed by the existing footer. */
 export default function JetFinale() {
   const m = useM(); const lang = useLang();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = root.current; if (!el) return;
-    const wheel = el.querySelector<HTMLElement>('.jf-wheel__spin');
     const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = () => reducedMq.matches || document.documentElement.dataset.motion === 'reduced';
     const clamp = (x: number) => Math.min(1, Math.max(0, x));
     const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-    let raf = 0, visible = false, last = performance.now(), angle = 0, lastP = 0, vel = 0, gust = 0;
+    let raf = 0, visible = false;
     const groups = [el.querySelector<HTMLElement>('.jf-a')!, el.querySelector<HTMLElement>('.jf-b')!];
     const tick = (now: number) => {
       raf = 0;
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      void now;
       const vh = innerHeight, r = el.getBoundingClientRect();
       const p = reduced() ? 0.82 : clamp((vh - r.top) / r.height);
-      vel += ((p - lastP) / Math.max(dt, 0.001) - vel) * Math.min(1, dt * 6); lastP = p;
       const set = (k: string, v: number) => { const s = v.toFixed(4); if (el.style.getPropertyValue(k) !== s) el.style.setProperty(k, s); };
       set('--rise', smooth(0.02, 0.24, p));
-      const target = smooth(0.1, 0.23, p) * (1 - smooth(0.54, 0.72, p));
-      gust = reduced() ? target : gust + (target - gust) * Math.min(1, dt * 9);
-      set('--spin', gust);
       set('--down', smooth(0.54, 0.72, p));
       set('--front', smooth(0.59, 0.74, p));
       set('--foot', smooth(0.72, 0.88, p));
       set('--glow', smooth(0.74, 0.9, p));
-      set('--copy-a', smooth(0.12, 0.26, p) * (1 - smooth(0.5, 0.6, p)));
-      if (!reduced() && wheel) {
-        const rps = 0.25 + gust * 1.6 + Math.min(2.2, Math.abs(vel) * 8);
-        angle = (angle + rps * 360 * dt) % 360;
-        wheel.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-        set('--blur', clamp((rps - 0.6) / 2));
-      }
+      set('--contact-glow', reduced() ? 1 : smooth(0.19, 0.48, p));
+      set('--copy-a', reduced() ? 1 : smooth(0.12, 0.26, p) * (1 - smooth(0.50, 0.60, p)));
       groups[0].style.visibility = Number(el.style.getPropertyValue('--copy-a')) < 0.02 ? 'hidden' : '';
       groups[1].style.visibility = reduced() ? '' : Number(el.style.getPropertyValue('--foot')) < 0.02 ? 'hidden' : '';
-      if (visible && !document.hidden && !reduced()) raf = requestAnimationFrame(tick);
+
     };
-    const start = () => { if (visible && !document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const start = () => { if (visible && !document.hidden && !raf) { raf = requestAnimationFrame(tick); } };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else { cancelAnimationFrame(raf); raf = 0; } }, { rootMargin: '10% 0px' });
     io.observe(el);
+    const motionChange = () => tick(performance.now());
+    reducedMq.addEventListener('change', motionChange);
+    const observer = new MutationObserver(motionChange); observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
     document.addEventListener('visibilitychange', start);
     addEventListener('scroll', start, { passive: true }); addEventListener('resize', start);
     tick(performance.now());
-    return () => { io.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', start); removeEventListener('scroll', start); removeEventListener('resize', start); };
+    return () => { observer.disconnect(); reducedMq.removeEventListener('change', motionChange); io.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', start); removeEventListener('scroll', start); removeEventListener('resize', start); };
   }, []);
 
+  useEffect(() => {
+    const el=root.current, actions=el?.querySelector<HTMLElement>('.jf__actions');if(!el||!actions)return;
+    const anchors=Array.from(actions.querySelectorAll<HTMLElement>('.jf-brand'));
+    let raf=0,x=0,y=0;
+    const reset=()=>{for(const link of anchors){link.style.setProperty('--brand-x','0px');link.style.setProperty('--brand-y','0px');link.style.setProperty('--brand-life','0');}};
+    const draw=()=>{raf=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduced'){reset();return;}for(const link of anchors){const b=link.getBoundingClientRect(),dx=x-b.left-b.width/2,dy=y-b.top-b.height/2;const k=Math.max(0,1-Math.hypot(dx,dy)/90);link.style.setProperty('--brand-x',String(Math.max(-7,Math.min(7,dx*.13*k)))+'px');link.style.setProperty('--brand-y',String(Math.max(-7,Math.min(7,dy*.13*k))-3*k)+'px');link.style.setProperty('--brand-life',String(k));}};
+    const move=(e:PointerEvent)=>{x=e.clientX;y=e.clientY;if(!raf)raf=requestAnimationFrame(draw);};
+    const end=()=>{cancelAnimationFrame(raf);raf=0;reset();};
+    el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerdown',move,{passive:true});el.addEventListener('pointerleave',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerup',end);
+    return()=>{end();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',move);el.removeEventListener('pointerleave',end);el.removeEventListener('pointercancel',end);el.removeEventListener('pointerup',end);};
+  },[]);
   const r = APP.ratings;
   return (
     <div ref={root} id="contato" className="jf" data-tone="light">
       <div className="jf__stage">
         <p className="jf__giant jf__giant--a" aria-hidden="true">{m.nav.contato}</p>
         <p className="jf__giant jf__giant--b" aria-hidden="true">GOJET</p>
-        <div className="jf__wheel" aria-hidden="true"><div className="jf-wheel__spin"><Wheel /></div><i className="jf-wheel__blur" /></div>
+        <div className="jf__ride" aria-hidden="true"><img src="/product/jet-top-68.webp" alt="" decoding="async" loading="lazy" /></div>
         <div className="jf__front" aria-hidden="true"><img src="/product/jet-scooter.webp" alt="" width={481} height={799} decoding="async" loading="lazy" /></div>
 
         <section className="jf-a" aria-labelledby="contato-title">
-          <h2 id="contato-title" className="jf__title" data-focus-target tabIndex={-1}><span>{m.contact.t1}</span> <span className="jf__soft">{m.contact.t2}</span></h2>
-          <p className="jf__lede">{m.contact.lede}</p>
+          <h2 id="contato-title" className="jf__title" data-focus-target tabIndex={-1}><span className="jf-glow-sweep">{m.contact.t1}</span> <span className="jf-glow-sweep">{m.contact.t2}</span></h2>
           <div className="jf__actions">
-            <a className="jf-btn jf-btn--solid" href={APP.ios} target="_blank" rel="noopener noreferrer" onClick={() => track('app_click', { from: 'finale', store: 'ios' })}>{m.contact.ios}</a>
-            <a className="jf-btn jf-btn--solid" href={APP.android} target="_blank" rel="noopener noreferrer" onClick={() => track('app_click', { from: 'finale', store: 'android' })}>{m.contact.android}</a>
-            <a className="jf-btn" href={waLink()} target="_blank" rel="noopener noreferrer" onClick={() => track('support_click', { from: 'finale' })}>{m.contact.whatsapp}</a>
+            <a className="jf-brand" aria-label={m.contact.ios} title={m.contact.ios} href={APP.ios} target="_blank" rel="noopener noreferrer" onClick={() => track('app_click', { from: 'finale', store: 'ios' })}><BrandMark brand="appstore"/></a>
+            <a className="jf-brand" aria-label={m.contact.android} title={m.contact.android} href={APP.android} target="_blank" rel="noopener noreferrer" onClick={() => track('app_click', { from: 'finale', store: 'android' })}><BrandMark brand="googleplay"/></a>
+            <a className="jf-brand" aria-label={m.contact.whatsapp} title={m.contact.whatsapp} href={waLink()} target="_blank" rel="noopener noreferrer" onClick={() => track('support_click', { from: 'finale' })}><BrandMark brand="whatsapp"/></a>
           </div>
           <p className="jf__fine">{fmt(m.contact.ratings, { ios: r.ios.toLocaleString(lang === 'pt' ? 'pt-BR' : lang), android: r.android.toLocaleString(lang === 'pt' ? 'pt-BR' : lang), date: fmtDate(r.asOf, lang, { month: 'long', year: 'numeric' }) })}</p>
         </section>

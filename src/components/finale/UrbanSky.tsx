@@ -41,7 +41,6 @@ export default function UrbanSky() {
       {LAYERS.map((d, i) => (
         <svg key={i} className={`gj-sky__city gj-sky__city--${i}`} viewBox="0 0 2200 400" preserveAspectRatio="xMidYMax slice"><path d={d} /></svg>
       ))}
-      <div className="gj-sky__road"><i /></div>
     </div>
   );
 }
