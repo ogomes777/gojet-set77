@@ -1,0 +1,1892 @@
+{
+  "anchieta": {
+    "summary": "Do Centro a Castelhanos, a estreia da JET acompanhou a orla de Anchieta. O início, em dezembro de 2025, teve uma frota de 100 patinetes. Hoje, planeje o trajeto pelo mapa do aplicativo.",
+    "areas": [
+      "Centro",
+      "Ponta dos Castelhanos"
+    ],
+    "source": "https://jetshr.com.br/cidades/anchieta/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET ao lado de uma ciclovia vermelha, com a baía e palmeiras ao fundo, em Anchieta.",
+        "source": "https://jetshr.com.br/cidades/anchieta/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "aba59045377759308e2746de0f5b77bb71caf9a289a4bd26c4fe3b054adafd08",
+        "src": "/cities/anchieta/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/anchieta-1440.webp?v=aba59045"
+      },
+      {
+        "kind": "image",
+        "alt": "Duas pessoas, de costas, em patinetes JET na ciclovia, ao lado de letras coloridas gigantes, em Anchieta.",
+        "source": "https://jetshr.com.br/cidades/anchieta/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "3eeb0802b7f43519b3336783a7d4851a5cca8053a67a492c8d46163b8702715f",
+        "src": "/cities/anchieta/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/anchieta-g1-960.webp?v=3eeb0802"
+      },
+      {
+        "kind": "image",
+        "alt": "Pessoas ao lado de uma fila de patinetes JET e de uma bandeira da JET, com o mar ao fundo, em Anchieta.",
+        "source": "https://jetshr.com.br/cidades/anchieta/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "907864989a5e12c8b58fb5b56a29c0c17db23c661cb580fc0d5e6027a879fe66",
+        "src": "/cities/anchieta/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/anchieta-g2-960.webp?v=90786498"
+      }
+    ]
+  },
+  "aracaju": {
+    "summary": "Aracaju entrou na rede em março de 2025. A apresentação inicial reuniu 300 patinetes, segundo a prefeitura. O acervo local registra a presença da JET na capital sergipana.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/aracaju/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Pessoa de capacete passa de patinete diante de uma longa fila de patinetes JET, com coqueiros ao fundo, em Aracaju.",
+        "source": "https://jetshr.com.br/cidades/aracaju/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "e10b3bc2b573dc508b7819b2fae3b5307abee1bc2875efa06fa7d79a5b87f195",
+        "src": "/cities/aracaju/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/aracaju-1440.webp?v=e10b3bc2"
+      },
+      {
+        "kind": "image",
+        "alt": "Mulher de capacete em um patinete JET, diante de uma fila de patinetes e de coqueiros, em Aracaju.",
+        "source": "https://jetshr.com.br/cidades/aracaju/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "374dfce6a8361b2c6e90edcfff2f5721d1084085e2b563439ac09752bbb0eda0",
+        "src": "/cities/aracaju/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/aracaju-g1-960.webp?v=374dfce6"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET com um capacete pendurado na coluna, diante de uma construção amarela com torre, em Aracaju.",
+        "source": "https://jetshr.com.br/cidades/aracaju/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "403ad234407556c237eef4521cbe9e95dd178eaccc039cdf3aa66a273780d288",
+        "src": "/cities/aracaju/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/aracaju-g2-960.webp?v=403ad234"
+      },
+      {
+        "kind": "image",
+        "alt": "Cone de trânsito em primeiro plano e, ao fundo, uma tenda e uma bandeira da JET em uma aula de direção segura, em Aracaju.",
+        "source": "https://jetshr.com.br/cidades/aracaju/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "9617f6cef02b7f9721d4e9635ddb43d3fa7436a3bea0a0a504034edf85659258",
+        "src": "/cities/aracaju/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/aracaju-g3-960.webp?v=9617f6ce"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em Aracaju",
+        "source": "https://jetshr.com.br/cidades/aracaju/",
+        "credit": "Acervo JET",
+        "width": 540,
+        "height": 960,
+        "sha256": "ecb436da3df265952d74b3fa94e1642605f4f221a70906abeaefc512154f20ba",
+        "src": "/cities/aracaju/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/aracaju.mp4?v=ecb436da"
+      }
+    ]
+  },
+  "balneario-camboriu": {
+    "summary": "Balneário Camboriú recebeu a JET em fevereiro de 2024, com 200 patinetes no lançamento. O guia oficial reúne as particularidades da circulação e do estacionamento na cidade.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/balneario-camboriu/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Dois patinetes JET na areia da praia, com os arranha-céus de Balneário Camboriú ao fundo.",
+        "source": "https://jetshr.com.br/cidades/balneario-camboriu/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1801,
+        "sha256": "5ef0bf9e56dde9ba2b3cce86c81a6e682691bda7d1213154d97eea9055ecf731",
+        "src": "/cities/balneario-camboriu/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/balneario-camboriu-1440.webp?v=5ef0bf9e"
+      },
+      {
+        "kind": "image",
+        "alt": "Dois patinetes JET em um calçadão, com a baía e a linha de prédios de Balneário Camboriú ao fundo.",
+        "source": "https://jetshr.com.br/cidades/balneario-camboriu/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "8a6ba7daf02ff60c19246fccf9e9b67193ee51e2d6f25ebed5ab68ca6d3be2fe",
+        "src": "/cities/balneario-camboriu/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/balneario-camboriu-g1-960.webp?v=8a6ba7da"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET estacionados junto a um deque de madeira, em Balneário Camboriú.",
+        "source": "https://jetshr.com.br/cidades/balneario-camboriu/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "5273f0d63b59beb1787934813008c1b85a3ec4a63c9226e7e003de98681c71db",
+        "src": "/cities/balneario-camboriu/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/balneario-camboriu-g3-960.webp?v=5273f0d6"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em Balneário Camboriú",
+        "source": "https://jetshr.com.br/cidades/balneario-camboriu/",
+        "credit": "Acervo JET",
+        "width": 540,
+        "height": 960,
+        "sha256": "390b8650e28faed20cdca74590459bb78b6652a71922ea167c112e5107f05008",
+        "src": "/cities/balneario-camboriu/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/balneario-camboriu.mp4?v=390b8650"
+      }
+    ]
+  },
+  "belem": {
+    "summary": "Belém marcou a chegada da JET às capitais do Norte em agosto de 2025. As imagens deste capítulo pertencem ao acervo identificado da cidade.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/belem/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Guidões de patinetes JET enfileirados em uma praça arborizada de Belém.",
+        "source": "https://jetshr.com.br/cidades/belem/",
+        "credit": "Acervo JET",
+        "width": 1365,
+        "height": 1024,
+        "sha256": "5986c3e0a2818445563cbe1d3e593be878afe125fd1aa5d33e1bea890c8fecdb",
+        "src": "/cities/belem/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/belem-1365.webp?v=5986c3e0"
+      },
+      {
+        "kind": "image",
+        "alt": "Guidões de patinetes JET alinhados sob árvores, em Belém.",
+        "source": "https://jetshr.com.br/cidades/belem/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "c79fab65f140ce5249db90b917b4be45f21103f1f2abbf0ff699c0f4172a9f52",
+        "src": "/cities/belem/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/belem-g1-960.webp?v=c79fab65"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET estacionados lado a lado em uma praça de Belém.",
+        "source": "https://jetshr.com.br/cidades/belem/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "874c4f5480ad5e5081c9f2c9e5f731d697cd0afa6de2f6f110324483e955a5a2",
+        "src": "/cities/belem/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/belem-g2-960.webp?v=874c4f54"
+      },
+      {
+        "kind": "image",
+        "alt": "Rodas e bases de patinetes JET sobre um piso de pedras, em Belém.",
+        "source": "https://jetshr.com.br/cidades/belem/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "b8b6a37614ca69172e1ea3575c2b7ab44eb800a5e728a7181fda5b2673ee3fe0",
+        "src": "/cities/belem/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/belem-g3-960.webp?v=b8b6a376"
+      }
+    ]
+  },
+  "belo-horizonte": {
+    "summary": "A estreia em Belo Horizonte aconteceu em março de 2026. Área Central, região Oeste e Pampulha aparecem na expansão descrita pela Sumob em agosto daquele ano.",
+    "areas": [
+      "Área Central",
+      "Região Oeste",
+      "Pampulha"
+    ],
+    "source": "https://jetshr.com.br/cidades/belo-horizonte/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET com capacetes diante de um prédio em Belo Horizonte, ao lado de uma bandeira da JET.",
+        "source": "https://jetshr.com.br/cidades/belo-horizonte/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "568aa39283e997951e2812ffa94676437673360c9a1d4281c6b1ecf08f9cabe0",
+        "src": "/cities/belo-horizonte/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/belo-horizonte-1440.webp?v=568aa392"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET com balões azuis e brancos em Belo Horizonte.",
+        "source": "https://jetshr.com.br/cidades/belo-horizonte/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "28a8551d7a2615219bb290cfde8373c9e4391b2d6c16d5c3d99937165e1fa762",
+        "src": "/cities/belo-horizonte/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/belo-horizonte-g1-960.webp?v=28a8551d"
+      },
+      {
+        "kind": "image",
+        "alt": "Capacete azul da JET pendurado no guidão de um patinete, em Belo Horizonte.",
+        "source": "https://jetshr.com.br/cidades/belo-horizonte/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "466f92e372f9d33c10791f35728e3d2b0e982b20fb6cc15f0cc70bab402fd258",
+        "src": "/cities/belo-horizonte/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/belo-horizonte-g2-960.webp?v=466f92e3"
+      }
+    ]
+  },
+  "bertioga": {
+    "summary": "Bertioga integra a rede desde dezembro de 2025. A experiência no litoral paulista pede planejamento: procure a área de circulação e os estacionamentos antes de sair.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/bertioga/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fileiras de patinetes JET em um calçadão de Bertioga, com árvores e um morro ao fundo.",
+        "source": "https://jetshr.com.br/cidades/bertioga/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "6ff05353ca2d86943da53dbff0b49b5e403d35787c980db1f1b632b587f6031f",
+        "src": "/cities/bertioga/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/bertioga-1440.webp?v=6ff05353"
+      },
+      {
+        "kind": "image",
+        "alt": "Longas fileiras de patinetes JET em um calçadão de Bertioga.",
+        "source": "https://jetshr.com.br/cidades/bertioga/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "ff5b0c0a96987a809e2b702a1b6f05c45223b57f8f25069decd18954f198acd7",
+        "src": "/cities/bertioga/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/bertioga-g1-960.webp?v=ff5b0c0a"
+      },
+      {
+        "kind": "image",
+        "alt": "Capacete azul da JET pendurado no guidão de um patinete, em Bertioga.",
+        "source": "https://jetshr.com.br/cidades/bertioga/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "b351550ff86322058f43b4611308ee55c62a5355a5ce9c23a33adaef0238432d",
+        "src": "/cities/bertioga/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/bertioga-g2-960.webp?v=b351550f"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET sobre a grama em Bertioga, com fileiras de patinetes ao fundo.",
+        "source": "https://jetshr.com.br/cidades/bertioga/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "dbc9b1e283bc2791f91e3370c1628d74fe23cdf3192197713320f775b5839c28",
+        "src": "/cities/bertioga/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/bertioga-g3-960.webp?v=dbc9b1e2"
+      }
+    ]
+  },
+  "blumenau": {
+    "summary": "Presente em Blumenau desde março de 2024, a JET faz parte dos deslocamentos curtos da cidade. Este capítulo reúne fotos e o vídeo do acervo oficial local.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/blumenau/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET, cones e um instrutor de azul em uma aula de direção segura, com uma casa em estilo enxaimel à esquerda, em Blumenau.",
+        "source": "https://jetshr.com.br/cidades/blumenau/",
+        "credit": "Acervo JET",
+        "width": 1081,
+        "height": 720,
+        "sha256": "f4afdcd3cd4a7d315f3e18abf76c37daec90084dd095a7e8c35c8edb32bd0d30",
+        "src": "/cities/blumenau/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/blumenau-1081.webp?v=f4afdcd3"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET e um totem de instruções diante de um chafariz, em Blumenau.",
+        "source": "https://jetshr.com.br/cidades/blumenau/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "6cab7c163002bb8c4700fb0b16650269165b6b154a90fc8e6817ad244815bb44",
+        "src": "/cities/blumenau/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/blumenau-g1-960.webp?v=6cab7c16"
+      },
+      {
+        "kind": "image",
+        "alt": "Dois instrutores de azul conversam com dois participantes ao lado de uma fila de patinetes JET, em Blumenau.",
+        "source": "https://jetshr.com.br/cidades/blumenau/",
+        "credit": "Acervo JET",
+        "width": 720,
+        "height": 900,
+        "sha256": "add6d5d0a1f8927ae516943685f0cc62ad99b06e094b3a4b5c4cb7bceb69b313",
+        "src": "/cities/blumenau/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/blumenau-g2-720.webp?v=add6d5d0"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em Blumenau",
+        "source": "https://jetshr.com.br/cidades/blumenau/",
+        "credit": "Acervo JET",
+        "width": 540,
+        "height": 960,
+        "sha256": "ebea01f9a756d56d9ad42e0fa1b7a229d972824ca2a1d61fbf5c4dd68ac86302",
+        "src": "/cities/blumenau/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/blumenau.mp4?v=ebea01f9"
+      }
+    ]
+  },
+  "brasilia": {
+    "summary": "Os testes da JET em Brasília começaram em janeiro de 2025. O guia registra presença no Plano Piloto e em outras regiões do Distrito Federal no levantamento de dezembro de 2026.",
+    "areas": [
+      "Plano Piloto",
+      "Esplanada",
+      "Águas Claras",
+      "Park Way",
+      "Guará"
+    ],
+    "source": "https://jetshr.com.br/cidades/brasilia/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em uma calçada de Brasília, com árvores ao fundo.",
+        "source": "https://jetshr.com.br/cidades/brasilia/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1801,
+        "sha256": "fbdec2cbe46de14c78f64c71f2c600c1575af4a9b29343f9700c67c6b0d095d0",
+        "src": "/cities/brasilia/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/brasilia-1440.webp?v=fbdec2cb"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em uma praça arborizada de Brasília, com cones ao lado.",
+        "source": "https://jetshr.com.br/cidades/brasilia/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "41ae1b1b98f33c2881b0d5fd2f67bc4df2cad6ab187b2b89290ec85eaec96644",
+        "src": "/cities/brasilia/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/brasilia-g1-960.webp?v=41ae1b1b"
+      },
+      {
+        "kind": "image",
+        "alt": "Bases de patinetes JET vistas de cima, em Brasília.",
+        "source": "https://jetshr.com.br/cidades/brasilia/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1199,
+        "sha256": "6302e3ef5f012a3f88616a2a29942fc0dd142de5bcea17376da58d5b49e7920b",
+        "src": "/cities/brasilia/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/brasilia-g2-960.webp?v=6302e3ef"
+      }
+    ]
+  },
+  "campinas": {
+    "summary": "Campinas entrou na rede em fevereiro de 2025. A orientação oficial destaca as estações virtuais para retirada e devolução; a localização atual aparece no aplicativo.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/campinas/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET ao lado de um gramado com palmeiras, em Campinas.",
+        "source": "https://jetshr.com.br/cidades/campinas/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "b2694ecd325bd1020d06daed151c0e889df4d6480a78a00451e6c52761a6ab8d",
+        "src": "/cities/campinas/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/campinas-1440.webp?v=b2694ecd"
+      }
+    ]
+  },
+  "campo-grande": {
+    "summary": "Campo Grande iniciou uma operação experimental em julho de 2026. O guia registra uma prorrogação dos testes publicada em outubro. Consulte o aplicativo antes de planejar seu deslocamento.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/campo-grande/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em uma praça de Campo Grande, ao lado de uma bandeira da Escola de Direção Segura da JET.",
+        "source": "https://jetshr.com.br/cidades/campo-grande/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "383f43cb2e185ae6b1038d13c057cd3b74e15ba54b2634136672a597c8b642cc",
+        "src": "/cities/campo-grande/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/campo-grande-1440.webp?v=383f43cb"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em curva em uma praça de Campo Grande, com uma bandeira da JET.",
+        "source": "https://jetshr.com.br/cidades/campo-grande/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "1dae84cf26a89557067a943ecba44f5e768a0ce69b2acc6a20dd9708c9cd0b22",
+        "src": "/cities/campo-grande/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/campo-grande-g1-960.webp?v=1dae84cf"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET estacionados em fila diante de um prédio, em Campo Grande.",
+        "source": "https://jetshr.com.br/cidades/campo-grande/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "41054e897b149ccd8c9cdd97592bfeed46a9039f1ee76bf0e9a1eceb4e54e665",
+        "src": "/cities/campo-grande/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/campo-grande-g2-960.webp?v=41054e89"
+      },
+      {
+        "kind": "image",
+        "alt": "Hastes de patinetes JET vistas de perto, em Campo Grande.",
+        "source": "https://jetshr.com.br/cidades/campo-grande/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "980d05e2fb141fb0cf1dff586b73bf8a4b007cd16fac336a5766cd16d674570d",
+        "src": "/cities/campo-grande/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/campo-grande-g3-960.webp?v=980d05e2"
+      }
+    ]
+  },
+  "campos-do-jordao": {
+    "summary": "A JET chegou a Campos do Jordão em janeiro de 2026. O relato da estreia menciona a ciclovia do eixo central, com um extremo na Vila Capivari.",
+    "areas": [
+      "Vila Capivari",
+      "Eixo central"
+    ],
+    "source": "https://jetshr.com.br/cidades/campos-do-jordao/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em campos do jordao, publicado na cobertura local.",
+        "source": "https://www.netcampos.com/noticias/2026/01/patinetes-eletricos-chegam-como-meio-de-transporte-alternativo.html",
+        "credit": "netcampos.com",
+        "width": 1280,
+        "height": 853,
+        "sha256": "42f84e5755927b3c71b68f47f8c1c9b56f6b2a565c3c84ad16c93e706b548583",
+        "src": "/cities/campos-do-jordao/local.jpg",
+        "originalUrl": "https://www.netcampos.com/imgs/post-netcampos-513.jpg"
+      }
+    ]
+  },
+  "capao-da-canoa": {
+    "summary": "A temporada de verão trouxe a JET de volta a Capão da Canoa em 3 de dezembro de 2026. A operação sazonal faz parte da presença da marca no Litoral Norte gaúcho.",
+    "areas": [
+      "Litoral Norte"
+    ],
+    "source": "https://jetshr.com.br/cidades/capao-da-canoa/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/capao-da-canoa/local-extra-0.jpeg",
+        "alt": "Capão da Canoa recebe frota de patinetes elétricos nesta semana",
+        "source": "https://jornalrotadomar.com.br/news/2024/12/01/capao-da-canoa-recebe-frota-de-patinetes-eletricos-nesta-semana/",
+        "originalUrl": "https://jornalrotadomar.com.br/news/wp-content/uploads/2024/12/WhatsApp-Image-2024-11-30-at-15.18.24.jpeg",
+        "credit": "jornalrotadomar.com.br",
+        "width": 1280,
+        "height": 720,
+        "sha256": "804f6d26ede8daf72ed9216f76bf255593061cce31b51b434a71eb0bad75e1a4"
+      }
+    ]
+  },
+  "caraguatatuba": {
+    "summary": "A presença da JET em Caraguatatuba começou em agosto de 2025. O capítulo conecta o acervo local às informações oficiais de uso no litoral norte paulista.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/caraguatatuba/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinetes JET em um calçadão de Caraguatatuba, com uma roda-gigante ao fundo.",
+        "source": "https://jetshr.com.br/cidades/caraguatatuba/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1080,
+        "sha256": "b3195e297ad56db5642f02210e19289492293aa0ad24b20cc395c92bc74fcb3b",
+        "src": "/cities/caraguatatuba/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/caraguatatuba-1440.webp?v=b3195e29"
+      }
+    ]
+  },
+  "caruaru": {
+    "summary": "Caruaru recebeu o serviço em setembro de 2026. A prefeitura anunciou a disponibilidade dos patinetes à população no dia 16 daquele mês.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/caruaru/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Duas pessoas de patinete JET em uma via arborizada de Caruaru, com faixas vermelhas pintadas no piso.",
+        "source": "https://jetshr.com.br/cidades/caruaru/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "791c51012fbfec6297dd5e4c734650e6b6e1910364101e12340489233b554efe",
+        "src": "/cities/caruaru/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/caruaru-1440.webp?v=791c5101"
+      }
+    ]
+  },
+  "curitiba": {
+    "summary": "Curitiba recebeu os primeiros patinetes da JET em julho de 2026. Centro, Centro Cívico e Batel foram citados pela prefeitura na implantação inicial.",
+    "areas": [
+      "Centro",
+      "Centro Cívico",
+      "Batel"
+    ],
+    "source": "https://jetshr.com.br/cidades/curitiba/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Pessoa com um patinete JET diante do Museu Oscar Niemeyer, em Curitiba.",
+        "source": "https://jetshr.com.br/cidades/curitiba/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "003095ee4a2368c24050399bfd9d7046dda2ac6a939991dc8c1556ddbd58328b",
+        "src": "/cities/curitiba/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/curitiba-1440.webp?v=003095ee"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em Curitiba",
+        "source": "https://jetshr.com.br/cidades/curitiba/",
+        "credit": "Acervo JET",
+        "width": 540,
+        "height": 960,
+        "sha256": "39e41b337abf045604e52dad391784dcb57b346d551c29571d03a793ce996c64",
+        "src": "/cities/curitiba/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/curitiba.mp4?v=39e41b33"
+      }
+    ]
+  },
+  "florianopolis": {
+    "summary": "A JET está em Florianópolis desde setembro de 2024. Em julho de 2026, uma reportagem registrou a marca de um milhão de viagens de patinete na cidade.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/florianopolis/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET junto a uma cerca, com palmeiras ao fundo, em Florianópolis.",
+        "source": "https://jetshr.com.br/cidades/florianopolis/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1800,
+        "sha256": "76b5f96b6cec2429ef9ba78ad2ff8e68323d13520248fec4e7f6998d637bc2a6",
+        "src": "/cities/florianopolis/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/florianopolis-1440.webp?v=76b5f96b"
+      },
+      {
+        "kind": "image",
+        "alt": "Bandeira da Escola de Direção Segura da JET, um cone e uma fila de patinetes ao fundo, em Florianópolis.",
+        "source": "https://jetshr.com.br/cidades/florianopolis/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "f8c1b4fd8b628cb46121e63b6e6fcddc29cc97032b48d0ce4075d7cdd744b68a",
+        "src": "/cities/florianopolis/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/florianopolis-g1-960.webp?v=f8c1b4fd"
+      },
+      {
+        "kind": "image",
+        "alt": "Mulher da equipe JET, de camiseta azul, acena ao lado de uma bandeira da JET, em Florianópolis.",
+        "source": "https://jetshr.com.br/cidades/florianopolis/",
+        "credit": "Acervo JET",
+        "width": 884,
+        "height": 1104,
+        "sha256": "c9b745b4c68d2756366727cc7787173475a8f2e843a91324501f24e81a8fe0dc",
+        "src": "/cities/florianopolis/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/florianopolis-g2-884.webp?v=c9b745b4"
+      },
+      {
+        "kind": "image",
+        "alt": "Hastes azuis de patinetes JET enfileirados, vistas de perto, em Florianópolis.",
+        "source": "https://jetshr.com.br/cidades/florianopolis/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "fd1db877e4ef652cbcb08293ff768909937c5df30322d48cf40ecf994de1475c",
+        "src": "/cities/florianopolis/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/florianopolis-g3-960.webp?v=fd1db877"
+      }
+    ]
+  },
+  "gramado": {
+    "summary": "Gramado entrou na rede em outubro de 2024. Os relatos iniciais mencionam pontos em Lago Negro, Centro e Planalto. Verifique no aplicativo a configuração atual.",
+    "areas": [
+      "Lago Negro",
+      "Centro",
+      "Planalto"
+    ],
+    "source": "https://jetshr.com.br/cidades/gramado/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinete JET em um caminho de terra entre gramados e canteiros de flores de um parque em Gramado, com uma estátua de Papai Noel e um lago ao fundo.",
+        "source": "https://jetshr.com.br/cidades/gramado/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 959,
+        "sha256": "9b52881fbcd8fc19bdb69411fe80ea14d209e902a5926370e284c57003f8cd7c",
+        "src": "/cities/gramado/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/gramado-1440.webp?v=9b52881f"
+      }
+    ]
+  },
+  "guarapari": {
+    "summary": "Em Guarapari, o início dos testes em junho de 2025 foi associado à Praia do Morro. O acervo oficial mostra a presença dos patinetes na cidade capixaba.",
+    "areas": [
+      "Praia do Morro"
+    ],
+    "source": "https://jetshr.com.br/cidades/guarapari/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Longa fila de patinetes JET em um calçadão à beira-mar de Guarapari, com a baía ao fundo.",
+        "source": "https://jetshr.com.br/cidades/guarapari/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "9d305a2b0327dea4614ec1125e9652f3fc25c9a919fab3bbaae082588e56d117",
+        "src": "/cities/guarapari/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/guarapari-1440.webp?v=9d305a2b"
+      },
+      {
+        "kind": "image",
+        "alt": "Pessoa da equipe JET orienta três participantes ao lado de uma fila de patinetes, em Guarapari.",
+        "source": "https://jetshr.com.br/cidades/guarapari/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "8fb3842f70fdb7b4fefcdd1a63909ed15796bfca1e0b0852b33233b15afb5315",
+        "src": "/cities/guarapari/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/guarapari-g1-960.webp?v=8fb3842f"
+      },
+      {
+        "kind": "image",
+        "alt": "Capacetes azuis da JET nos guidões de uma fila de patinetes, em Guarapari.",
+        "source": "https://jetshr.com.br/cidades/guarapari/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "ba0d5e68cae2c2d7dc6d3b9bcbb35473bc370e4418fb16846875fe3f08fcdac9",
+        "src": "/cities/guarapari/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/guarapari-g2-960.webp?v=ba0d5e68"
+      }
+    ]
+  },
+  "guaratuba": {
+    "summary": "Guaratuba integra a presença da JET no litoral paranaense. O guia da cidade reúne orientações locais de circulação e o acervo fotográfico identificado pela operadora.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/guaratuba/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em uma praça de Guaratuba, com um morro verde ao fundo.",
+        "source": "https://jetshr.com.br/cidades/guaratuba/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "cc62061647565d7e7844859728f03687c10943fe2b8b4ecfd3b4d939b172740d",
+        "src": "/cities/guaratuba/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/guaratuba-1440.webp?v=cc620616"
+      },
+      {
+        "kind": "image",
+        "alt": "Duas mulheres em patinetes JET e um jovem a pé entre cones, em uma aula de direção segura em Guaratuba.",
+        "source": "https://jetshr.com.br/cidades/guaratuba/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "3c3383a1379ae420d123b3dd5e8788fba37cc4e0fbb56bcad86a0ff3a59be8e2",
+        "src": "/cities/guaratuba/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/guaratuba-g1-960.webp?v=3c3383a1"
+      },
+      {
+        "kind": "image",
+        "alt": "Homem de boné passa de patinete JET entre cones, ao lado de uma bandeira da JET, em Guaratuba.",
+        "source": "https://jetshr.com.br/cidades/guaratuba/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "2ab0392a096119d62cd933634888404543c9103a5dca616b8e59222b146b3829",
+        "src": "/cities/guaratuba/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/guaratuba-g2-960.webp?v=2ab0392a"
+      }
+    ]
+  },
+  "guaruja": {
+    "summary": "O projeto piloto da JET em Guarujá começou em julho de 2025, com aproximadamente 300 patinetes. Consulte o mapa para identificar os pontos disponíveis hoje.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/guaruja/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Longa fila de patinetes JET em uma esplanada do Guarujá, com palmeiras ao fundo.",
+        "source": "https://jetshr.com.br/cidades/guaruja/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "502f88c03211bbe510fedb3bb0591697bb37b1ea297a6eb52ec7501d2330113f",
+        "src": "/cities/guaruja/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/guaruja-1440.webp?v=502f88c0"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em uma esplanada do Guarujá, com palmeiras e prédios ao fundo.",
+        "source": "https://jetshr.com.br/cidades/guaruja/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "f1f0cf43e220b435f0ac566f37d77ddcb9fe4866c4a6fd64e0b1f8b3dc23d9ef",
+        "src": "/cities/guaruja/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/guaruja-g1-960.webp?v=f1f0cf43"
+      },
+      {
+        "kind": "image",
+        "alt": "Guidões de patinetes JET enfileirados no Guarujá, vistos de perto.",
+        "source": "https://jetshr.com.br/cidades/guaruja/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "e6ef035b0d05c497714d2efe4c070d21c3b32a07b3fcae746953f69d3d6e8ca2",
+        "src": "/cities/guaruja/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/guaruja-g2-960.webp?v=e6ef035b"
+      }
+    ]
+  },
+  "ilhabela": {
+    "summary": "Ilhabela recebeu o serviço em setembro de 2025. A cobertura da implantação mencionou uma frota inicial de 150 patinetes.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/ilhabela/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/ilhabela/local-extra-0.jpg",
+        "alt": "Ilhabela conta com serviço de aluguel de patinetes elétricos",
+        "source": "https://falailhabela.com.br/2025/09/ilhabela-conta-com-servico-de-aluguel-de-patinetes-eletricos/",
+        "originalUrl": "https://falailhabela.com.br/wp-content/uploads/2025/09/Foto-Ilhabela-02-750x375.jpg",
+        "credit": "falailhabela.com.br",
+        "width": 750,
+        "height": 375,
+        "sha256": "93d9a2b58ccf77da3ede516527e3e32cd45d5d89a25f9cfe6ddbb6563548f743"
+      }
+    ]
+  },
+  "ilheus": {
+    "summary": "Ilhéus recebeu a JET em dezembro de 2025. O lançamento anunciado pela prefeitura ocorreu no dia 23 e apresentou 200 patinetes em fase de testes.",
+    "areas": [
+      "Orla",
+      "Centro"
+    ],
+    "source": "https://jetshr.com.br/cidades/ilheus/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Longa fila de patinetes JET sob uma árvore grande, em uma praça de Ilhéus.",
+        "source": "https://jetshr.com.br/cidades/ilheus/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "e6107e8b78a801653cbebc3f06a900bcc44f871d4fa3c22b357c5b1734c9f439",
+        "src": "/cities/ilheus/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/ilheus-1440.webp?v=e6107e8b"
+      },
+      {
+        "kind": "image",
+        "alt": "Duas mulheres de capacete azul erguem os braços entre fileiras de patinetes JET, em Ilhéus.",
+        "source": "https://jetshr.com.br/cidades/ilheus/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "44512c73c564b74b3d7e67c2d521ca5a003ffd133088f9a7410054c98a00a823",
+        "src": "/cities/ilheus/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/ilheus-g1-960.webp?v=44512c73"
+      },
+      {
+        "kind": "image",
+        "alt": "Fileiras de patinetes JET em uma praça arborizada de Ilhéus.",
+        "source": "https://jetshr.com.br/cidades/ilheus/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "84e2a9b7c68b9cca011f570e6a79112ec143e3d627f4676e28eb7fcd4eafc179",
+        "src": "/cities/ilheus/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/ilheus-g2-960.webp?v=84e2a9b7"
+      }
+    ]
+  },
+  "itajai": {
+    "summary": "Itajaí é a origem da rede ilustrada neste globo: a cronologia oficial registra a chegada da JET em dezembro de 2023. A expansão foi noticiada no mês seguinte.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/itajai/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/itajai/local-extra-0.jpg",
+        "alt": "Mais de 330 patinetes elétricos foram distribuídos pela cidade &#8211; Foto: Marcos Porto/Prefeitura de Itajaí/Reprodução/ND",
+        "source": "https://ndmais.com.br/transportes/itajai-ganha-nova-opcao-de-mobilidade-sustentavel-com-330-patinetes-eletricos/",
+        "originalUrl": "https://static.ndmais.com.br/2024/01/itajai-mobilidade-sustentavel-patinetes-eletricos-800x533.jpg",
+        "credit": "ndmais.com.br",
+        "width": 800,
+        "height": 533,
+        "sha256": "9575d2eef0e0e13f189130b92c2bbe1dbec5b370a659a2625271466974a3875f"
+      },
+      {
+        "kind": "image",
+        "src": "/cities/itajai/local-extra-1.jpg",
+        "alt": "Moradores podem fazer aluguel por aplicativo - Marcos Porto/Prefeitura de Itajaí/Reprodução/ND",
+        "source": "https://ndmais.com.br/transportes/itajai-ganha-nova-opcao-de-mobilidade-sustentavel-com-330-patinetes-eletricos/",
+        "originalUrl": "https://static.ndmais.com.br/2024/01/itajai-mobilidade-sustentavel-patinetes-eletricos-3-800x533.jpg",
+        "credit": "ndmais.com.br",
+        "width": 800,
+        "height": 533,
+        "sha256": "d28e9001eaafd8ea93d8b929cb4daffae72ca1b40d207d1d5cfae925f9a3d2b0"
+      },
+      {
+        "kind": "image",
+        "src": "/cities/itajai/local-extra-2.jpg",
+        "alt": "Equipamentos foram distribuídos em pontos do município - Marcos Porto/Prefeitura de Itajaí/Reprodução/ND",
+        "source": "https://ndmais.com.br/transportes/itajai-ganha-nova-opcao-de-mobilidade-sustentavel-com-330-patinetes-eletricos/",
+        "originalUrl": "https://static.ndmais.com.br/2024/01/itajai-mobilidade-sustentavel-patinetes-eletricos-2-800x533.jpg",
+        "credit": "ndmais.com.br",
+        "width": 800,
+        "height": 533,
+        "sha256": "2fcdc08823301f4b901cc7d69c494c6dea92f75fb5a1e8ab580e4a489c815c68"
+      }
+    ]
+  },
+  "itanhaem": {
+    "summary": "Itanhaém faz parte da rede do litoral paulista. O guia local reúne informações de circulação, estacionamento e consulta de tarifas pelo Go JET.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/itanhaem/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Capacete azul no guidão de um patinete JET, à noite, em uma praça de Itanhaém, com uma bandeira da JET e cones ao fundo.",
+        "source": "https://jetshr.com.br/cidades/itanhaem/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1799,
+        "sha256": "cfceb529574787e3f62410cf23b6b5a4b352f9a71bea18917605f4e61822375e",
+        "src": "/cities/itanhaem/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/itanhaem-1440.webp?v=cfceb529"
+      }
+    ]
+  },
+  "itapema": {
+    "summary": "A JET passou a operar em Itapema em agosto de 2026. O guia da cidade explica a relação do serviço com a infraestrutura cicloviária e os estacionamentos indicados no aplicativo.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/itapema/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/itapema/local-extra-0.jpg",
+        "alt": "Registro JET publicado na cobertura local de itapema.",
+        "source": "https://www.portalitapema.com/jet-chega-a-itapema-e-fortalece-presenca-no-litoral-catarinense/",
+        "originalUrl": "https://portal-wp-content.s3.amazonaws.com/2026/08/jet.jpg",
+        "credit": "portalitapema.com",
+        "width": 1201,
+        "height": 800,
+        "sha256": "93eb23c7ad964c289dd8aefd29a9cc7d88d8189e64f9ad492c1e9c882d54a2e8"
+      }
+    ]
+  },
+  "jaboatao-dos-guararapes": {
+    "summary": "O teste anunciado para setembro de 2026 contemplava a orla entre Piedade e Barra de Jangada. O mapa atual do aplicativo é a referência para confirmar os limites de cada deslocamento.",
+    "areas": [
+      "Piedade",
+      "Candeias",
+      "Barra de Jangada"
+    ],
+    "source": "https://jetshr.com.br/cidades/jaboatao-dos-guararapes/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Capacete azul da JET no guidão de um patinete com balões, em Jaboatão dos Guararapes.",
+        "source": "https://jetshr.com.br/cidades/jaboatao-dos-guararapes/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 954,
+        "sha256": "42fae7be98fd79c4580587c7a9194fa1619b0afb7a5c2000f155a1ac414ebe69",
+        "src": "/cities/jaboatao-dos-guararapes/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/jaboatao-dos-guararapes-1440.webp?v=42fae7be"
+      }
+    ]
+  },
+  "joinville": {
+    "summary": "Joinville entrou na rede em dezembro de 2025. O guia oficial reúne orientações de estacionamento para o contexto urbano da cidade catarinense.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/joinville/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em joinville, publicado na cobertura local.",
+        "source": "https://ndmais.com.br/transportes/como-funcionam-os-patinetes-azuis-vistos-em-joinville/",
+        "credit": "ndmais.com.br",
+        "width": 1200,
+        "height": 675,
+        "sha256": "33793551a7d512dbdc1a6e20bc4d254c1af48f75202c8a9e8b6c22b4c78d9cab",
+        "src": "/cities/joinville/local.jpeg",
+        "originalUrl": "https://static.ndmais.com.br/2025/12/patinetes-eletricos-em-joinville-1200x675.jpeg"
+      }
+    ]
+  },
+  "londrina": {
+    "summary": "Londrina recebeu a JET em dezembro de 2024. A licença da estreia previa 114 pontos. O número e a localização atuais devem ser consultados no aplicativo.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/londrina/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinete JET diante de um parque e de uma linha de prédios altos, em Londrina.",
+        "source": "https://jetshr.com.br/cidades/londrina/",
+        "credit": "Acervo JET",
+        "width": 1280,
+        "height": 853,
+        "sha256": "aab542e56f880c5781b0e5dc912bb0a6a197f1f6446aa4b5a992185902e160d9",
+        "src": "/cities/londrina/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/londrina-1280.webp?v=aab542e5"
+      },
+      {
+        "kind": "image",
+        "alt": "Homem de capacete em um patinete JET à beira de um lago, com prédios altos ao fundo, em Londrina.",
+        "source": "https://jetshr.com.br/cidades/londrina/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "c93b58a0b71a55c7c94a2fe7f4f8d9ea8b12b7574ae89eae989cc6bde1724087",
+        "src": "/cities/londrina/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/londrina-g1-960.webp?v=c93b58a0"
+      },
+      {
+        "kind": "image",
+        "alt": "Homem de capacete em um patinete JET em uma ciclovia vermelha arborizada, em Londrina.",
+        "source": "https://jetshr.com.br/cidades/londrina/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 640,
+        "sha256": "00c6108c0fce6612936ac748524aff0d862f6595980afd8ecd70cc2152912803",
+        "src": "/cities/londrina/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/londrina-g2-960.webp?v=00c6108c"
+      }
+    ]
+  },
+  "maceio": {
+    "summary": "Maceió passou a integrar a rede em abril de 2026, após o credenciamento municipal. Em maio daquele ano, a prefeitura mencionou 150 patinetes disponibilizados na parceria.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/maceio/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em um calçadão com palmeiras, em Maceió.",
+        "source": "https://jetshr.com.br/cidades/maceio/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "2d60157e218f9e247eb9860f2f8fd26359f32d85dcb717b18a4a46f665434252",
+        "src": "/cities/maceio/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/maceio-1440.webp?v=2d60157e"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET diante de um arco branco com uma cruz, à beira-mar em Maceió.",
+        "source": "https://jetshr.com.br/cidades/maceio/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "a9948305a356c8867ec62bcb2ed4c85d20dd5d66f64e96a7746261578b74559c",
+        "src": "/cities/maceio/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/maceio-g1-960.webp?v=a9948305"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET sob coqueiros altos, com o mar ao fundo, em Maceió.",
+        "source": "https://jetshr.com.br/cidades/maceio/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "cf556f260806dc4aa104f5023a87012b2671c3251a5f1ae2dfc632c46d2b8813",
+        "src": "/cities/maceio/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/maceio-g2-960.webp?v=cf556f26"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET na areia, entre guarda-sóis e cadeiras de praia, com o mar ao fundo, em Maceió.",
+        "source": "https://jetshr.com.br/cidades/maceio/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "85688f6e6d28d3811bb8074231e054e262f6830efaa65329553f9c6d0235d6fa",
+        "src": "/cities/maceio/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/maceio-g3-960.webp?v=85688f6e"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em Maceió",
+        "source": "https://jetshr.com.br/cidades/maceio/",
+        "credit": "Acervo JET",
+        "width": 528,
+        "height": 960,
+        "sha256": "b64df330ec0554570cbd4d1e63bc89babf16ed27805d0253178eb4953bbefc5e",
+        "src": "/cities/maceio/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/maceio.mp4?v=b64df330"
+      }
+    ]
+  },
+  "matinhos": {
+    "summary": "Matinhos integra o circuito da JET no litoral do Paraná. Antes de montar o trajeto, consulte o guia local e confirme a área de circulação no aplicativo.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/matinhos/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": []
+  },
+  "mongagua": {
+    "summary": "Depois da estreia em dezembro de 2025, a JET retornou a Mongaguá em setembro de 2026. O guia municipal da operadora detalha as particularidades de circulação na cidade.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/mongagua/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinetes JET estacionados lado a lado em Mongaguá, vistos de perto.",
+        "source": "https://jetshr.com.br/cidades/mongagua/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1441,
+        "sha256": "5bd64309a4ac14d5f78229cac2c4f5882f090ba70f3dd9dced6340f320b9b623",
+        "src": "/cities/mongagua/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/mongagua-1440.webp?v=5bd64309"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET com balões azuis em Mongaguá.",
+        "source": "https://jetshr.com.br/cidades/mongagua/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1423,
+        "sha256": "95d5ef1cd2ca73e4dca497c88a96e2a3764f9c5607796269c22ee5262b62ca57",
+        "src": "/cities/mongagua/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/mongagua-g1-960.webp?v=95d5ef1c"
+      },
+      {
+        "kind": "image",
+        "alt": "Bandeira da JET ao lado de patinetes enfileirados em Mongaguá.",
+        "source": "https://jetshr.com.br/cidades/mongagua/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1423,
+        "sha256": "7b709df20b6192f81a411e24efbd6530bb9e706a84166eca209e1538fc91e6b5",
+        "src": "/cities/mongagua/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/mongagua-g2-960.webp?v=7b709df2"
+      }
+    ]
+  },
+  "natal": {
+    "summary": "A fase experimental em Natal começou em setembro de 2025. As orientações da implantação destacaram a devolução nas estações indicadas no aplicativo.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/natal/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET estacionados junto a um muro, em Natal.",
+        "source": "https://jetshr.com.br/cidades/natal/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 2160,
+        "sha256": "cd14b8bb397cd5a7a6ab110b2d2033e8bc155965f32974e2564eeeb7ebc88be5",
+        "src": "/cities/natal/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/natal-1440.webp?v=cd14b8bb"
+      }
+    ]
+  },
+  "osasco": {
+    "summary": "Osasco recebeu a JET em 13 de novembro de 2026. A operadora descreve uma área única de operação; os veículos disponíveis e os limites atuais aparecem no mapa.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/osasco/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Um arco de concreto sobre uma avenida de Osasco, com patinetes e bandeiras da JET na base.",
+        "source": "https://jetshr.com.br/cidades/osasco/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "914284256e6a9279c9f4b5ce57746a233d521bff07acbaa670b7a9c7b46d815d",
+        "src": "/cities/osasco/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/osasco-1440.webp?v=91428425"
+      }
+    ]
+  },
+  "palhoca": {
+    "summary": "Palhoça entrou na rede em novembro de 2025, após autorização municipal. O guia oficial reúne informações para localizar, utilizar e devolver o patinete.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/palhoca/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Homem sorri com um pé em um patinete JET, entre filas de patinetes estacionados em Palhoça; ao fundo, uma torre alta e um casarão amarelo.",
+        "source": "https://jetshr.com.br/cidades/palhoca/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "bd7390ca4a61cd973608efbe4c98c02714183f839d654267f99b128469fafd8e",
+        "src": "/cities/palhoca/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/palhoca-960.webp?v=bd7390ca"
+      }
+    ]
+  },
+  "paulista": {
+    "summary": "A implantação em Paulista, em julho de 2026, foi organizada em duas áreas independentes: Parque Aurora e orla do Janga. A configuração atual deve ser conferida antes de sair.",
+    "areas": [
+      "Parque Aurora",
+      "Orla do Janga"
+    ],
+    "source": "https://jetshr.com.br/cidades/paulista/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em um calçadão à beira-mar de Paulista.",
+        "source": "https://jetshr.com.br/cidades/paulista/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 954,
+        "sha256": "ac803ebe59764754acb6f71e60649bdab8b0251b2560e352aae314113bf82217",
+        "src": "/cities/paulista/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/paulista-1440.webp?v=ac803ebe"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET alinhados de frente para o mar, em Paulista.",
+        "source": "https://jetshr.com.br/cidades/paulista/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 636,
+        "sha256": "5a3725ab4a6e59b912b718a6be2e3c60bd652233df00d2ca5a8fcdc17c2f6eab",
+        "src": "/cities/paulista/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/paulista-g1-960.webp?v=5a3725ab"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET à beira-mar em Paulista, sob um céu escuro.",
+        "source": "https://jetshr.com.br/cidades/paulista/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 636,
+        "sha256": "da1d5dcaad65fd211e51cd7e933c56fe4e60d2f160b8c80d064be12a8c6233b4",
+        "src": "/cities/paulista/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/paulista-g2-960.webp?v=da1d5dca"
+      }
+    ]
+  },
+  "peruibe": {
+    "summary": "Peruíbe passou a integrar a rede em abril de 2026. A cobertura da estreia descreveu pontos estratégicos da cidade, com devolução nas estações previstas no aplicativo.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/peruibe/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET com balões azuis em uma praça de Peruíbe.",
+        "source": "https://jetshr.com.br/cidades/peruibe/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "4bb9df91175e8cc2be86aa9eada950ecf2677bd420cdea273e3e0fa48567b43d",
+        "src": "/cities/peruibe/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/peruibe-1440.webp?v=4bb9df91"
+      }
+    ]
+  },
+  "porto-alegre": {
+    "summary": "Porto Alegre recebeu a JET em abril de 2024. O guia de dezembro de 2026 descreve presença em dez bairros e orientações específicas para a Orla do Guaíba.",
+    "areas": [
+      "Orla do Guaíba"
+    ],
+    "source": "https://jetshr.com.br/cidades/porto-alegre/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Três pessoas da equipe JET, de camiseta azul e boné da JET, com patinetes diante de uma parede curva de azulejos azuis, em Porto Alegre.",
+        "source": "https://jetshr.com.br/cidades/porto-alegre/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "29af43c1055964f62e631b14767e51f661d1615c53b7a8bdf1ba45829efb8d2e",
+        "src": "/cities/porto-alegre/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-alegre-1440.webp?v=29af43c1"
+      },
+      {
+        "kind": "image",
+        "alt": "Pessoa de boné da JET com um patinete olha o pôr do sol sobre a água, em Porto Alegre.",
+        "source": "https://jetshr.com.br/cidades/porto-alegre/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "f2a4b9ca25b8bf388f412a5152e3f135676aa36bb0a068b9b26a65a3c4261813",
+        "src": "/cities/porto-alegre/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-alegre-g1-960.webp?v=f2a4b9ca"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET e um totem de instruções em uma quadra, com um instrutor de camiseta azul e um participante de capacete ao lado, em Porto Alegre.",
+        "source": "https://jetshr.com.br/cidades/porto-alegre/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "e53d3e89e4dc9fcbf425f00366d83efb24b025533ce3eeba653de19bc93c40ca",
+        "src": "/cities/porto-alegre/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-alegre-g2-960.webp?v=e53d3e89"
+      }
+    ]
+  },
+  "porto-belo": {
+    "summary": "Porto Belo recebeu a JET em fevereiro de 2026. A primeira etapa anunciada citava 300 patinetes e pontos próximos a serviços, comércio e áreas de lazer.",
+    "areas": [
+      "Araçá",
+      "Santa Luzia"
+    ],
+    "source": "https://jetshr.com.br/cidades/porto-belo/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Aula de direção segura em uma praça de Porto Belo: participantes em patinetes JET ao lado de uma longa fila de patinetes com capacetes.",
+        "source": "https://jetshr.com.br/cidades/porto-belo/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "bb62c2e3f9d231e39fb5d44d2b8ff037d9db20224a54797e7bd9dabec377de1b",
+        "src": "/cities/porto-belo/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-belo-1440.webp?v=bb62c2e3"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes entre bandeiras da JET diante de um letreiro colorido, em Porto Belo.",
+        "source": "https://jetshr.com.br/cidades/porto-belo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "b26059fd40ccf3f822e86f81c404e03473c0ea3dd9305bf35de7458289c66284",
+        "src": "/cities/porto-belo/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-belo-g1-960.webp?v=b26059fd"
+      },
+      {
+        "kind": "image",
+        "alt": "Homem de capacete azul em um patinete JET ao lado de uma fila de patinetes, em Porto Belo.",
+        "source": "https://jetshr.com.br/cidades/porto-belo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "c457713555e8aed9b852421011103a7c61b16d1bc56f8fdf6233e43f39ede400",
+        "src": "/cities/porto-belo/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-belo-g2-960.webp?v=c4577135"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes com balões brancos nos guidões e capacetes azuis pendurados, entre duas bandeiras da JET, em Porto Belo.",
+        "source": "https://jetshr.com.br/cidades/porto-belo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "e318e0a591f34132be60c51614ea88a70f7ed268e9a86e34bce5ede41c538ae7",
+        "src": "/cities/porto-belo/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/porto-belo-g3-960.webp?v=e318e0a5"
+      }
+    ]
+  },
+  "praia-grande": {
+    "summary": "Praia Grande recebeu o serviço em abril de 2025. A estreia experimental foi noticiada com aproximadamente 200 patinetes. O aplicativo mostra a operação atual na cidade.",
+    "areas": [
+      "Orla"
+    ],
+    "source": "https://jetshr.com.br/cidades/praia-grande/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET em um calçadão à beira-mar de Praia Grande, com coqueiros, guarda-sóis na areia e o mar ao fundo.",
+        "source": "https://jetshr.com.br/cidades/praia-grande/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "12ed9a1c303c4fca9d663d4ceb2f6746f615fcf13c3c9f99bce477f9aee5a215",
+        "src": "/cities/praia-grande/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/praia-grande-1440.webp?v=12ed9a1c"
+      }
+    ]
+  },
+  "recife": {
+    "summary": "O sistema compartilhado no Recife foi apresentado em março de 2026. A cobertura do lançamento citou cerca de 90 pontos de estacionamento.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/recife/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Longa fila de patinetes JET enfeitados com balões azuis e brancos em uma calçada do Recife, com prédios antigos ao fundo.",
+        "source": "https://jetshr.com.br/cidades/recife/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "3e4765ef86a84071b15042305990bc2ae92d37c7e05b788a44f681cc4c588e15",
+        "src": "/cities/recife/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/recife-1440.webp?v=3e4765ef"
+      }
+    ]
+  },
+  "ribeirao-pires": {
+    "summary": "Ribeirão Pires entrou na rede em setembro de 2026, com uma implantação experimental. O guia oficial reúne as informações locais e suas fontes municipais.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/ribeirao-pires/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em ribeirao pires, publicado na cobertura local.",
+        "source": "https://www.dgabc.com.br/Noticia/4348396/ribeirao-pires-inicia-operacao-de-100-patinetes-eletricos-compartilhados",
+        "credit": "dgabc.com.br",
+        "width": 1200,
+        "height": 720,
+        "sha256": "6ce2ea75579d32c453575e2aab219b640fadfac68f91abc65a0752b995138c6f",
+        "src": "/cities/ribeirao-pires/local.jpg",
+        "originalUrl": "https://www.dgabc.com.br/img/2026922115752.jpg"
+      }
+    ]
+  },
+  "salvador": {
+    "summary": "Salvador recebeu a JET em janeiro de 2025. Em outubro de 2026, a cobertura local registrou a marca de um milhão de viagens na cidade.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/salvador/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Duas pessoas em patinetes JET em uma esplanada à beira-mar de Salvador, com um farol ao fundo.",
+        "source": "https://jetshr.com.br/cidades/salvador/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 958,
+        "sha256": "62fb502533304029f3cc6706fab9fe09ca9d94abb6b3f2e8af378081e0e9c45f",
+        "src": "/cities/salvador/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/salvador-1440.webp?v=62fb5025"
+      },
+      {
+        "kind": "image",
+        "alt": "Mulher e homem com patinetes JET diante de uma igreja branca de duas torres, em Salvador.",
+        "source": "https://jetshr.com.br/cidades/salvador/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "b3b4553058acca7ee442533bbd16a23a0d5f8a405854859b56d0aae0a753a82a",
+        "src": "/cities/salvador/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/salvador-g1-960.webp?v=b3b45530"
+      },
+      {
+        "kind": "image",
+        "alt": "Duas pessoas em patinetes JET em um calçadão de Salvador, com o mar ao fundo.",
+        "source": "https://jetshr.com.br/cidades/salvador/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "c0de5e58fc26210bdb86287dca1000be99b56d133e55c4fc0ebea053042f1b27",
+        "src": "/cities/salvador/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/salvador-g2-960.webp?v=c0de5e58"
+      },
+      {
+        "kind": "image",
+        "alt": "Capacetes azuis nos guidões de uma fila de patinetes JET, em Salvador.",
+        "source": "https://jetshr.com.br/cidades/salvador/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1202,
+        "sha256": "3586ff8f020e4271960ff4611921d0e3b07eb6991ccf4efc65d07a9373559d45",
+        "src": "/cities/salvador/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/salvador-g3-960.webp?v=3586ff8f"
+      }
+    ]
+  },
+  "santo-andre": {
+    "summary": "A estreia em Santo André ocorreu em abril de 2026. A implantação inicial contemplava o Parque Central e vias do entorno em um raio de até dois quilômetros.",
+    "areas": [
+      "Parque Central"
+    ],
+    "source": "https://jetshr.com.br/cidades/santo-andre/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em santo andre, publicado na cobertura local.",
+        "source": "https://web.santoandre.sp.gov.br/portal/noticias/0/3/20357/santo-andre-e-a-primeira-cidade-do-abc-a-implantar-servico-de-patinetes-eletricos",
+        "credit": "web.santoandre.sp.gov.br",
+        "width": 800,
+        "height": 532,
+        "sha256": "8554717eb3417d9ff95370100f180dc98367fa10db18eccef331e26182da75f9",
+        "src": "/cities/santo-andre/local.jpg",
+        "originalUrl": "https://web.santoandre.sp.gov.br/fotos/9e5c1023a82f542bb781a42933785a3a.jpg"
+      }
+    ]
+  },
+  "sao-bernardo": {
+    "summary": "A JET chegou a São Bernardo do Campo em 6 de dezembro de 2026. O início foi anunciado em oito bairros, incluindo o Centro e Rudge Ramos.",
+    "areas": [
+      "Centro",
+      "Nova Petrópolis",
+      "Jardim do Mar",
+      "Anchieta",
+      "Rudge Ramos",
+      "Baeta Neves",
+      "Vila Gonçalves",
+      "Vila Lusitânia"
+    ],
+    "source": "https://jetshr.com.br/cidades/sao-bernardo/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em sao bernardo, publicado na cobertura local.",
+        "source": "https://abcdjornal.com.br/sao-bernardo/noticia/2026/12/06/sao-bernardo-passa-a-contar-com-400-patinetes-eletricos-compartilhados-a-partir-deste-domingo/",
+        "credit": "abcdjornal.com.br",
+        "width": 1250,
+        "height": 1011,
+        "sha256": "61ddeb31d33f6f62526614abad8adc4c192896ffb47bb4cd75c66fdd40e4bdb5",
+        "src": "/cities/sao-bernardo/local.jpeg",
+        "originalUrl": "https://abcdjornal.com.br/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-06-at-09.08.09-e1796560686830-1.jpeg"
+      }
+    ]
+  },
+  "sao-cristovao": {
+    "summary": "A implantação de julho de 2026 em São Cristóvão destacou a região da Grande Rosa Elze e a circulação de estudantes e servidores ligados à UFS e ao SergipeTec.",
+    "areas": [
+      "Grande Rosa Elze",
+      "UFS",
+      "SergipeTec"
+    ],
+    "source": "https://jetshr.com.br/cidades/sao-cristovao/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em sao cristovao, publicado na cobertura local.",
+        "source": "https://www.saocristovao.se.gov.br/noticia/mobilidade-urbana-sao-cristovao-passa-a-contar-com-patinetes-e-bicicletas-eletricas-como-nova-alternativa-de-transporte",
+        "credit": "saocristovao.se.gov.br",
+        "width": 1600,
+        "height": 1066,
+        "sha256": "452377661c60985ac39acdfcc410c169a989b01e56271d6bad668703de681acf",
+        "src": "/cities/sao-cristovao/local.jpg",
+        "originalUrl": "https://publicacao.saocristovao.se.gov.br/storage/post/mobilidade-urbana-sao-cristovao-passa-a-contar-com-patinetes-e-bicicletas-eletricas-como-nova-alternativa-de-transporte-2026-06-22-6a39a30e88a57.jpg"
+      }
+    ]
+  },
+  "sao-jose-dos-campos": {
+    "summary": "A JET está em São José dos Campos desde junho de 2024. A prefeitura registrou a apresentação do serviço no dia 29 daquele mês.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/sao-jose-dos-campos/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinete JET em um caminho entre gramados em São José dos Campos, com um arco alto ao fundo.",
+        "source": "https://jetshr.com.br/cidades/sao-jose-dos-campos/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1801,
+        "sha256": "8cdf7f60ed4fcd88e2b7bac5115892462a2b25c55b5030f440e52c5ae5ffbfdc",
+        "src": "/cities/sao-jose-dos-campos/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-jose-dos-campos-1440.webp?v=8cdf7f60"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET parado em uma ciclovia com faixa vermelha, em São José dos Campos.",
+        "source": "https://jetshr.com.br/cidades/sao-jose-dos-campos/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "ab8e80ab388940c82f5ac3aa00e8dfc1282e110174b1efe2e30ef708ddfe4c43",
+        "src": "/cities/sao-jose-dos-campos/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-jose-dos-campos-g1-960.webp?v=ab8e80ab"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET em uma calçada arborizada de São José dos Campos.",
+        "source": "https://jetshr.com.br/cidades/sao-jose-dos-campos/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "767c0b5946969d8e4d7edd09d98ff7b36bfc9f3f55d53352eda9ca4e211b03d4",
+        "src": "/cities/sao-jose-dos-campos/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-jose-dos-campos-g2-960.webp?v=767c0b59"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinete JET visto de frente em uma ciclovia de São José dos Campos.",
+        "source": "https://jetshr.com.br/cidades/sao-jose-dos-campos/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "1a9ae1444cf325854d24d702c0922dc8767578edf8ee49c71d8b2a5d6f02bcc9",
+        "src": "/cities/sao-jose-dos-campos/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-jose-dos-campos-g3-960.webp?v=1a9ae144"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em São José dos Campos",
+        "source": "https://jetshr.com.br/cidades/sao-jose-dos-campos/",
+        "credit": "Acervo JET",
+        "width": 540,
+        "height": 960,
+        "sha256": "a6df9fabfb6f2a44a2bbcb2cfbad8eaddeeb6b98d2ec51f65a878ac8b1fe72ad",
+        "src": "/cities/sao-jose-dos-campos/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/sao-jose-dos-campos.mp4?v=a6df9fab"
+      }
+    ]
+  },
+  "sao-paulo": {
+    "summary": "São Paulo entrou na rede em janeiro de 2025. O levantamento oficial de dezembro de 2026 menciona presença em regiões como Moema, Ibirapuera, Jardins e Pinheiros.",
+    "areas": [
+      "Moema",
+      "Ibirapuera",
+      "Jardins",
+      "Pinheiros"
+    ],
+    "source": "https://jetshr.com.br/cidades/sao-paulo/",
+    "sourceUpdated": "2026-12-10",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinete JET em primeiro plano, com uma fonte e um edifício amarelo ao fundo, em São Paulo.",
+        "source": "https://jetshr.com.br/cidades/sao-paulo/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 1067,
+        "sha256": "9feeb8345e3687e7324f3f6d0860284e9dfa41f4a36a8633577b44ec8ac23f53",
+        "src": "/cities/sao-paulo/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-paulo-1440.webp?v=9feeb834"
+      },
+      {
+        "kind": "image",
+        "alt": "Fileiras de patinetes JET estacionados em uma praça de São Paulo, sob árvores.",
+        "source": "https://jetshr.com.br/cidades/sao-paulo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "ccb9ffa903c12c629761bd37835cc349fe914dfb85958e4f24d6e102d5e5664c",
+        "src": "/cities/sao-paulo/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-paulo-g1-960.webp?v=ccb9ffa9"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET reunidos em uma praça de São Paulo, com um edifício alto ao fundo.",
+        "source": "https://jetshr.com.br/cidades/sao-paulo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "537b049eabaa7e17a90bbbc15ecb191090274719fa60d44a805982862099605f",
+        "src": "/cities/sao-paulo/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-paulo-g2-960.webp?v=537b049e"
+      },
+      {
+        "kind": "image",
+        "alt": "Fila de patinetes JET vista de lado em uma calçada larga de São Paulo.",
+        "source": "https://jetshr.com.br/cidades/sao-paulo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1201,
+        "sha256": "38a74c3915503f6b2d2738c5c04dc29fb2835a8f777d75170e7480359685df7f",
+        "src": "/cities/sao-paulo/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/sao-paulo-g3-960.webp?v=38a74c39"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em São Paulo",
+        "source": "https://jetshr.com.br/cidades/sao-paulo/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 540,
+        "sha256": "148eab2eeca997f1b876a87537d44475edc123553bec693aa7bc0b7c18928570",
+        "src": "/cities/sao-paulo/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/sao-paulo.mp4?v=148eab2e"
+      }
+    ]
+  },
+  "serra": {
+    "summary": "Serra passou a integrar a rede em janeiro de 2026. Além da operação local, o município capixaba abriga a sede da empresa responsável pelo aplicativo Go JET.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/serra/",
+    "sourceUpdated": "2026-11-26",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/serra/local-extra-0.jpg",
+        "alt": "Registro JET publicado na cobertura local de serra.",
+        "source": "https://pt.linkedin.com/posts/jetazul_a-jet-iniciou-opera%C3%A7%C3%B5es-na-cidade-de-serra-activity-7420540637219012608-h_A6",
+        "originalUrl": "https://media.licdn.com/dms/image/v2/D4D22AQEmakadAh0clg/feedshare-image-high-res/B4DZvsOYPRJUAU-/0/1769194751388?e=2147483647&v=beta&t=MwndWJpiOeQrMZO4QoDdyU0m6Sy3zYPExlFLzav2_3o",
+        "credit": "pt.linkedin.com",
+        "width": 873,
+        "height": 1143,
+        "sha256": "85532b51477c7a5dd42e617cb5be30ec3c5f66dd82d4a42f3347f096a1944d5a"
+      }
+    ]
+  },
+  "tramandai": {
+    "summary": "A JET retornou a Tramandaí em 2 de dezembro de 2026 para a temporada de verão. O guia local conecta essa história às orientações de circulação e devolução.",
+    "areas": [
+      "Litoral Norte"
+    ],
+    "source": "https://jetshr.com.br/cidades/tramandai/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Registro da implantação da JET em tramandai, publicado na cobertura local.",
+        "source": "https://dapraianews.com.br/noticia/7424/patinetes-eletricos-estao-novamente-circulando-em-tramandai",
+        "credit": "dapraianews.com.br",
+        "width": 450,
+        "height": 304,
+        "sha256": "41c9c763c37ee546e74fd26c0a451b298f3247205a14948a739f75d915fa2947",
+        "src": "/cities/tramandai/local.webp",
+        "originalUrl": "https://dapraianews.com.br/Imagens/petinetes_1.webp"
+      }
+    ]
+  },
+  "ubatuba": {
+    "summary": "Ubatuba integra a rede de patinetes da JET no litoral norte paulista. O guia da cidade reúne informações locais para planejar o deslocamento e a devolução.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/ubatuba/",
+    "sourceUpdated": "2026-11-23",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Patinetes JET estacionados em uma rua de Ubatuba durante um evento.",
+        "source": "https://jetshr.com.br/cidades/ubatuba/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "0eb263d593547d1999f1739566557e6219f37462b17b07aabdb304e54f984e30",
+        "src": "/cities/ubatuba/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/ubatuba-1440.webp?v=0eb263d5"
+      }
+    ]
+  },
+  "uberlandia": {
+    "summary": "Uberlândia recebeu a JET em novembro de 2026. O serviço começou de forma experimental na região Central; a implantação inicial não abrangia toda a cidade.",
+    "areas": [
+      "Região Central"
+    ],
+    "source": "https://jetshr.com.br/cidades/uberlandia/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/uberlandia/local-extra-0.jpg",
+        "alt": "Registro JET publicado na cobertura local de uberlandia.",
+        "source": "https://www.uberlandia.mg.gov.br/2026/11/27/operacao-dos-patinetes-eletricos-compartilhados-em-uberlandia-e-iniciada/",
+        "originalUrl": "https://www.uberlandia.mg.gov.br/wp-content/uploads/2026/11/Settran-Requenta-JET-Patinetes-1.jpg-scaled.jpg",
+        "credit": "uberlandia.mg.gov.br",
+        "width": 2560,
+        "height": 1707,
+        "sha256": "c60111b849ef33928d7cc4579e50db0a75ae40dcb0bf3c55cdcde1bc72c9e0d7"
+      },
+      {
+        "kind": "image",
+        "src": "/cities/uberlandia/local-extra-1.jpg",
+        "alt": "Registro JET publicado na cobertura local de uberlandia.",
+        "source": "https://www.uberlandia.mg.gov.br/2026/11/27/operacao-dos-patinetes-eletricos-compartilhados-em-uberlandia-e-iniciada/",
+        "originalUrl": "https://www.uberlandia.mg.gov.br/wp-content/uploads/2026/11/Settran-Requenta-JET-Patinetes-2.jpg-1024x683.jpg",
+        "credit": "uberlandia.mg.gov.br",
+        "width": 1024,
+        "height": 683,
+        "sha256": "5e2df4dd8fb6c4c6c73f0b14bee351901cc3aa6bc0b466f938da1e0aa05ecc70"
+      }
+    ]
+  },
+  "vila-velha": {
+    "summary": "A chegada da JET a Vila Velha ocorreu em abril de 2024. A prefeitura registrou mais de 320 patinetes apresentados no dia 26 daquele mês.",
+    "areas": [],
+    "source": "https://jetshr.com.br/cidades/vila-velha/",
+    "sourceUpdated": "2026-12-05",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "alt": "Grupo de pessoas em patinetes JET, lado a lado, em uma avenida de Vila Velha ladeada por palmeiras.",
+        "source": "https://jetshr.com.br/cidades/vila-velha/",
+        "credit": "Acervo JET",
+        "width": 1440,
+        "height": 960,
+        "sha256": "9f4ac9460f2e6edda53a3fe1dcb435a1d687a17710b4cf09feadbaea89ed5f20",
+        "src": "/cities/vila-velha/01.webp",
+        "originalUrl": "https://jetshr.com.br/img/vila-velha-1440.webp?v=9f4ac946"
+      },
+      {
+        "kind": "image",
+        "alt": "Equipe JET de camiseta azul com participantes e um patinete, em Vila Velha.",
+        "source": "https://jetshr.com.br/cidades/vila-velha/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "ed6fc0637a88516995453e1482fc9d4f781d56637832fbe98cc75ed681900841",
+        "src": "/cities/vila-velha/02.webp",
+        "originalUrl": "https://jetshr.com.br/img/vila-velha-g1-960.webp?v=ed6fc063"
+      },
+      {
+        "kind": "image",
+        "alt": "Mulher treina em um patinete JET ao lado de um instrutor de camiseta azul, em Vila Velha.",
+        "source": "https://jetshr.com.br/cidades/vila-velha/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "dd7d9c8a0a20e9a8383ac5ccf9664ad93a9278f62b0f2c807fd1d7114580f476",
+        "src": "/cities/vila-velha/03.webp",
+        "originalUrl": "https://jetshr.com.br/img/vila-velha-g2-960.webp?v=dd7d9c8a"
+      },
+      {
+        "kind": "image",
+        "alt": "Patinetes JET enfeitados com balões azuis e brancos, em Vila Velha.",
+        "source": "https://jetshr.com.br/cidades/vila-velha/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 1200,
+        "sha256": "e080cf8ecd0f561dd6c009d7d848b453df6edb955bea0cfae7cc896f7c968fad",
+        "src": "/cities/vila-velha/04.webp",
+        "originalUrl": "https://jetshr.com.br/img/vila-velha-g3-960.webp?v=e080cf8e"
+      },
+      {
+        "kind": "video",
+        "alt": "JET em Vila Velha",
+        "source": "https://jetshr.com.br/cidades/vila-velha/",
+        "credit": "Acervo JET",
+        "width": 960,
+        "height": 540,
+        "sha256": "14fa240882aa2a6915df9f38c35d47031480ce18d085a4517cd84067e192cd11",
+        "src": "/cities/vila-velha/video-01.mp4",
+        "originalUrl": "https://jetshr.com.br/video/vila-velha.mp4?v=14fa2408"
+      }
+    ]
+  },
+  "xangri-la": {
+    "summary": "A temporada de verão marcou o retorno da JET a Xangri-lá em 4 de dezembro de 2026. Relatos anteriores mencionam pontos entre Atlântida e o Centro.",
+    "areas": [
+      "Atlântida",
+      "Centro"
+    ],
+    "source": "https://jetshr.com.br/cidades/xangri-la/",
+    "sourceUpdated": "2026-12-07",
+    "checkedAt": "2026-12-11",
+    "media": [
+      {
+        "kind": "image",
+        "src": "/cities/xangri-la/local-extra-0.jpg",
+        "alt": "Registro JET publicado na cobertura local de xangri la.",
+        "source": "https://xangrila.rs.gov.br/artigo/patinetes-ja-estao-disponiveis-par-uso",
+        "originalUrl": "https://xangrila.rs.gov.br/super/uploads/content/YnO1xX/571850767-18198876898317615-7020667950261983739-n.jpg",
+        "credit": "xangrila.rs.gov.br",
+        "width": 750,
+        "height": 1000,
+        "sha256": "333b79b38e5efdfd951f472dc9a61d6e6922c50e0458e7dd92002c87ade48983"
+      }
+    ]
+  }
+}

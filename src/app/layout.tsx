@@ -4,6 +4,7 @@ import '@/styles/base.css';
 import '@/styles/header.css';
 import '@/styles/sections.css';
 import '@/styles/finale.css';
+import '@/styles/cities.css';
 import { PREFS_BOOT } from '@/i18n/boot';
 import pt from '@/i18n/messages/pt';
 
