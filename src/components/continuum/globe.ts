@@ -105,7 +105,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     ctx.lineCap = 'butt'; ctx.lineWidth = active ? 1.9 : 1;
     for (let j = 1; j < pts.length; j++) {
       const A = pts[j - 1], B = pts[j]; if (!visible(A) || !visible(B)) continue;
-      const la = clamp(1 - Math.abs(j - 1 - center) / 15), lb = clamp(1 - Math.abs(j - center) / 8);
+      const la = clamp(1 - Math.abs(j - 1 - center) / 15), lb = clamp(1 - Math.abs(j - center) / 15);
       const aa = la * la * (3 - 2 * la) * (active ? .95 : .55), bb = lb * lb * (3 - 2 * lb) * (active ? .95 : .55); if (Math.max(aa, bb) < 0.008 || Math.hypot(B.x-A.x,B.y-A.y)<.001) continue;
       const shine = ctx.createLinearGradient(A.x, A.y, B.x, B.y); shine.addColorStop(0, `rgba(240,251,255,${aa})`); shine.addColorStop(1, `rgba(240,251,255,${bb})`);
       ctx.strokeStyle = shine; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();

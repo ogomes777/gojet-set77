@@ -106,6 +106,8 @@ export default function GoJetHero() {
       const r = section.getBoundingClientRect(), h = el.offsetHeight || innerHeight, W = el.clientWidth || innerWidth;
       const span = Math.max(1, section.offsetHeight - h);
       const progress = clamp(-r.top / span);
+      const curtain = d.dataset.gjHeroUnlocked === 'true' && !reduced ? clamp(1 - r.bottom / h) : 0;
+      el.style.setProperty('--hero-curtain', String(curtain));
       if (el.dataset.leaving === 'true' && progress < 0.98 && r.bottom > h) { delete el.dataset.leaving; if (!reduced) void video.current?.play().catch(() => {}); }
       const done = progress >= 0.99 || reduced;
       const p = reduced ? 0 : done ? 0.28 : progress * 0.28;

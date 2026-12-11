@@ -81,6 +81,10 @@ test('idioma: troca ao vivo para os 9 idiomas e persiste', async ({ page }) => {
 test('globo: busca sem acento, centraliza a cidade e abre a página oficial', async ({ page }) => {
   await openExperience(page);
   await scrollTo(page, 'rotas-preview', 0.55); await settle(page, 900);
+  await expect(page.locator('.gj-cont__meta')).toHaveCount(0);
+  await expect(page.locator('.gj-cont__routes .gj-kicker')).toHaveCount(0);
+  await expect(page.locator('.gj-explore__zoom')).toHaveCount(0);
+  await expect(page.locator('.gj-explore__toggle svg')).toBeVisible();
   await page.locator('.gj-explore__toggle').click();
   await page.locator('.gj-explore input[type=search]').fill('sao bern');
   await expect(page.locator('.gj-explore__list button')).toHaveCount(1);

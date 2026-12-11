@@ -60,7 +60,7 @@ export default function Continuum() {
       approach = mp.getTotalLength(); length = path.getTotalLength(); return length > 0;
     };
     const alpha = (node: Element | null | undefined, a: number, y = 0) => { const n = node as HTMLElement | null; if (n) { n.style.opacity = String(a); n.style.transform = `translate3d(0,${y}px,0)`; } };
-    const paint = () => { const c = canvas.current; if (!c) return; const v = view.current; Object.assign(gs.current, { angle: v.angle, tilt: v.tilt, zoom: v.zoom }); projected.current = paintGlobe(c, gs.current); };
+    const paint = () => { const c = canvas.current; if (!c) return; const v = view.current; Object.assign(gs.current, { angle: v.angle + (gs.current.selected < 0 && !isReduced() ? .24 * (1 - gs.current.progress) : 0), tilt: v.tilt, zoom: v.zoom }); projected.current = paintGlobe(c, gs.current); };
 
     const draw = () => {
       raf = 0;
@@ -114,7 +114,7 @@ export default function Continuum() {
       // UMA distância derivada do scroll comanda patinete, tangente, traço e giro das rodas
       const path = track$.current!;
       const approachFrac = hermite(CINEMA_KEYS, reduced ? p : .09 * entry + .91 * p);
-      const entrySlope = Math.min(2.4, Math.max(0.001, ((0.55 * approach) / Math.max(1, first.offsetHeight)) * Math.max(1, second.offsetHeight - H) / Math.max(1, length - approach)));
+      const entrySlope = Math.min(2.4, Math.max(0.001, ((0.55 * .91 * approach) / Math.max(1, first.offsetHeight)) * Math.max(1, second.offsetHeight - H) / Math.max(1, length - approach)));
       const orbit = clamp((entrySlope - 2) * g * g * g + (3 - 2 * entrySlope) * g * g + entrySlope * g);
       const distance = approach * approachFrac + (length - approach) * orbit;
       const t = clamp(distance / length), q = path.getPointAtLength(distance), q0 = path.getPointAtLength(Math.max(0, distance - 3)), q1 = path.getPointAtLength(Math.min(length, distance + 3));
