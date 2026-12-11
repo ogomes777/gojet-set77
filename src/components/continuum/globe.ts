@@ -13,35 +13,27 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const land = (dots as [number, number][]).map(([a, b]) => ({ v: world(a, b), br: a > -34.5 && a < 5.5 && b > -74.5 && b < -34.5 }));
 const brazil = (outline as [number, number][][]).map((ring) => ring.map(([a, b]) => world(a, b)));
 export const cityVec = CITIES.map((c) => world(c.lat, c.lon));
-function arc(a: Vec, b: Vec, t: number, bend: number, skew: number, lift = 0.23): Vec {
-  const ang = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), den = Math.sin(ang) || 1;
-  const l = Math.sin((1 - t) * ang) / den, r = Math.sin(t * ang) / den, alt = 1 + lift * Math.sin(Math.PI * t);
-  // Same spherical interpolation and altitude as SimFly. Domestic endpoints are
-  // close together: art-directed offshore curvature gives the illustrative
-  // connections room to breathe without moving any actual city coordinates.
-  const x = a[0]*l+b[0]*r, y = a[1]*l+b[1]*r, z = a[2]*l+b[2]*r;
-  const h = Math.hypot(x,z) || 1, east: Vec = [z/h,0,-x/h];
-  const north: Vec = [-x*y/h,h,-z*y/h];
-  const bow = bend*Math.sin(Math.PI*t), spread = skew*Math.sin(2*Math.PI*t)*Math.sin(Math.PI*t);
-  const v: Vec = [x+east[0]*bow+north[0]*spread,y+north[1]*spread,z+east[2]*bow+north[2]*spread];
-  const norm = Math.hypot(...v) || 1;
-  return [v[0]*alt/norm,v[1]*alt/norm,v[2]*alt/norm];
+function arc(a: Vec,b: Vec,t:number,lift:number):Vec {
+  const ang=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),den=Math.sin(ang)||1;
+  const l=Math.sin((1-t)*ang)/den,r=Math.sin(t*ang)/den,alt=1+lift*Math.sin(Math.PI*t);
+  return [(a[0]*l+b[0]*r)*alt,(a[1]*l+b[1]*r)*alt,(a[2]*l+b[2]*r)*alt];
 }
-const origin = world(ORIGIN.lat, ORIGIN.lon);
-/** arcos ILUSTRATIVOS: Itajaí (primeira cidade, dez/2023) → cidade-sede de cada UF. Não são rotas de aluguel. */
-const HERO_ARCS: Record<string,[number,number]> = { PA:[1.42,.32], RN:[1.08,-.19], BA:[.84,-.36], DF:[.67,.38] };
-export const ARCS = Object.values(UF_HUB).filter(c => c !== ORIGIN).sort((a,b) => Number(!!HERO_ARCS[b.uf])-Number(!!HERO_ARCS[a.uf]) || b.lat-a.lat)
-  .map((c,k) => {
-    const hero=HERO_ARCS[c.uf], [bend,skew]=hero ?? [.15+(k%4)*.075, (k%2 ? -.12 : .12)];
-    return { city:c, hero:!!hero, pts:Array.from({length:97},(_,i)=>arc(origin,world(c.lat,c.lon),i/96,bend,skew)) };
-  });
+const origin=world(ORIGIN.lat,ORIGIN.lon);
+const HERO_ARCS=new Set(['PA','RN','BA','DF','RS']);
+const hubs=Object.values(UF_HUB);
+const hubIndices=new Set(hubs.map(c=>CITIES.indexOf(c)));
+export const ARCS=hubs.filter(c=>c!==ORIGIN).sort((a,b)=>Number(HERO_ARCS.has(b.uf))-Number(HERO_ARCS.has(a.uf))||b.lat-a.lat).map(c=>{
+  const v=world(c.lat,c.lon),ang=Math.acos(Math.max(-1,Math.min(1,origin.reduce((n,x,i)=>n+x*v[i],0))));
+  const lift=Math.min(.23,Math.max(.045,ang*.34));
+  return {city:c,hero:HERO_ARCS.has(c.uf),pts:Array.from({length:97},(_,i)=>arc(origin,v,i/96,lift))};
+});
 const grids: Vec[][] = [];
 for (let la = -60; la <= 60; la += 30) grids.push(Array.from({ length: 121 }, (_, i) => world(la, i * 3 - 180)));
 for (let lo = -180; lo < 180; lo += 30) grids.push(Array.from({ length: 61 }, (_, i) => world(i * 3 - 90, lo)));
 
 /** Ângulos que colocam (lat, lon) no centro do disco. */
 export const facing = (lat: number, lon: number) => ({ angle: -lon * RAD, tilt: lat * RAD });
-export const BRAZIL_VIEW = { angle: 0.25, tilt: 0.08 };
+export const BRAZIL_VIEW = facing(-14,-51);
 
 export interface GlobeState {
   progress: number; // 0..1 do capítulo do globo (arcos, rótulos)
@@ -138,21 +130,23 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
   ctx.globalAlpha = cityAlpha;
   for (const q of out) {
     const sel = q.i === s.selected, hov = q.i === s.hover, faded = dim(q.i);
-    const r = sel ? 4.4 : hov ? 3.6 : 2.3 + 0.4 * Math.min(1, s.zoom - 1);
+    const hub=hubIndices.has(q.i); const r = sel ? 4.8 : hov ? 4 : hub?3:2.25;
     if (!faded) { const halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, sel ? 18 : 8); halo.addColorStop(0, sel ? '#9fd2ffd0' : '#8bcaff80'); halo.addColorStop(1, '#8bcaff00'); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(q.x, q.y, sel ? 18 : 8, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = faded ? '#6f8fb0' : sel ? '#ffffff' : '#e4f5ff'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.fill();
+    if(hub&&!sel){ctx.strokeStyle='#a8d8ffb0';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(q.x,q.y,5,0,Math.PI*2);ctx.stroke();}
     if (sel) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, Math.PI * 2); ctx.stroke(); }
   }
+  c.dataset.cityMarkers=String(out.length); c.dataset.stateMarkers=String(out.filter(q=>hubIndices.has(q.i)).length);
   const order = [...out].sort((a, b) => score(b, s) - score(a, s));
   const boxes: [number, number, number, number][] = [];
   ctx.textBaseline = 'middle';
   for (const q of order) {
     const city = CITIES[q.i], sel = q.i === s.selected, hov = q.i === s.hover;
     const showAll = s.zoom >= 1.9;
-    if (!sel && !hov && !(showAll || (city.capital && s.zoom >= 1.25) || city === ORIGIN || (s.progress > .48 && !!HERO_ARCS[city.uf] && UF_HUB[city.uf] === city))) continue;
+    if (!sel && !hov && !(showAll || (city.capital && s.zoom >= 1.25) || city === ORIGIN || (s.progress > .48 && hubIndices.has(q.i)))) continue;
     if (dim(q.i) && !sel) continue;
     ctx.font = `${sel ? 650 : 500} ${sel ? 13 : 11}px ${FONT}`;
-    const label = sel || hov ? `${city.name} · ${city.uf}` : city.name;
+    const label = sel || hov || showAll ? `${city.name} · ${city.uf}` : hubIndices.has(q.i) ? city.uf : city.name;
     const tw = ctx.measureText(label).width, bx = q.x + 9, by = q.y - 8;
     const box: [number, number, number, number] = [bx - 2, by - 8, bx + tw + 2, by + 8];
     if (!sel && boxes.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
@@ -163,7 +157,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
   ctx.globalAlpha = 1;
   return out;
 }
-const score = (q: Projected, s: GlobeState) => (q.i === s.selected ? 1e4 : 0) + (q.i === s.hover ? 5e3 : 0) + (CITIES[q.i].capital ? 100 : 0) + (CITIES[q.i] === ORIGIN ? 200 : 0) + q.z;
+const score = (q: Projected, s: GlobeState) => (q.i === s.selected ? 1e4 : 0) + (q.i === s.hover ? 5e3 : 0) + (hubIndices.has(q.i) ? 300 : 0) + (CITIES[q.i].capital ? 100 : 0) + (CITIES[q.i] === ORIGIN ? 200 : 0) + q.z;
 
 export function pick(points: Projected[], x: number, y: number, radius = 16) {
   let best = -1, bd = radius;

@@ -23,12 +23,12 @@ const SPOTS: { k: SpotKey; a: [number, number, number]; img: [number, number] }[
 export default function Product() {
   const m = useM();
   const sec = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), spotsRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<SpotKey>('bar');
+  const [active, setActive] = useState<SpotKey | null>(null);
   const [use3d, setUse3d] = useState(false);
   const numbers=useRef<HTMLDListElement>(null);
   // A dedicated sticky product stage starts AFTER the continuum handoff.
   // The count is visible throughout its own scroll interval, in either direction.
-  const progress=useRef(0);
+  const progress=useRef(0), inspection=useRef(0), travel=useRef(0);
   useEffect(()=>{
     const el=sec.current,list=numbers.current;if(!el||!list)return;
     const max=[PRODUCT.factoryKmh,PRODUCT.limitKmh,PRODUCT.maxKg],nodes=Array.from(list.querySelectorAll('dt'));
@@ -41,12 +41,16 @@ export default function Product() {
       const dt=last?Math.min(40,now-last):16;last=now;
       current=reduced?1:current+(target-current)*Math.min(1,dt/135);
       if(Math.abs(current-target)<.002)current=target;
-      const view=reduced?1:ramp(p,.68,.86);
-      progress.current=view;
+      const view=reduced?1:ramp(p,.66,.73);
+      progress.current=view; travel.current=reduced?1:ramp(p,.68,.87); inspection.current=reduced?1:ramp(p,.87,.91);
+      el.style.setProperty('--product-copy-exit',String(reduced?1:1-ramp(p,.72,.84)));
+      el.style.setProperty('--product-inspect',String(inspection.current));
+      el.dataset.inspect=String(inspection.current>.99);
+      if(inspection.current<.99)setActive(null);
       el.style.setProperty('--product-title-in',String(title));el.style.setProperty('--product-model-in',String(model));el.style.setProperty('--product-stats-in',String(stats));el.style.setProperty('--product-3d-in',String(view));
       el.style.setProperty('--product-sweep',String(ramp(p,.03,.28)));
       nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*current));if(n.textContent!==v)n.textContent=v;});
-      if(host.current)host.current.inert=view<.85;
+      if(host.current)host.current.inert=inspection.current<.99;
       window.dispatchEvent(new Event('gojet:product-frame'));
       if(Math.abs(current-target)>.002)frame=requestAnimationFrame(paint);else last=0;
     };
@@ -67,12 +71,16 @@ export default function Product() {
       const r = el.getBoundingClientRect(), W = el.clientWidth, H = el.clientHeight;
       const onScreen = r.bottom > 0 && r.top < innerHeight;
       const sr = section.getBoundingClientRect();
-      const p = isReduced() ? 1 : clamp((innerHeight - sr.top) / (innerHeight + sr.height * 0.35));
-      const intro = ramp(p, 0.15, 0.7);
-      // Geometry and the previously approved framing remain unchanged.
-      const width = Math.min(W * 1.25, H * 1.12);
-      const raw: Pose = { x: W * 0.5, y: H * 0.5, width: width * mix(0.86, 1, intro), pitch: mix(30, 12, intro), yaw: yaw.current + (1 - intro) * 0.9, distance: (1 - intro) * 900, stand: 1, light: ramp(p, 0.4, 0.8), opacity: 1 };
-      const ph = rig.fitProduct(raw,W,H);
+      const t=travel.current, inspect=inspection.current;
+      const width=Math.min(W*.57,H*1.03,880);
+      const raw:Pose={x:W*.5,y:H*.51,width,pitch:12,yaw:yaw.current,stand:1,light:1,distance:0,opacity:1};
+      const parked=rig.fitProduct(raw,W,H);
+      const rollingYaw=Math.PI;
+      const yawDelta=Math.atan2(Math.sin(yaw.current-rollingYaw),Math.cos(yaw.current-rollingYaw));
+      const ph:Pose={...parked,x:mix(W*.86,W*.5,t),y:H*mix(.73,.51,t),width:parked.width*mix(.36,1,t),yaw:rollingYaw+yawDelta*ramp(t,.65,1),pitch:mix(17,12,t),distance:Math.min(W,H)*1.4*t,stand:ramp(t,.90,1),light:1,opacity:progress.current};
+      if(inspect>.99){ph.x=parked.x;ph.y=parked.y;ph.width=parked.width;ph.yaw=parked.yaw;ph.pitch=parked.pitch;}
+      el.style.setProperty('--arrival-x',`${ph.x}px`);el.style.setProperty('--arrival-y',`${ph.y}px`);
+      el.style.setProperty('--arrival-trail',String(progress.current*(1-ramp(t,.65,.98))));
       pose.current = onScreen && (isReduced() || sr.top<=0) && progress.current>.001 ? ph : null;
       if (want3d && rig.ready) {
         rig.kick();
@@ -80,13 +88,14 @@ export default function Product() {
         if (box) SPOTS.forEach((s, i) => {
           const q = rig.project(ph, s.a, W, H), b = box.children[i] as HTMLElement;
           b.style.transform = `translate3d(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          b.dataset.back = String(q.front < -width * 0.06);
+          b.dataset.back = String(q.front < -width * 0.06); b.dataset.side=q.x>W*.5?'right':'left';
+          b.style.setProperty('--hot-line',`${Math.max(12,Math.min(W*.09,(q.x>W*.5?W-q.x:q.x)*.25))}px`);
         });
       }
     };
     const queue = () => { if (!disposed && !raf) raf = requestAnimationFrame(layout); };
     if (want3d) { unregister = rig.register(el, () => pose.current, 5); void rig.load().then((ok) => { if (!disposed) { setUse3d(ok); queue(); } }); }
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; drag.current = { x: e.clientX, y: e.clientY, yaw: yaw.current, moved: false, id: e.pointerId }; };
+    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; setActive(null); if(inspection.current<.99)return; drag.current = { x: e.clientX, y: e.clientY, yaw: yaw.current, moved: false, id: e.pointerId }; };
     const onMove = (e: PointerEvent) => {
       const d = drag.current; if (!d) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -103,7 +112,7 @@ export default function Product() {
   }, []);
 
   const vars = { kmh: PRODUCT.limitKmh, kg: PRODUCT.maxKg };
-  const spot = m.product.spots[active];
+  const spot = active ? m.product.spots[active] : null;
   return (
     <section ref={sec} id="produto" className="gj-section gj-product" data-tone="light" aria-labelledby="produto-title">
       <div className="gj-product__sticky"><div className="gj-product__grid">
@@ -117,19 +126,20 @@ export default function Product() {
           </dl>
 
         </div>
-        <div ref={host} className="gj-product__stage" data-rig={use3d ? '3d' : '2d'} tabIndex={0} role="group" aria-label={`${m.product.drag}. ${m.product.fallback}`}>
+        <section ref={host} id="produto-3d" className="gj-product__stage" data-rig={use3d ? '3d' : '2d'} tabIndex={0} role="group" aria-label={`${m.product.drag}. ${m.product.fallback}`}>
           {!use3d && <img className="gj-product__img" src="/product/jet-scooter.webp" alt={m.product.fallback} width={481} height={799} loading="lazy" decoding="async" />}
+          <div className="gj-product__arrival-trail" aria-hidden="true"/>
           <div ref={spotsRef} className="gj-spots">
             {SPOTS.map((s, i) => (
               <button key={s.k} type="button" className="gj-hot" aria-pressed={active === s.k} aria-label={fmt(m.product.spots[s.k].t, vars)}
-                style={use3d ? undefined : { left: `${s.img[0]}%`, top: `${s.img[1]}%` }}
-                onClick={() => { setActive(s.k); track('hotspot', { spot: s.k }); }} onMouseEnter={() => setActive(s.k)} onFocus={() => setActive(s.k)}>
-                <span>{i + 1}</span>{active===s.k&&<span className="gj-hot__info" data-side={s.img[0]>55?'left':'right'}><strong>{fmt(spot.t,vars)}</strong><small>{fmt(spot.d,vars)}</small></span>}
+                data-side={s.img[0]>55?"right":"left"} style={use3d ? undefined : { left: `${s.img[0]}%`, top: `${s.img[1]}%` }}
+                onClick={(e) => { if(e.detail===0 || !matchMedia('(hover:hover) and (pointer:fine)').matches)setActive(v=>v===s.k?null:s.k); else setActive(s.k); track('hotspot', { spot: s.k }); }} onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(s.k);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setActive(v=>v===s.k?null:v);}} onFocus={()=>{if(document.activeElement?.matches(':focus-visible'))setActive(s.k);}} onBlur={()=>setActive(v=>v===s.k?null:v)}>
+                <span>{i + 1}</span><span className="gj-hot__callout" aria-hidden="true"><i/><span className="gj-hot__label"><strong>{fmt(m.product.spots[s.k].t,vars)}</strong><small>{fmt(m.product.spots[s.k].d,vars)}</small></span></span>
               </button>
             ))}
           </div>
-          <p className="sr-only" aria-live="polite">{fmt(spot.t,vars)}. {fmt(spot.d,vars)}. {m.product.disclaimer}</p>
-        </div>
+          <p className="sr-only" aria-live="polite">{spot?`${fmt(spot.t,vars)}. ${fmt(spot.d,vars)}.`:""} {m.product.disclaimer}</p>
+        </section>
       </div></div>
     </section>
   );

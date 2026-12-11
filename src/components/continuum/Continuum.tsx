@@ -129,20 +129,20 @@ export default function Continuum() {
       const scooterAlpha = reduced && b.top <= 0 ? 0 : Math.max(ramp(p, 0.015, 0.11), .65 * ramp(entry, .35, 1));
       const shrink = ramp(p, 0.61, 1);
       const baseW = mix(Math.min(W * (W <= 700 ? 0.64 : 0.29), 510), Math.max(64, Math.min(W * 0.1, 150)), shrink) * (1 - settle * 0.08);
-      const maxW = Math.min(1200, W * (W <= 700 ? 0.96 : 0.79));
+      const maxW = Math.min(1000, W*.72, H*.78);
       const width = mix(baseW, maxW, push);
       const x = mix(q.x, W * 0.5, push) + (W * 0.5 + width * 0.62) * acceleration;
-      const y = mix(q.y, H * 0.56, push) - H * 0.04 * acceleration;
+      const y = mix(q.y, H * 0.53, push);
       // câmera: entra quase de lado (perspectiva de rua), sobe para vista superior na órbita; na aproximação final, 3/4 frontal
-      const pitch = mix(mix(39, 82, ramp(p, 0.20, 0.95)), 20, push);
+      const pitch = mix(mix(39, 82, ramp(p, 0.20, 0.95)), 8, push);
       const life = ramp(handoff, 0.05, 0.24);
-      const yawFront = Math.PI + 0.62; // 3/4: frente do patinete voltada para o leitor, à direita
+      const yawFront = Math.PI; // 3/4: frente do patinete voltada para o leitor, à direita
       const stand = 0;
       if (scooterAlpha > 0.001) {
         const ph: Pose = { x, y, width, pitch, distance: distance + handoff * 2400, stand, light: mix(0.15, 1, life), opacity: scooterAlpha * (1 - ramp(handoff, 0.61, 0.66)) };
-        if (push > 0.001) { const hy = Math.PI - Math.atan2(Math.sin(heading) / Math.max(0.25, Math.sin((pitch * Math.PI) / 180)), Math.cos(heading)); ph.yaw = mix(hy, yawFront + 0.25 * acceleration, push); }
+        if (push > 0.001) { const hy = Math.PI - Math.atan2(Math.sin(heading) / Math.max(0.25, Math.sin((pitch * Math.PI) / 180)), Math.cos(heading)); const turn=Math.atan2(Math.sin(yawFront-hy),Math.cos(yawFront-hy)); ph.yaw = hy+turn*push; if(acceleration<.001)ph.width=mix(width,rig.fitProduct({...ph,x:W*.5,y:H*.53},W,H).width,push); }
         else ph.heading = heading;
-        ph.bank = (1 - push) * clamp(Math.abs(q1.y - q0.y) / 6) * 0.05;
+        ph.bank = 0;
         pose.current = ph;
       } else pose.current = null;
       if (want3d && !rig.failed) rig.kick(); else applyPoseToImage(sprite.current, pose.current);
