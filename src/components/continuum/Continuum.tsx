@@ -60,7 +60,7 @@ export default function Continuum() {
       approach = mp.getTotalLength(); length = path.getTotalLength(); return length > 0;
     };
     const alpha = (node: Element | null | undefined, a: number, y = 0) => { const n = node as HTMLElement | null; if (n) { n.style.opacity = String(a); n.style.transform = `translate3d(0,${y}px,0)`; } };
-    const paint = () => { const c = canvas.current; if (!c) return; const v = view.current; Object.assign(gs.current, { angle: v.angle + (gs.current.selected < 0 && !isReduced() ? .24 * (1 - gs.current.progress) : 0), tilt: v.tilt, zoom: v.zoom }); projected.current = paintGlobe(c, gs.current); };
+    const paint = () => { const c = canvas.current; if (!c) return; const v = view.current; Object.assign(gs.current, { angle: v.angle + (gs.current.selected < 0 && !isReduced() ? .14 * (1 - gs.current.progress) : 0), tilt: v.tilt, zoom: v.zoom }); projected.current = paintGlobe(c, gs.current); };
 
     const draw = () => {
       raf = 0;
@@ -102,7 +102,7 @@ export default function Continuum() {
       else if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
       if (night.current) night.current.style.opacity = String(dark);
       if (street.current) { street.current.style.opacity = String((1 - dark) * Math.max(ramp(p, 0, 0.08), entry * .7)); street.current.style.setProperty('--street-shift', `${-(entry * 12 + p * 155)}vw`); }
-      if (wordmark.current) wordmark.current.style.opacity = String(0.7 * ramp(g, 0.16, 0.48) * globeAlpha * copyExit);
+      if (wordmark.current) wordmark.current.style.opacity = '0';
       const firstCopy = reduced && b.top > 0 ? 1 : Math.max(ramp(p, 0.012, 0.115), 0.75 * ramp(1 - clamp(a.top / H), 0.35, 0.92) * (1 - ramp(p, 0.06, 0.115))) * (1 - ramp(p, 0.37, 0.47)), secondCopy = reduced ? 0 : ramp(p, 0.43, 0.55) * (1 - ramp(p, 0.76, 0.86));
       const articles = copy.current?.children; alpha(articles?.[0], firstCopy, (1 - firstCopy) * 19); alpha(articles?.[1], secondCopy, (1 - secondCopy) * 19);
       const sweep = (node: Element | undefined, t: number) => {
@@ -150,13 +150,15 @@ export default function Continuum() {
       const leading = Math.min(1 - t, mix(0.045, 0.11, ramp(p, 0.42, 0.76)) * (1 - ramp(g, 0.78, 0.99)));
       const setDash = (node: SVGPathElement | null, start: number, amount: number, op: number) => { if (!node) return; node.setAttribute('stroke-dasharray', `${Math.max(0, amount) * length} ${length * 2}`); node.setAttribute('stroke-dashoffset', String(-start * length)); node.style.opacity = String(amount > 0.00001 ? op : 0); };
       setDash(trail.current, tailStart, t - tailStart, lineAlpha * mix(1, 0.66, ramp(p, 0.54, 0.91)) * (1 - ramp(g, 0.7, 1)));
-      setDash(ahead.current, t, leading, lineAlpha * mix(0.18, 0.9, ramp(p, 0.43, 0.84)));
+      setDash(ahead.current, t, leading, lineAlpha * mix(0.18, 0.9, ramp(p, 0.43, 0.84)) * (1-ramp(g,.08,.3)));
 
       if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
       if (globeCopy.current) {
         const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
         const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
-        box.style.setProperty('--copy-sweep', String(ramp(g, .015, .45)));
+        box.style.setProperty('--copy-sweep', String(ramp(g, .035, .7)));
+        const title = box.querySelector('h2');
+        if (title) { const a = reduced ? 1 : ramp(g,.035,.115), b = reduced ? 1 : ramp(g,.075,.18); alpha(title.children[0],a,(1-a)*10); alpha(title.children[1],b,(1-b)*12); }
         Array.from(box.children).forEach((child, i) => { const aa = reduced ? 1 : beats[i] ?? 1; alpha(child, aa, (1 - aa) * 15); });
       }
       gs.current.progress = reduced ? 1 : g;
@@ -258,7 +260,7 @@ export default function Continuum() {
           </svg>
           <div ref={rigHost} className="gj-cont__rig" aria-hidden="true">{!use3d && <img ref={sprite} className="gj-sprite" src="/product/jet-top-68.webp" alt="" decoding="async" />}</div>
           <div ref={globeCopy} className="gj-cont__routes">
-            <h2 id="routes-title"><span><Words>{fmt(m.routes.t2, { n: NUMBERS.cities })}</Words></span> <em><Words>{fmt(m.routes.t3, { u: NUMBERS.states })}</Words></em></h2>
+            <h2 id="routes-title"><span className="gj-routes-title-auto" data-text={fmt(m.routes.t2,{n:NUMBERS.cities})}>{fmt(m.routes.t2,{n:NUMBERS.cities})}</span><em className="gj-routes-title-serif" data-text={fmt(m.routes.t3,{u:NUMBERS.states})}>{fmt(m.routes.t3,{u:NUMBERS.states})}</em></h2>
             <p className="gj-cont__lede">{m.routes.p}</p>
             <CityExplorer />
             <p className="gj-cont__note">{fmt(m.routes.note, { date: asOf })} <span>{m.routes.live}</span></p>
