@@ -26,7 +26,7 @@ export default function VideoPlayer() {
   return <div className="gj-video" ref={box}>
     <div className="gj-video__frame" data-started={playing} data-controls={show} onPointerMove={reveal} onPointerDown={reveal} onPointerLeave={()=>setShow(false)}>
       <video ref={v} disablePictureInPicture disableRemotePlayback poster="/media/jet-como-usar-poster.webp" src={near?'/media/jet-como-usar-1080.mp4':undefined} preload="metadata" muted={muted} loop playsInline aria-label={m.howto.video.label}
-        onLoadedData={()=>{if(box.current?.closest<HTMLElement>('#como-usar')?.dataset.phase!=='title'&&!manualPause.current&&!isReduced()&&!document.hidden&&box.current&&box.current.getBoundingClientRect().top<innerHeight&&box.current.getBoundingClientRect().bottom>0)void v.current?.play().catch(()=>{});}}
+        onLoadedData={()=>{if(box.current?.closest<HTMLElement>('#como-usar')?.dataset.phase!=='title'&&box.current?.closest<HTMLElement>('#como-usar')?.dataset.phase!=='exit'&&!manualPause.current&&!isReduced()&&!document.hidden&&box.current&&box.current.getBoundingClientRect().top<innerHeight&&box.current.getBoundingClientRect().bottom>0)void v.current?.play().catch(()=>{});}}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>
       <div className="gj-video__controls">
       <button type="button" aria-label={playing?m.howto.video.pause:m.howto.video.resume} title={playing?m.howto.video.pause:m.howto.video.resume} onClick={play}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{playing?<path d="M9 5v14M15 5v14"/>:<path d="m8 5 12 7-12 7z"/>}</svg></button>

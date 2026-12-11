@@ -99,10 +99,10 @@ test('globo: busca sem acento, centraliza a cidade e abre a página oficial', as
 
 test('produto: números revertem com o scroll', async ({ page }) => {
   await openExperience(page);
-  const pos=async(f:number)=>page.evaluate(f=>{const el=document.getElementById('produto')!;window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*f);},f);
-  await pos(.9);await settle(page,400);await expect(page.locator('.gj-specs dt')).toHaveText(['0','0','0']);
-  await pos(.2);await settle(page,400);await expect(page.locator('.gj-specs dt')).toHaveText(['25','20','100']);
-  await pos(.9);await settle(page,400);await expect(page.locator('.gj-specs dt')).toHaveText(['0','0','0']);
+  await scrollTo(page,'produto',.2);await settle(page,1100);await expect(page.locator('.gj-specs dt')).toHaveText(['0','0','0']);
+  await scrollTo(page,'produto',.8);await settle(page,1100);await expect(page.locator('.gj-specs dt')).toHaveText(['25','20','100']);
+  await scrollTo(page,'produto',.49);await settle(page,1100);await expect(page.locator('.gj-specs dt').last()).toHaveText('50');
+  await scrollTo(page,'produto',.2);await settle(page,1100);await expect(page.locator('.gj-specs dt')).toHaveText(['0','0','0']);
 });
 test('vídeo instrucional: título, filme mudo e passos reversíveis', async ({ page }) => {
   await openExperience(page);
@@ -112,7 +112,8 @@ test('vídeo instrucional: título, filme mudo e passos reversíveis', async ({ 
   await expect(v).toHaveJSProperty('muted',true);await expect(v).toHaveJSProperty('loop',true);
   await scrollTo(page,'como-usar',.88);await settle(page);await expect(page.locator('#como-usar')).toHaveAttribute('data-step','3');
   await scrollTo(page,'como-usar',.42);await settle(page);await expect(page.locator('#como-usar')).toHaveAttribute('data-step','0');
-  await expect(page.locator('.gj-video__controls button')).toHaveCount(2);
+  await expect(page.locator('.gj-video__controls button')).toHaveCount(1);
+  await expect(page.locator('.gj-video__corner button')).toHaveCount(2);
   await expect(page.locator('.gj-video__fullscreen')).toBeVisible();
 });
 
@@ -200,3 +201,5 @@ test('hero: dica visual recorrente nunca libera a experiência', async ({ page }
   await openExperience(page);
   await expect(hint).toHaveCount(0);
 });
+
+ test('portal interno da cidade abre sem sair da GOJET', async ({page})=>{await openExperience(page);await page.evaluate(()=>window.dispatchEvent(new CustomEvent('gojet:city',{detail:'anchieta'})));await expect(page.locator('.gj-city-portal')).toBeVisible();await expect(page.locator('.gj-city-portal h1')).toContainText('Anchieta');await expect(page).toHaveURL(/#cidade\/anchieta$/);await page.locator('.gj-city-portal header button').first().click();await expect(page.locator('.gj-city-portal')).not.toBeVisible();});

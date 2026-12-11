@@ -18,13 +18,13 @@ zh:['探索','返回','城市出行','取车与停车','骑行价格','使用规
 ko:['탐색','뒤로','도시 이동','대여 및 주차','요금','이용 규칙','대여 방법','공식 출처','Go JET 지도에서 킥보드와 E 주차 구역을 확인하세요.','현재 요금과 운영 지역은 앱에 표시됩니다.','JET 일반 안내이며 현지 규칙을 확인하세요.']
 } as const;
 export default function CityPortal(){
- const m=useM(),lang=useLang(),c=COPY[lang],dialog=useRef<HTMLDialogElement>(null),[slug,setSlug]=useState('');const city=CITIES.find(x=>x.slug===slug);
+ const m=useM(),lang=useLang(),c=COPY[lang],dialog=useRef<HTMLDialogElement>(null),[slug,setSlug]=useState('');const previous=useRef('#rotas-preview');const city=CITIES.find(x=>x.slug===slug);
  useEffect(()=>{const read=()=>{const v=location.hash.match(/^#cidade\/(.+)$/)?.[1];setSlug(v&&CITIES.some(x=>x.slug===v)?v:'');};
- const open=(e:Event)=>{const v=(e as CustomEvent<string>).detail;if(CITIES.some(x=>x.slug===v)){history.pushState(null,'','#cidade/'+v);setSlug(v);}};
+ const open=(e:Event)=>{const v=(e as CustomEvent<string>).detail;if(CITIES.some(x=>x.slug===v)){if(!location.hash.startsWith('#cidade/'))previous.current=location.hash||'#rotas-preview';history.pushState(null,'','#cidade/'+v);setSlug(v);}};
  window.addEventListener('gojet:city',open);window.addEventListener('popstate',read);window.addEventListener('hashchange',read);read();
  return()=>{window.removeEventListener('gojet:city',open);window.removeEventListener('popstate',read);window.removeEventListener('hashchange',read);};},[]);
  useEffect(()=>{const d=dialog.current;if(!d)return;if(city&&!d.open){d.showModal();d.scrollTop=0;}else if(!city&&d.open)d.close();},[city]);
- const close=()=>{setSlug('');history.replaceState(null,'','#rotas-preview');};
+ const close=()=>{setSlug('');history.replaceState(null,'',previous.current);};
  return <dialog ref={dialog} className="gj-city-portal" onCancel={close} aria-label={city?.name||c[0]}>{city&&<>
  <header><button type="button" onClick={close}>← {c[1]}</button><span>GO<span>JET</span></span><button type="button" aria-label={m.header.close} onClick={close}>×</button></header>
  <div className="gj-city-portal__hero"><div className="gj-city-portal__orbit" aria-hidden="true"/><p>{city.uf} · {city.lat.toFixed(2)}° / {city.lon.toFixed(2)}°</p><h1>{city.name}<em>De JET.</em></h1><p>{c[2]}{hasBike(city)?' · '+m.routes.bike:''}</p><a className="gj-btn gj-btn--solid" href={APP.page} target="_blank" rel="noopener noreferrer">Go JET ↗</a></div>

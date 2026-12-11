@@ -20,6 +20,7 @@ export default function HowTo() {
       const t=clamp((p-.39)/.53)*4;
       const active=Math.min(3,Math.floor(t));
       const phase=reduced?'all':p<.29?'title':p>.97?'exit':'film';
+      const number=head.current.querySelector<HTMLElement>('[data-howto-number]');if(number)number.textContent=String(reduced?4:Math.round(4*ramp(p,0,.15)));
       head.current.style.opacity=String(title);head.current.style.transform=reduced?'none':`translateY(${(1-title)*-18}px)`;
       film.current.style.opacity=String(video);film.current.style.transform=reduced?'none':`translateY(${(1-video)*20}px)`;
       film.current.inert=!reduced&&video<.75;
@@ -40,7 +41,7 @@ export default function HowTo() {
   },[]);
   return <section ref={section} id="como-usar" className="gj-section gj-howto" data-tone="light" aria-labelledby="como-usar-title">
     <div className="gj-howto__sticky">
-      <header ref={head} className="gj-section__head"><h2 id="como-usar-title" data-focus-target tabIndex={-1}><Words>{m.howto.t1}</Words> <em><Words offset={2}>{m.howto.t2}</Words></em></h2></header>
+      <header ref={head} className="gj-section__head"><h2 id="como-usar-title" data-focus-target tabIndex={-1}><Words>{m.howto.t1}</Words> <em>{m.howto.t2.split(/(4)/).map((part,i)=>part==='4'?<span key={i} className="w"><span className="wi" data-howto-number>4</span></span>:<Words key={i} offset={2}>{part}</Words>)}</em></h2></header>
       <div ref={film} className="gj-howto__layout">
         <VideoPlayer/>
         <ol ref={steps} className="gj-steps">{m.howto.steps.map((s,i)=><li key={i} className="gj-step"><h3>{s.t}</h3><p>{s.d}</p><span className="gj-step__progress" aria-hidden="true"><i/></span></li>)}</ol>
