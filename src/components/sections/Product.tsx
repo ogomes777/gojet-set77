@@ -75,11 +75,11 @@ export default function Product() {
       const width=Math.min(W*.57,H*1.03,880);
       const raw:Pose={x:W*.5,y:H*.51,width,pitch:12,yaw:yaw.current,stand:1,light:1,distance:0,opacity:1};
       const parked=rig.fitProduct(raw,W,H);
-      const rollingYaw=Math.PI;
+      const rollingYaw=0; // front of the scooter points toward its leftward travel
       const yawDelta=Math.atan2(Math.sin(yaw.current-rollingYaw),Math.cos(yaw.current-rollingYaw));
       const ph:Pose={...parked,x:mix(W*.86,W*.5,t),y:H*mix(.73,.51,t),width:parked.width*mix(.36,1,t),yaw:rollingYaw+yawDelta*ramp(t,.65,1),pitch:mix(17,12,t),distance:Math.min(W,H)*1.4*t,stand:ramp(t,.90,1),light:1,opacity:progress.current};
       if(inspect>.99){ph.x=parked.x;ph.y=parked.y;ph.width=parked.width;ph.yaw=parked.yaw;ph.pitch=parked.pitch;}
-      el.style.setProperty('--arrival-x',`${ph.x}px`);el.style.setProperty('--arrival-y',`${ph.y}px`);
+      el.style.setProperty('--arrival-x',`${ph.x}px`);el.style.setProperty('--arrival-y',`${ph.y}px`);el.style.setProperty('--arrival-scale',String(mix(.36,1,t)));
       el.style.setProperty('--arrival-trail',String(progress.current*(1-ramp(t,.65,.98))));
       pose.current = onScreen && (isReduced() || sr.top<=0) && progress.current>.001 ? ph : null;
       if (want3d && rig.ready) {

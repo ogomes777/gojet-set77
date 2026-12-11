@@ -637,3 +637,8 @@ html[data-motion=reduced] .gj-product__grid{height:auto;display:grid}
 html[data-motion=reduced] .gj-product__copy{position:relative;padding:0 0 35px}
 html[data-motion=reduced] .gj-product__stage{position:relative;height:75svh}
 @media(prefers-reduced-motion:reduce){.gj-product{height:auto;overflow:visible;padding:80px var(--gutter)}.gj-product__sticky{position:relative;height:auto}.gj-product__grid{height:auto;display:grid}.gj-product__copy{position:relative;padding:0 0 35px}.gj-product__stage{position:relative;height:75svh}.gj-hot__callout,.gj-hot__callout>i,.gj-hot__label{transition:none}}
+
+/* Travel matches the physical heading; the static fallback follows the same screen position. */
+.gj-product__stage[data-rig='2d'] .gj-product__img{left:var(--arrival-x,50%);top:var(--arrival-y,51%);transform:translate(-50%,-50%) scale(var(--arrival-scale,1));}
+.gj-product__stage[data-rig='2d'] .gj-spots{top:51%;height:70%;inset-inline:auto;left:50%;width:auto}
+.gj-product__stage[data-rig='2d'] .gj-hot__callout>i{width:clamp(12px,4vw,60px)}
