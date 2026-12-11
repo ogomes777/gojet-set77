@@ -244,3 +244,19 @@ html[data-motion='reduced'] #portal.gj-portal, html[data-motion='reduced'] #rota
   .gj-title--outline, .gj-film__rig, .gj-film__trails, .gj-copies, .gj-cue, .gj-bridge { display: none; }
   #portal.gj-portal, #rotas-preview.gj-routes { height: 100svh; }
 }
+
+
+/* V9 — portão de cinema, sem wheel/touch hijacking e sem ponte urbana. 
+   overflow:clip não cria novo scroll container: a cena sticky continua ancorada no viewport. */
+html { --gj-hero-height: 220svh; }
+#top.gj-hero.chapter { height: var(--gj-hero-height); }
+html:not([data-gj-hero-unlocked=true]) main:has(> #top.gj-hero) { max-height:var(--gj-hero-height); overflow:clip; overflow-anchor:none; }
+.gj-film__trails i { left:calc(var(--trail-x,50%) - .75px); top:var(--trail-y,100%); width:1.5px; height:var(--trail-length,0px); background:linear-gradient(180deg,rgba(230,246,255,.85),rgba(182,230,255,.2) 55%,transparent); transform-origin:top; }
+.gj-film__trails i + i { left:calc(var(--trail-x,50%) + 5px); top:var(--trail-y,100%); width:1px;height:var(--trail-length,0px); }
+.gj-advance { position:absolute; z-index:7; bottom:max(22px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:58px;height:58px;display:grid;place-items:center; color:#fff; background:transparent; border:0; padding:0; cursor:pointer; filter:drop-shadow(0 2px 8px #031322a0); touch-action:manipulation; }
+.gj-advance[hidden] { display:none!important; }
+.gj-advance svg { transition:transform .22s var(--ease-ui); }
+@media(hover:hover) and (pointer:fine){.gj-advance:hover svg{transform:translateY(4px)}}
+@media(max-width:700px){html{--gj-hero-height:205svh}}
+html[data-motion=reduced]{--gj-hero-height:100svh}
+@media(prefers-reduced-motion:reduce){html{--gj-hero-height:100svh}.gj-advance svg{transition:none}}

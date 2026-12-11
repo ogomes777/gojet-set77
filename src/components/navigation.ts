@@ -6,10 +6,21 @@
 export const ALIAS: Record<string, string> = { produto: 'produto', uso: 'como-usar', cidades: 'rotas-preview', preco: 'preco', ajuda: 'ajuda', contato: 'contato' };
 const OFFSET: Record<string, number> = { 'rotas-preview': 0.42 };
 
+/** Gate nativo: CSS limita a altura rolável sem interceptar wheel/touch. Mantém os capítulos montados.
+ * Navegação intencional pelo menu continua funcionando; somente scroll passivo fica retido. */
+export function syncHeroGate() {
+  const locked = document.documentElement.dataset.gjHeroUnlocked !== 'true';
+  document.querySelectorAll<HTMLElement>('main > :not(#top)').forEach(el => { el.inert = locked; });
+}
+export function unlockHero() {
+  document.documentElement.dataset.gjHeroUnlocked = 'true';
+  syncHeroGate();
+}
 export function navigate(hash: string, opts: { focus?: boolean } = {}) {
   const id = hash.replace('#', '');
   const el = document.getElementById(ALIAS[id] ?? id);
   if (!el) return;
+  if (id !== 'top') unlockHero();
   const motion = document.documentElement.dataset.motion;
   const isChapter = el.classList.contains('chapter') && motion !== 'reduced';
   const range = el.offsetHeight - window.innerHeight;

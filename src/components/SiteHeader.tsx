@@ -6,10 +6,11 @@ import { track } from '@/lib/analytics';
 import { APP, waLink } from '@/content/jet';
 import GoJetLogo from './GoJetLogo';
 import MenuIdentity from './MenuIdentity';
+import HeaderRasterLogo from './HeaderRasterLogo';
 import { LANGS, initPrefs, setLang, setTheme, useLang, useM, useTheme, type Lang } from '@/i18n';
 
 const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'ajuda', 'contato'] as const;
-const INLINE: Lang[] = ['pt', 'en', 'es'];
+const FLAGS: Record<Lang, string> = { pt: '🇧🇷', en: '🇬🇧', es: '🇪🇸', it: '🇮🇹', fr: '🇫🇷', de: '🇩🇪', ja: '🇯🇵', zh: '🇨🇳', ko: '🇰🇷' };
 const SECTION_IDS: Record<(typeof SECTIONS)[number], string[]> = {
   produto: ['portal', 'produto'], uso: ['como-usar', 'regras'], cidades: ['rotas-preview', 'cidades'], preco: ['preco'], ajuda: ['ajuda'], contato: ['contato'],
 };
@@ -27,6 +28,10 @@ export default function SiteHeader() {
   const [menu, setMenu] = useState(false);
   const [closing, setClosing] = useState(false);
   const [langs, setLangs] = useState(false);
+  const [search, setSearch] = useState('');
+  const [touched, setTouched] = useState(false);
+  const touchTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
   const [tone, setTone] = useState<'dark' | 'light'>('dark');
   const [current, setCurrent] = useState<string | undefined>();
   const menuRef = useRef<HTMLDialogElement>(null);
@@ -77,7 +82,7 @@ export default function SiteHeader() {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setLangs(false); langBtn.current?.focus(); } };
     const onDown = (e: PointerEvent) => { if (!langRef.current?.contains(e.target as Node) && !langBtn.current?.contains(e.target as Node)) setLangs(false); };
     addEventListener('keydown', onKey); addEventListener('pointerdown', onDown);
-    langRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+    langRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
     return () => { removeEventListener('keydown', onKey); removeEventListener('pointerdown', onDown); };
   }, [langs]);
 
@@ -105,36 +110,47 @@ export default function SiteHeader() {
     const url = new URL(location.href); url.searchParams.delete('motion'); location.replace(url.toString());
   };
   const chooseLang = (l: Lang) => { setLangs(false); void setLang(l); track('lang', { lang: l }); };
-  const inline = INLINE.includes(lang) ? INLINE : [lang, ...INLINE.slice(0, 2)];
+  const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const shownLangs = LANGS.filter((l) => norm(l.name + ' ' + l.code + ' ' + l.label).includes(norm(search)));
+  const touchGlass = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') return;
+    setTouched(true); window.clearTimeout(touchTimer.current);
+    touchTimer.current = window.setTimeout(() => setTouched(false), 1600);
+  };
 
   return (
     <header className="sfh" data-tone={tone}>
-      <div className="sfh__bar">
+      <div className="sfh__bar" data-touched={touched ? 'true' : undefined} data-lang-open={langs ? 'true' : undefined} onPointerDownCapture={touchGlass}>
         <div className="sfh__left">
-          <div className="sfh__theme" role="radiogroup" aria-label={m.header.theme}>
-            <button type="button" role="radio" aria-checked={theme === 'light'} aria-label={m.header.themeLight} className="sfh__dot sfh__dot--light" onClick={() => { setTheme('light'); track('theme', { theme: 'light' }); }} />
-            <button type="button" role="radio" aria-checked={theme === 'dark'} aria-label={m.header.themeDark} className="sfh__dot sfh__dot--dark" onClick={() => { setTheme('dark'); track('theme', { theme: 'dark' }); }} />
-          </div>
-          <div className="sfh__langs" role="radiogroup" aria-label={m.header.language}>
-            {inline.map((l) => <button key={l} type="button" role="radio" aria-checked={lang === l} lang={LANGS.find((x) => x.code === l)!.html} className="sfh__lang" onClick={() => chooseLang(l)}>{l.toUpperCase()}</button>)}
-          </div>
-          <button ref={langBtn} type="button" className="sfh__more" aria-expanded={langs} aria-controls="sfh-langs" aria-label={m.header.more} onClick={() => setLangs((v) => !v)}>
-            <span className="sfh__more-code" aria-hidden="true">{lang.toUpperCase()}</span><i aria-hidden="true" />
+          <button ref={langBtn} type="button" className="sfh__locale" aria-expanded={langs} aria-controls="sfh-langs" aria-label={m.header.language + ': ' + LANGS.find(x => x.code === lang)!.name} onClick={() => { setSearch(''); setLangs(v => !v); }}>
+            <span className="sfh__locale-code" aria-hidden="true">{lang.toUpperCase()}</span>
+            <span className={'sfh__flag sfh__flag--' + lang} aria-hidden="true">{FLAGS[lang]}</span>
+          </button>
+          <button type="button" role="switch" aria-checked={theme === 'dark'} aria-label={m.header.theme + ': ' + (theme === 'dark' ? m.header.themeDark : m.header.themeLight)} className="sfh__switch" data-theme={theme} onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); track('theme', { theme: next }); }}>
+            <span className="sfh__switch-thumb" aria-hidden="true" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.3A9 9 0 0 1 8.7 3.6 9 9 0 1 0 20.4 15.3Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
           </button>
         </div>
-        <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><GoJetLogo /></a>
+        <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><HeaderRasterLogo /></a>
         <div className="sfh__right">
-          <a className="sfh__cta" href={APP.page} target="_blank" rel="noopener noreferrer" onClick={() => track('app_click', { from: 'header' })}>{m.header.download}</a>
-          <a className="sfh__wa" href={waLink()} target="_blank" rel="noopener noreferrer" aria-label={m.header.support} title={m.header.support} onClick={() => track('support_click', { from: 'header' })}>
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5.2a10.7 10.7 0 0 0-9.2 16.2L5.4 26.6l5.3-1.4A10.7 10.7 0 1 0 16 5.2Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><path d="M12.4 11.2c.3-.6.6-.6.9-.6h.7c.2 0 .5.1.6.5l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.1.2-.2.4 0 .6.6 1.1 1.8 2.3 3 2.9.2.1.5.1.6-.1l.8-.9c.2-.2.4-.3.7-.2l2 .9c.3.1.4.4.4.6 0 .6-.3 1.4-.9 1.7-.7.4-1.6.6-3-.1-2.3-1-4.3-3-5.3-5.2-.7-1.5-.3-2.5 0-3.1Z" fill="currentColor" /></svg>
+          <a className="sfh__app-icon" href={APP.page} target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'header' })}>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7.5" y="3" width="17" height="26" rx="4"/><path d="M13 6h6M14 26h4"/><circle cx="12.1" cy="20" r="2.1"/><circle cx="20.1" cy="20" r="2.1"/><path d="M12 18h7.1l-2-8h3M17 10h-2"/></svg>
+          </a>
+          <a className="sfh__contact-icon" href="#contato" aria-label={m.nav.contato} title={m.nav.contato} onClick={(e) => go(e, '#contato')}>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 8.5h23a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-23a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="m4 9 10.4 8.2a2.5 2.5 0 0 0 3.2 0L28 9M4 23l8-7.5m16 7.5-8-7.5"/></svg>
           </a>
           <button ref={menuBtn} type="button" className="sfh__burger" aria-haspopup="dialog" aria-expanded={menu} aria-label={m.header.menu} onClick={() => setMenu(true)}><i /><i /></button>
         </div>
       </div>
 
       {langs && (
-        <div ref={langRef} id="sfh-langs" className="sfh__pop" role="radiogroup" aria-label={m.header.language}>
-          {LANGS.map((l) => <button key={l.code} type="button" role="radio" aria-checked={lang === l.code} lang={l.html} onClick={() => chooseLang(l.code)}><span>{l.name}</span><small>{l.label}</small></button>)}
+        <div ref={langRef} id="sfh-langs" className="sfh__pop sfh__locale-pop" aria-label={m.header.language}>
+          <div className="sfh__locale-head"><strong>{m.header.language}</strong><button type="button" aria-label={m.header.close} onClick={() => { setLangs(false); langBtn.current?.focus(); }}>×</button></div>
+          <input type="search" value={search} onChange={e => setSearch(e.target.value)} aria-label={m.header.language} placeholder={m.header.language} autoComplete="off" />
+          <div className="sfh__locale-list" role="radiogroup" aria-label={m.header.language}>
+            {shownLangs.map((l) => <button key={l.code} type="button" role="radio" aria-checked={lang === l.code} lang={l.html} onClick={() => { chooseLang(l.code); langBtn.current?.focus(); }}><span className={'sfh__flag sfh__flag--' + l.code} aria-hidden="true">{FLAGS[l.code]}</span><span>{l.name}</span><small>{l.label}</small></button>)}
+          </div>
         </div>
       )}
 
