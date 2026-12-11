@@ -26,6 +26,9 @@ export default function GoJetHero() {
     if (location.hash && location.hash !== '#top' && location.hash !== '#main') { unlockHero(); const id = location.hash.slice(1); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' as ScrollBehavior })); }
   }, []);
   const advance = () => {
+    if (!ready) return;
+    video.current?.pause();
+    root.current?.setAttribute('data-leaving', 'true');
     unlockHero();
     requestAnimationFrame(() => {
       const target = document.getElementById('portal');
@@ -48,7 +51,7 @@ export default function GoJetHero() {
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
     // autoplay só fora do movimento reduzido (respeita a preferência do sistema e o modo escolhido no menu)
     v.autoplay = !isReduced(); if (isReduced()) v.preload = 'none';
-    const play = () => { if (isReduced()) return; void v.play().catch(() => { root.current?.setAttribute('data-autoplay', 'blocked'); }); };
+    const play = () => { if (isReduced() || root.current?.dataset.leaving === 'true') return; void v.play().catch(() => { root.current?.setAttribute('data-autoplay', 'blocked'); }); };
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting || document.documentElement.dataset.gjHeroUnlocked !== 'true') play(); else v.pause(); }, { threshold: 0.01 });
     io.observe(v);
     const onErr = () => root.current?.setAttribute('data-video-error', 'true');
@@ -76,6 +79,7 @@ export default function GoJetHero() {
       const r = section.getBoundingClientRect(), h = el.offsetHeight || innerHeight, W = el.clientWidth || innerWidth;
       const span = Math.max(1, section.offsetHeight - h);
       const progress = clamp(-r.top / span);
+      if (el.dataset.leaving === 'true' && progress < 0.98 && r.bottom > h) { delete el.dataset.leaving; if (!reduced) void video.current?.play().catch(() => {}); }
       const done = progress >= 0.99 || reduced;
       const p = reduced ? 0 : done ? 0.28 : progress * 0.28;
       setReady(done);
