@@ -10,7 +10,8 @@ function WheelFallback(){return <svg viewBox="0 0 400 400" className="jf-macro__
 export default function WheelMacro(){
  const host=useRef<HTMLDivElement>(null),pose=useRef<Pose|null>(null);const [ready,setReady]=useState(false);
  useEffect(()=>{
-  const el=host.current,section=el?.closest<HTMLElement>('.jf');if(!el||!section)return;
+  const node=host.current,ancestor=node?.closest<HTMLElement>('.jf');if(!node||!ancestor)return;
+  const el:HTMLDivElement=node,section:HTMLElement=ancestor;
   let frame=0,disposed=false,visible=false,loaded=false,loading=false,last=0,idleAngle=0;
   const register=rig.register(el,()=>pose.current,7);
   const start=()=>{if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw);};
