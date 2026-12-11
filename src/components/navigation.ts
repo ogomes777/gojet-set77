@@ -15,6 +15,7 @@ export function syncHeroGate() {
 export function unlockHero() {
   document.documentElement.dataset.gjHeroUnlocked = 'true';
   syncHeroGate();
+  window.dispatchEvent(new Event('gojet:hero-unlocked'));
 }
 export function navigate(hash: string, opts: { focus?: boolean } = {}) {
   const id = hash.replace('#', '');

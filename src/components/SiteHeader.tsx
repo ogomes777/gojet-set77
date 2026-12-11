@@ -135,7 +135,7 @@ export default function SiteHeader() {
         <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><HeaderRasterLogo /></a>
         <div className="sfh__right">
           <a className="sfh__app-icon" href={APP.page} target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'header' })}>
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7.5" y="3" width="17" height="26" rx="4"/><path d="M13 6h6M14 26h4"/><circle cx="12.1" cy="20" r="2.1"/><circle cx="20.1" cy="20" r="2.1"/><path d="M12 18h7.1l-2-8h3M17 10h-2"/></svg>
+            <span className="sfh__app-word" aria-hidden="true">Go <b>JET</b></span>
           </a>
           <a className="sfh__contact-icon" href="#contato" aria-label={m.nav.contato} title={m.nav.contato} onClick={(e) => go(e, '#contato')}>
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 8.5h23a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-23a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="m4 9 10.4 8.2a2.5 2.5 0 0 0 3.2 0L28 9M4 23l8-7.5m16 7.5-8-7.5"/></svg>

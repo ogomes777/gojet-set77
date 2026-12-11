@@ -66,7 +66,9 @@ export default function Continuum() {
       const reduced = isReduced();
       const H = el.clientHeight || innerHeight, W = el.clientWidth || innerWidth;
       const a = first.getBoundingClientRect(), b = second.getBoundingClientRect(), n = next.getBoundingClientRect();
-      const visible = a.top <= H && n.top > 0;
+      // The fixed portal is outside main's clipping and MUST NOT paint over the locked hero.
+      const unlocked = d.dataset.gjHeroUnlocked === 'true';
+      const visible = unlocked && a.top < H - 0.5 && n.top > 0;
       if (!visible) {
         el.style.visibility = 'hidden'; el.style.opacity = '0'; el.inert = true; el.dataset.visible = 'false'; pose.current = null;
         if (want3d) rig.kick(); else applyPoseToImage(sprite.current, null);
@@ -88,13 +90,16 @@ export default function Continuum() {
       if (pearl.current) pearl.current.style.opacity = String(white);
       gs.current.glow = reduced ? 0 : ramp(handoff, 0.03, 0.42);
       const dark = ramp(p, 0.76, 0.985), globeAlpha = ramp(p, 0.84, 1), cityAlpha = ramp(g, 0, 0.25) * globeAlpha;
+      // During the arrow descent, reveal only the part physically inside the viewport.
+      // The film remains visible above it until the next chapter occupies the viewport.
+      el.style.clipPath = a.top > 0 ? `inset(${Math.min(H, a.top)}px 0 0 0)` : 'none';
       el.style.visibility = 'visible'; el.style.opacity = String(exit); el.inert = false; el.dataset.visible = 'true';
       if (a.top <= 1) d.dataset.gjZone = handoff >= 0.79 ? 'light' : dark > 0.55 ? 'dark' : 'light';
       else if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
       if (night.current) night.current.style.opacity = String(dark);
       if (street.current) { street.current.style.opacity = String((1 - dark) * ramp(p, 0, 0.08)); street.current.style.setProperty('--street-shift', `${p * -42}vw`); }
       if (wordmark.current) wordmark.current.style.opacity = String(0.7 * ramp(g, 0.16, 0.48) * globeAlpha * copyExit);
-      const firstCopy = reduced && b.top > 0 ? 1 : ramp(p, 0.012, 0.115) * (1 - ramp(p, 0.37, 0.47)), secondCopy = reduced ? 0 : ramp(p, 0.43, 0.55) * (1 - ramp(p, 0.76, 0.86));
+      const firstCopy = reduced && b.top > 0 ? 1 : Math.max(ramp(p, 0.012, 0.115), 0.75 * ramp(1 - clamp(a.top / H), 0.35, 0.92) * (1 - ramp(p, 0.06, 0.115))) * (1 - ramp(p, 0.37, 0.47)), secondCopy = reduced ? 0 : ramp(p, 0.43, 0.55) * (1 - ramp(p, 0.76, 0.86));
       const articles = copy.current?.children; alpha(articles?.[0], firstCopy, (1 - firstCopy) * 19); alpha(articles?.[1], secondCopy, (1 - secondCopy) * 19);
       alpha(meta.current, ramp(p, 0.02, 0.12) * (1 - ramp(p, 0.73, 0.86)));
 
@@ -205,11 +210,12 @@ export default function Continuum() {
 
     addEventListener('scroll', queue, { passive: true }); addEventListener('resize', () => { geometry = ''; queue(); });
     addEventListener('gojet:rig', queue);
+    addEventListener('gojet:hero-unlocked', queue);
     const ro = new ResizeObserver(() => { geometry = ''; queue(); }); ro.observe(el);
     queue();
     return () => {
       disposed = true; cancelAnimationFrame(raf); cancelAnimationFrame(viewRaf); unregister(); unsub(); ro.disconnect();
-      removeEventListener('scroll', queue); removeEventListener('gojet:rig', queue);
+      removeEventListener('scroll', queue); removeEventListener('gojet:rig', queue); removeEventListener('gojet:hero-unlocked', queue);
       c.removeEventListener('pointerdown', onDown); c.removeEventListener('pointermove', onMove); c.removeEventListener('pointerup', onUp); c.removeEventListener('pointercancel', onCancel); c.removeEventListener('pointerleave', onLeave);
       if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
     };

@@ -260,3 +260,12 @@ html:not([data-gj-hero-unlocked=true]) main:has(> #top.gj-hero) { max-height:var
 @media(max-width:700px){html{--gj-hero-height:205svh}}
 html[data-motion=reduced]{--gj-hero-height:100svh}
 @media(prefers-reduced-motion:reduce){html{--gj-hero-height:100svh}.gj-advance svg{transition:none}}
+
+
+/* V9.1 hard guard: the continuum lives in a body portal, not in main.
+   Never let its white paper cover the waiting film or arrow. */
+html:not([data-gj-hero-unlocked=true]) .gj-cont { visibility:hidden!important;opacity:0!important;pointer-events:none!important; }
+#top.gj-hero.chapter, #top.gj-hero .chapter__sticky { background:var(--gj-film); }
+.gj-advance { bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px)); width:64px;height:64px;z-index:8; filter:drop-shadow(0 2px 6px #000) drop-shadow(0 0 13px #0008); }
+.gj-advance svg { width:34px;height:34px; }
+.gj-film[data-ready=true] .gj-film__shade { background:linear-gradient(180deg,#04132630,transparent 26%,transparent 62%,#04132660); }

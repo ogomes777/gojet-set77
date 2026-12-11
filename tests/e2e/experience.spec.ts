@@ -139,6 +139,9 @@ test('hero: trava nativa aguarda seta, sem copies nem ponte; filme continua', as
   await page.evaluate(() => window.scrollTo(0, 1e7));
   const arrow = page.locator('.gj-advance');
   await expect(arrow).toBeVisible();
+  await expect(page.locator('.gj-cont')).toBeHidden();
+  await expect(page.locator('#top video')).toBeInViewport({ ratio: 0.98 });
+  expect(await arrow.evaluate(el => { const r=el.getBoundingClientRect(); const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!hit && el.contains(hit); })).toBe(true);
   await expect(page.locator('#portal')).toHaveJSProperty('inert', true);
   const cap = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 5000);

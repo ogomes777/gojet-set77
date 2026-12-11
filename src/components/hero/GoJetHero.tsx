@@ -30,7 +30,7 @@ export default function GoJetHero() {
     requestAnimationFrame(() => {
       const target = document.getElementById('portal');
       if (!target) return;
-      target.scrollIntoView({ block: 'start', behavior: isReduced() ? 'auto' : 'smooth' });
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: isReduced() ? 'auto' : 'smooth' });
       target.querySelector<HTMLElement>('[data-focus-target]')?.focus({ preventScroll: true });
       history.replaceState(null, '', '#portal');
     });
@@ -49,7 +49,7 @@ export default function GoJetHero() {
     // autoplay só fora do movimento reduzido (respeita a preferência do sistema e o modo escolhido no menu)
     v.autoplay = !isReduced(); if (isReduced()) v.preload = 'none';
     const play = () => { if (isReduced()) return; void v.play().catch(() => { root.current?.setAttribute('data-autoplay', 'blocked'); }); };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) play(); else v.pause(); }, { threshold: 0.01 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting || document.documentElement.dataset.gjHeroUnlocked !== 'true') play(); else v.pause(); }, { threshold: 0.01 });
     io.observe(v);
     const onErr = () => root.current?.setAttribute('data-video-error', 'true');
     v.addEventListener('error', onErr);
@@ -76,9 +76,10 @@ export default function GoJetHero() {
       const r = section.getBoundingClientRect(), h = el.offsetHeight || innerHeight, W = el.clientWidth || innerWidth;
       const span = Math.max(1, section.offsetHeight - h);
       const progress = clamp(-r.top / span);
-      const done = progress >= 0.997 || reduced;
+      const done = progress >= 0.99 || reduced;
       const p = reduced ? 0 : done ? 0.28 : progress * 0.28;
       setReady(done);
+      el.dataset.ready = String(done);
       if (r.top <= 1 && r.bottom > 1) d.dataset.gjZone = 'hero'; else if (d.dataset.gjZone === 'hero') delete d.dataset.gjZone;
       const reveal = ramp(p, 0.012, 0.065), join = ramp(p, 0.06, 0.146), burst = ramp(p, 0.17, 0.245), vanish = ramp(p, 0.23, 0.28);
       const spread = W < 700 ? 15 : 22;

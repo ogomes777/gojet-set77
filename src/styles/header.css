@@ -206,3 +206,18 @@ html:not([data-theme=dark]) .sfh__bar:is([data-touched=true],[data-lang-open=tru
 .sfh__flag--fr{background:linear-gradient(90deg,#0055a4 33.33%,white 33.33% 66.66%,#ef4135 66.66%)}
 .sfh__flag--de{background:linear-gradient(#000 33.33%,#dd0000 33.33% 66.66%,#ffce00 66.66%)}
 .sfh__flag--ja{background:radial-gradient(circle,#bc002d 0 32%,white 33%)}
+
+
+/* V9.1: full-width Solar composition. The controls are at the outer edges,
+   not clustered around the centered mark. The glass follows the same full bar. */
+.sfh { padding-inline:clamp(12px,2.2vw,42px); }
+.sfh__bar { max-width:none;width:100%;height:68px;padding-inline:clamp(8px,1.2vw,24px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,32px); }
+.sfh__left { justify-content:flex-start;gap:clamp(15px,1.8vw,34px); }
+.sfh__right { justify-content:flex-end;gap:clamp(15px,1.8vw,34px); }
+.sfh__locale-pop { left:clamp(12px,2.2vw,42px);top:calc(max(10px,env(safe-area-inset-top)) + 74px); }
+.sfh__app-icon { width:auto;min-width:44px;padding-inline:3px; }
+.sfh__app-word { font:650 13px/1 var(--font-sans);letter-spacing:-.055em;white-space:nowrap; }
+.sfh__app-word b { font-weight:800; }
+.sfh__contact-icon svg { width:28px;height:28px; }
+@media(max-width:700px) { .sfh { padding-inline:8px; } .sfh__bar { height:58px;padding-inline:4px;gap:2px; } .sfh__left,.sfh__right { gap:clamp(3px,1.6vw,10px); } .sfh__app-icon { min-width:30px;padding:0; } .sfh__app-word { font-size:11px; } .sfh__locale-pop { left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px); } }
+@media(max-width:360px) { .sfh__left,.sfh__right { gap:2px; } .sfh__contact-icon,.sfh__bar .sfh__burger { width:28px; } .sfh__raster {min-width:64px} .sfh__raster img {max-width:68px} .sfh__app-word {font-size:10px} }
