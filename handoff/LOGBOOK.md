@@ -31,3 +31,10 @@ Toda a aplicação Next.js 16 (ver `MAPA.md`): `src/app`, `src/components/**`, `
 
 ### Bloqueios (detalhe em `BLOQUEIOS.md`)
 B-01 GOJET existente 401 · B-02 masters fora do pacote · B-03 autorização do vídeo de regras · B-04 transcrição não validada · B-05 preview aguardando aprovação.
+
+## 2026-12-11 — Deploy em produção (autorizado pelo usuário)
+- Projeto Vercel `gojet-set77` criado no time “ogomes77's projects”, ligado a `ogomes777/gojet-set77`; install `npm install --legacy-peer-deps`, build `npm run build`.
+- Deploy `dpl_FJrXtm3t2cG5WsqkoAkjU8waMf79` do commit `51a3f2f`, target produção → **https://gojet-set77.vercel.app** (público, HTTP 200). As URLs por deployment ficam atrás do login da Vercel (proteção padrão).
+- Teste no ar: vídeo do hero toca (1080p desktop / 720p mobile), 3D do produto carrega, nenhum erro de página nem requisição falha.
+- Pendentes ainda abertos com o site público: B-03 (autorização do vídeo de regras), P-07 (uso de marca JET).
+- Rollback: na Vercel, *Instant Rollback* para o deployment anterior, ou `git revert` + push no branch de produção.

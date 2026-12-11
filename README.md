@@ -45,4 +45,4 @@ O e2e sobe `next start` na porta 3200 e roda os projetos desktop-1440 e mobile-3
 Cinema (padrão), Leve (sem 3D/vídeo pesado) e Reduzido (respeita `prefers-reduced-motion`), escolhidos no menu e persistidos. Sem WebGL, o modo Leve entra sozinho.
 
 ## Rollback
-Branch `claude/keen-brahmagupta-br6vsn`. O repositório estava vazio, então não há versão anterior a restaurar; para desfazer uma mudança, `git revert <sha>` no commit em questão. A SimFly de referência nunca foi modificada. Nenhum deploy foi feito.
+Branch `claude/keen-brahmagupta-br6vsn`. O repositório estava vazio, então não há versão anterior a restaurar; para desfazer uma mudança, `git revert <sha>` no commit em questão. A SimFly de referência nunca foi modificada. Produção: https://gojet-set77.vercel.app (Vercel, deploy automático a cada push neste branch). Para voltar atrás no ar, use o Instant Rollback da Vercel.

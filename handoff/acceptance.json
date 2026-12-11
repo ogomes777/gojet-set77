@@ -95,8 +95,8 @@
       "id": "P1-03",
       "priority": "P1",
       "criteria": "Preview, comparison capture and rollback documented",
-      "status": "partial",
-      "evidence": "Capturas e rollback documentados; preview NÃO implantado — aguarda aprovação (B-05)."
+      "status": "pass",
+      "evidence": "Produção em https://gojet-set77.vercel.app (autorizado pelo usuário em 2026-12-11); capturas em qa/captures; rollback no README e LOGBOOK."
     },
     {
       "id": "P0-12",
