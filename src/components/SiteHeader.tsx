@@ -1,9 +1,10 @@
 'use client';
+import {AppDownloadLink} from './AppDownload';
 import { useEffect, useRef, useState } from 'react';
 import { ui, writeMotionPreference, type MotionMode } from '@/experience/motion';
 import { navigate } from './navigation';
 import { track } from '@/lib/analytics';
-import { APP, waLink } from '@/content/jet';
+import { waLink } from '@/content/jet';
 import GoJetLogo from './GoJetLogo';
 import MenuIdentity from './MenuIdentity';
 import HeaderRasterLogo from './HeaderRasterLogo';
@@ -134,9 +135,9 @@ export default function SiteHeader() {
         </div>
         <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><HeaderRasterLogo /></a>
         <div className="sfh__right">
-          <a className="sfh__app-icon" href={APP.page} target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'header' })}>
+          <AppDownloadLink className="sfh__app-icon"  target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'header' })}>
             <span className="sfh__app-word" aria-hidden="true"><span>Go</span><b>JET</b></span><svg className="sfh__app-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
-          </a>
+          </AppDownloadLink>
           <a className="sfh__contact-icon" href="#contato" aria-label={m.nav.contato} title={m.nav.contato} onClick={(e) => go(e, '#contato')}>
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 8.5h23a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-23a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="m4 9 10.4 8.2a2.5 2.5 0 0 0 3.2 0L28 9M4 23l8-7.5m16 7.5-8-7.5"/></svg>
           </a>
@@ -174,7 +175,7 @@ export default function SiteHeader() {
           </nav>
           <div className="sfm__foot">
             <div className="sfm__app">
-              <a className="sfm__app-download" href={APP.page} target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'menu' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="14" rx="3"/><path d="M8 7V5a4 4 0 0 1 8 0v2M12 10v7m-3-3 3 3 3-3"/></svg></a>
+              <AppDownloadLink className="sfm__app-download"  target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'menu' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="14" rx="3"/><path d="M8 7V5a4 4 0 0 1 8 0v2M12 10v7m-3-3 3 3 3-3"/></svg></AppDownloadLink>
               <a className="sfm__whatsapp" href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp" onClick={() => track('support_click', { from: 'menu' })}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/><path d="M12.04 1a10.9 10.9 0 0 0-9.45 16.34L1 23l5.81-1.52A10.92 10.92 0 1 0 12.04 1Zm0 19.94a9 9 0 0 1-4.59-1.26l-.33-.2-3.45.91.92-3.36-.22-.35a9.07 9.07 0 1 1 7.67 4.26Z"/></svg></a>
             </div>
             <div className="sfm__langs" role="radiogroup" aria-label={m.header.language}>

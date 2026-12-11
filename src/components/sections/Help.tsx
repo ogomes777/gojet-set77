@@ -1,4 +1,5 @@
 'use client';
+import {AppDownloadLink} from '../AppDownload';
 import { useM, fmt } from '@/i18n';
 import { APP, IDENTITY, SUPPORT, waLink } from '@/content/jet';
 import Words from '../Words';
@@ -7,7 +8,7 @@ import { track } from '@/lib/analytics';
 export default function Help() {
   const m = useM();
   const ch = [
-    { k: 'app', href: APP.page, v: 'Go JET' },
+    { k: 'app', href: APP.android, v: 'Go JET' },
     { k: 'whatsapp', href: waLink(), v: SUPPORT.whatsappLabel },
     { k: 'email', href: `mailto:${SUPPORT.email}`, v: SUPPORT.email },
     { k: 'telegram', href: SUPPORT.telegram, v: SUPPORT.telegramLabel },
@@ -21,9 +22,9 @@ export default function Help() {
       </header>
       <ul className="gj-channels">
         {ch.map((c) => (
-          <li key={c.k}><a className="gj-card" href={c.href} {...(c.k === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })} onClick={() => track('support_click', { from: 'help', channel: c.k })}>
+          <li key={c.k}>{c.k==='app'?<AppDownloadLink className="gj-card"><span>{m.help.channels[c.k]}</span><strong>{c.v}</strong></AppDownloadLink>:<a className="gj-card" href={c.href} {...(c.k === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })} onClick={() => track('support_click', { from: 'help', channel: c.k })}>
             <span>{m.help.channels[c.k]}</span><strong>{c.v}</strong>
-          </a></li>
+          </a>}</li>
         ))}
       </ul>
       <div className="gj-faq">

@@ -4,6 +4,7 @@ import {CITIES,type City} from '@/content/cities';
 import {CITY_GUIDES} from '@/content/city-guides';
 import outline from '@/content/brazil-outline.json';
 import {useLang} from '@/i18n';
+import {CityCountText} from './CityScroll';
 const UI={
  pt:['Guia da cidade','Ver o acervo','A cidade em movimento','Vídeos da cidade','Locais citados no guia','Planeje pelo mapa do app: os locais abaixo são referências do guia, não uma delimitação da área de circulação atual.','Continue explorando','Imagem anterior','Próxima imagem','Fechar imagem','Fonte','Conteúdo local em português'],
  en:['City guide','View the collection','The city in motion','City videos','Places mentioned in the guide','Plan with the app map: these places are references from the guide, not the current riding boundary.','Keep exploring','Previous image','Next image','Close image','Source','Local content in Portuguese'],
@@ -25,7 +26,7 @@ export function CityHeroMedia({city}:{city:City}){
 }
 export function CityGuideIntro({city}:{city:City}){
  const lang=useLang(),guide=CITY_GUIDES[city.slug],u=UI[lang];if(!guide)return null;
- return <section className="gj-city-story" id="city-story"><span className="gj-city-eyebrow">{u[0]} · {city.uf}</span>{lang!=='pt'&&<small>{u[11]}</small>}<p lang="pt-BR">{guide.summary}</p>{guide.media.length>0&&<a className="gj-link" href="#city-collection" onClick={e=>{e.preventDefault();document.getElementById('city-collection')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}}>{u[1]} ↓</a>}</section>;
+ return <section className="gj-city-story" id="city-story"><span className="gj-city-eyebrow">{u[0]} · {city.uf}</span>{lang!=='pt'&&<small>{u[11]}</small>}<p lang="pt-BR"><CityCountText text={guide.summary}/></p>{guide.media.length>0&&<a className="gj-link" href="#city-collection" onClick={e=>{e.preventDefault();document.getElementById('city-collection')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}}>{u[1]} ↓</a>}</section>;
 }
 export function CityCollection({city}:{city:City}){
  const lang=useLang(),u=UI[lang],guide=CITY_GUIDES[city.slug],images=guide?.media.filter(m=>m.kind==='image')??[],videos=guide?.media.filter(m=>m.kind==='video')??[];

@@ -1,8 +1,11 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {useCityScroll,CityCountText} from './CityScroll';
+import {AppDownloadLink} from './AppDownload';
+import {GuideLink,GuideTopics} from './GuidePortal';
 import {CityHeroMedia,CityGuideIntro,CityCollection,CityPlaces,NearbyCities} from './CityPortfolio';
 import { CITIES, hasBike } from '@/content/cities';
-import { APP, LINKS } from '@/content/jet';
+import { LINKS } from '@/content/jet';
 import { useM,useLang,fmt,fmtDate } from '@/i18n';
 // Official city directory, checked 2026-12-11. Historical dates, not live availability.
 const START:Record<string,string>={
@@ -20,15 +23,16 @@ ko:['탐색','뒤로','도시 이동','대여 및 주차','요금','이용 규�
 } as const;
 export default function CityPortal(){
  const m=useM(),lang=useLang(),c=COPY[lang],dialog=useRef<HTMLDialogElement>(null),[slug,setSlug]=useState('');const previous=useRef('#rotas-preview');const city=CITIES.find(x=>x.slug===slug);
- useEffect(()=>{const read=()=>{const v=location.hash.match(/^#cidade\/(.+)$/)?.[1];setSlug(v&&CITIES.some(x=>x.slug===v)?v:'');};
+ useEffect(()=>{const read=()=>{if(location.hash.startsWith('#guia/'))return;const v=location.hash.match(/^#cidade\/(.+)$/)?.[1];setSlug(v&&CITIES.some(x=>x.slug===v)?v:'');};
  const open=(e:Event)=>{const v=(e as CustomEvent<string>).detail;if(CITIES.some(x=>x.slug===v)){if(!location.hash.startsWith('#cidade/'))previous.current=location.hash||'#rotas-preview';history.pushState(null,'','#cidade/'+v);setSlug(v);}};
  window.addEventListener('gojet:city',open);window.addEventListener('popstate',read);window.addEventListener('hashchange',read);read();
  return()=>{window.removeEventListener('gojet:city',open);window.removeEventListener('popstate',read);window.removeEventListener('hashchange',read);};},[]);
  useEffect(()=>{const d=dialog.current;if(!d)return;if(city){if(!d.open)d.showModal();d.scrollTop=0;d.querySelectorAll('video').forEach(v=>v.pause());}else if(d.open)d.close();},[city]);
+ useCityScroll(dialog,slug+lang);
  const close=()=>{setSlug('');history.replaceState(null,'',previous.current);};
  return <dialog ref={dialog} className="gj-city-portal" onCancel={close} aria-label={city?.name||c[0]}>{city&&<>
  <header><button type="button" onClick={close}>← {c[1]}</button><span>GO<span>JET</span></span><button type="button" aria-label={m.header.close} onClick={close}>×</button></header>
- <div className="gj-city-portal__hero"><CityHeroMedia city={city}/><div className="gj-city-hero-shade" aria-hidden="true"/><p>{city.uf} · {city.lat.toFixed(2)}° / {city.lon.toFixed(2)}°</p><h1>{city.name}<em>De JET.</em></h1><p>{c[2]}{hasBike(city)?' · '+m.routes.bike:''}</p><a className="gj-btn gj-btn--solid" href={APP.page} target="_blank" rel="noopener noreferrer">Go JET ↗</a></div>
- <div className="gj-city-portal__body"><CityGuideIntro city={city}/><CityCollection city={city}/><CityPlaces city={city}/>{START[city.name]&&<section><h2>JET · {fmtDate(START[city.name],lang,{month:'long',year:'numeric'})}</h2>{lang==='pt'&&<p>{['Capão da Canoa','Tramandaí','Xangri-lá','Mongaguá'].includes(city.name)?'Data do retorno da operação, segundo o índice oficial.':'Data de início da operação, segundo o índice oficial.'}</p>}{lang==='pt'&&city.name==='Anchieta'&&<p>Na estreia, em dezembro de 2025, a operação começou na orla, entre o Centro e Ponta dos Castelhanos, com uma frota inicial de 100 patinetes. Consulte as zonas atuais no aplicativo.</p>}{lang==='pt'&&city.name==='Belém'&&<p>Primeira capital do Norte com JET, em agosto de 2025. A página oficial informa limites locais de 20 km/h em ciclovias e 6 km/h em áreas de pedestres. Confira a regulamentação atual antes de sair.</p>}</section>}<section><h2>{c[3]}</h2><p>{c[8]}</p></section><section><h2>{c[4]}</h2><p>{c[9]}</p></section><section><h2>{c[5]}</h2><p>{c[10]}</p><ul>{m.rules.rows.map(r=><li key={r.k}>{fmt(r.v,{kmh:20})}</li>)}</ul></section><section><h2>{c[6]}</h2><ol>{m.howto.steps.map(s=><li key={s.t}><strong>{s.t}</strong><p>{s.d}</p></li>)}</ol></section><p><a href={LINKS.city(city.slug)} target="_blank" rel="noopener noreferrer">{c[7]}: {city.name} ↗</a></p><NearbyCities city={city}/></div>
+ <div className="gj-city-portal__hero"><CityHeroMedia city={city}/><div className="gj-city-hero-shade" aria-hidden="true"/><div className="gj-city-hero-copy"><p>{city.uf} · {city.lat.toFixed(2)}° / {city.lon.toFixed(2)}°</p><h1><span>{city.name}</span><em>De JET.</em></h1><p>{c[2]}{hasBike(city)?' · '+m.routes.bike:''}</p><AppDownloadLink className="gj-btn gj-btn--solid">Go JET ↗</AppDownloadLink></div></div>
+ <div className="gj-city-portal__body" data-story-body><CityGuideIntro city={city}/><CityCollection city={city}/><CityPlaces city={city}/>{START[city.name]&&<section><h2>JET · {fmtDate(START[city.name],lang,{month:'long',year:'numeric'})}</h2>{lang==='pt'&&<p>{['Capão da Canoa','Tramandaí','Xangri-lá','Mongaguá'].includes(city.name)?'Data do retorno da operação, segundo o índice oficial.':'Data de início da operação, segundo o índice oficial.'}</p>}{lang==='pt'&&city.name==='Anchieta'&&<p>Na estreia, em dezembro de 2025, a operação começou na orla, entre o Centro e Ponta dos Castelhanos, com uma frota inicial de 100 patinetes. Consulte as zonas atuais no aplicativo.</p>}{lang==='pt'&&city.name==='Belém'&&<p>Primeira capital do Norte com JET, em agosto de 2025. A página oficial informa limites locais de 20 km/h em ciclovias e 6 km/h em áreas de pedestres. Confira a regulamentação atual antes de sair.</p>}</section>}<section><h2>{c[3]}</h2><p>{c[8]}</p><GuideLink topic="onde-estacionar">{c[0]} ↗</GuideLink></section><section><h2>{c[4]}</h2><p>{c[9]}</p><GuideLink topic="precos">{c[0]} ↗</GuideLink></section><section><h2>{c[5]}</h2><p>{c[10]}</p><ul>{m.rules.rows.map(r=><li key={r.k}><CityCountText text={fmt(r.v,{kmh:20})}/></li>)}</ul></section><section><h2>{c[6]}</h2><ol>{m.howto.steps.map(s=><li key={s.t}><strong>{s.t}</strong><p>{s.d}</p></li>)}</ol></section><GuideTopics/><p><a href={LINKS.city(city.slug)} target="_blank" rel="noopener noreferrer">{c[7]}: {city.name} ↗</a></p><NearbyCities city={city}/></div>
  </>}</dialog>;
 }
