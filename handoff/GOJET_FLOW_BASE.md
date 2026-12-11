@@ -4,7 +4,7 @@ Atualizado em 11/12/2026. Conceito SET77 Labs, não oficial. Nome de trabalho: G
 ## Objetivo
 Transformar o contato com a marca em uma experiência jogável: descobrir a GOJET → jogar um rolê curto → criar recorde → voltar para tentar superar → compartilhar. A landing continua institucional. O jogo roda numa rota própria, aberta pelo capítulo FLOW e pelo menu, sem carregar a cidade 3D junto do hero.
 
-Esta base foi criada sobre a versão de produção `910ae11a67f7163bc8b6b767c9c30724df6ab315`, branch `set77/solar-header-hero-gate`. Trabalho novo: `set77/gojet-flow-mvp`. Preservar os capítulos, conteúdo, temas, idiomas, globo, rig do produto, hero e funcionalidades anteriores.
+Esta base foi criada sobre a versão de produção `910ae11a67f7163bc8b6b767c9c30724df6ab315`, branch `set77/solar-header-hero-gate`. Incorpora também a atualização dos guias/globo em `7beabfabc4a8e9300083344c95ba11dec2c34e53`. Trabalho novo: `set77/gojet-flow-mvp`. Preservar os capítulos, conteúdo, temas, idiomas, globo, rig do produto, hero e funcionalidades anteriores.
 
 ## O que funciona nesta versão
 
@@ -135,7 +135,7 @@ Infraestrutura criada para esta base: projeto Neon gojet-flow-mvp, banco gojet, 
 
 ### Validação desta entrega
 - TypeScript passou.
-- 27 testes unitários passaram, incluindo oito testes do jogo.
+- 34 testes unitários passaram, incluindo oito testes do jogo.
 - Build Next.js passou.
 - Navegador: partida real, resultado validado e exibido no ranking.
 - Navegador: pausa, retomada, comandos, personalização e classificação.

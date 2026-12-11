@@ -137,3 +137,5 @@
 }
 @media(max-height:690px) and (min-width:761px){.flow-lobby{padding-top:75px;padding-bottom:25px;align-items:start}.flow-lobby__intro{position:sticky;top:15px}.flow-panel{padding:17px}.flow-lobby__credit{display:none}.flow-riders{margin-top:12px}.flow-avatar{height:48px}.flow-custom{margin-block:9px 12px}.flow-lobby h1{font-size:82px}}
 @media(max-height:500px) and (orientation:landscape){.flow-hud{inset:74px 18px auto;grid-template-columns:1fr 140px;gap:5px}.flow-hud__score strong{font-size:26px}.flow-district{display:none}.flow-controls{width:300px;left:auto;right:20px;transform:none;bottom:23px}.flow-controls button{height:50px}.flow-tutorial{bottom:26px;left:18px;transform:none;max-width:40%;font-size:9px}.flow-virtual{left:18px;transform:none;bottom:8px}.flow-modal{max-height:none}.flow-cover{display:block}.flow-modal{margin:auto}.flow-lobby{display:grid;grid-template-columns:1fr 340px;gap:20px}.flow-lobby__intro{align-self:start}.flow-lobby h1{font-size:60px}}
+
+.flow-quick-controls{margin:12px 0 0;text-align:center;font-size:8px;color:#647982;line-height:1.6}.flow-quick-controls span{margin-inline:5px;color:#adbebf}

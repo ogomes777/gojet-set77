@@ -159,7 +159,7 @@ export default function Continuum() {
       setDash(trail.current, tailStart, t - tailStart, lineAlpha * mix(1, 0.66, ramp(p, 0.54, 0.91)) * (1 - ramp(g, 0.7, 1)));
       setDash(ahead.current, t, leading, lineAlpha * mix(0.18, 0.9, ramp(p, 0.43, 0.84)) * (1-ramp(g,.08,.3)));
 
-      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.clipPath = `circle(${Math.min(canvas.current.clientWidth,canvas.current.clientHeight)*.50}px at 50% 51%)`; canvas.current.style.pointerEvents = 'none'; const target=el.querySelector<HTMLElement>('.gj-cont__globe-hit');if(target)target.style.pointerEvents=cityAlpha>.8&&!bridging?'auto':'none'; }
+      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.clipPath = 'none'; canvas.current.style.pointerEvents = 'none'; const target=el.querySelector<HTMLElement>('.gj-cont__globe-hit');if(target)target.style.pointerEvents=cityAlpha>.8&&!bridging?'auto':'none'; }
       if (globeCopy.current) {
         const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.style.transform = `scale(${mix(1,.24,recede)})`; box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
         const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];

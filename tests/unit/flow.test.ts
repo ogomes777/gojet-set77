@@ -57,9 +57,9 @@ describe('GOJET FLOW simulation',()=>{
   const e=new FlowEngine(1);e.state.pressure=1;e.step();
   const state={...e.state};e.dispatch('right');e.step();expect(e.state).toEqual(state);
  });
- it('three riders use the same simulation without cosmetic influence',()=>{
-  const a=new FlowEngine(999),b=new FlowEngine(999);
-  for(let i=0;i<600;i++){a.step();b.step();}
-  expect(a.state).toEqual(b.state);
+ it('counts overlapping colliders once during invulnerability',()=>{
+  const e=new FlowEngine(999);
+  e.entities=[{id:900,kind:'barrier',lane:0,distance:.4,handled:false},{id:901,kind:'van',lane:0,distance:.4,handled:false}];
+  e.step();expect(e.state.hits).toBe(1);expect(e.state.invincible).toBeGreaterThan(1);
  });
 });

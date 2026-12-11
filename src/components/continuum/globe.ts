@@ -18,15 +18,25 @@ function arc(a: Vec,b: Vec,t:number,lift:number):Vec {
   const l=Math.sin((1-t)*ang)/den,r=Math.sin(t*ang)/den,alt=1+lift*Math.sin(Math.PI*t);
   return [(a[0]*l+b[0]*r)*alt,(a[1]*l+b[1]*r)*alt,(a[2]*l+b[2]*r)*alt];
 }
-const origin=world(ORIGIN.lat,ORIGIN.lon);
-const HERO_ARCS=new Set(['PA','RN','BA','DF','RS']);
 const hubs=Object.values(UF_HUB);
 const hubIndices=new Set(hubs.map(c=>CITIES.indexOf(c)));
-export const ARCS=hubs.filter(c=>c!==ORIGIN).sort((a,b)=>Number(HERO_ARCS.has(b.uf))-Number(HERO_ARCS.has(a.uf))||b.lat-a.lat).map(c=>{
-  const v=world(c.lat,c.lon),ang=Math.acos(Math.max(-1,Math.min(1,origin.reduce((n,x,i)=>n+x*v[i],0))));
-  const lift=Math.min(.23,Math.max(.045,ang*.34));
-  return {city:c,hero:HERO_ARCS.has(c.uf),pts:Array.from({length:97},(_,i)=>arc(origin,v,i/96,lift))};
+/** Rede conectada: 13 ligações entre estados + 39 locais = 52 arestas / 53 cidades.
+ * Cada município participa; não há malha completa de 1.378 fios sobrepostos. */
+const networkHubs = {...UF_HUB, [ORIGIN.uf]: ORIGIN};
+export const ARCS = CITIES.filter(c => c !== ORIGIN).map((city, index) => {
+  const hub = networkHubs[city.uf];
+  const from = city === hub ? ORIGIN : hub;
+  const trunk = from === ORIGIN && city.uf !== ORIGIN.uf;
+  const start = world(from.lat, from.lon), end = world(city.lat, city.lon);
+  const angle = Math.acos(Math.max(-1, Math.min(1, start.reduce((sum, x, i) => sum + x * end[i], 0))));
+  const lift = trunk ? Math.min(.46, .18 + angle * .48) : .115 + (index % 5) * .022;
+  return {from, city, hero: trunk, lift, pts: Array.from({length: 97}, (_, i) => arc(start, end, i / 96, lift))};
 });
+/** Todos os arcos terminam a revelação, independentemente do tamanho do catálogo. */
+export const arcExtent = (progress: number, index: number) => {
+  const reveal = ramp(progress, .06, .74), delay = index / Math.max(1, ARCS.length - 1) * .16;
+  return ramp(reveal, delay, .80 + delay) * 96;
+};
 const grids: Vec[][] = [];
 for (let la = -60; la <= 60; la += 30) grids.push(Array.from({ length: 121 }, (_, i) => world(la, i * 3 - 180)));
 for (let lo = -180; lo < 180; lo += 30) grids.push(Array.from({ length: 61 }, (_, i) => world(i * 3 - 90, lo)));
@@ -95,22 +105,25 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
   ctx.strokeStyle = `rgba(200,232,255,${0.62 * (0.35 + 0.65 * fade)})`; ctx.lineWidth = 1.2; disk(R); ctx.stroke();
 
   // arcos ilustrativos + luz que percorre o traço pela POSIÇÃO do scroll (reverter o scroll reverte a luz)
-  const reveal = ramp(s.progress, 0.06, 0.74);
-  const visible = (q: ReturnType<typeof project>) => (q.z >= 0 || q.rho > 1.002) && q.rho < 1.13;
+  
+  const visible = (q: ReturnType<typeof project>) => (q.z >= 0 || q.rho > 1.005);
   const N = 96;
-  ctx.save(); disk(R*1.06); ctx.clip();
+  ctx.save(); // Sem recorte circular: altitude dos arcos precisa ficar fora da esfera.
+  let drawnArcs = 0;
   ARCS.forEach((a, k) => {
-    const extent = ramp(reveal, k * 0.022, 0.66 + k * 0.022) * N; if (extent < 0.001) return;
+    const extent = arcExtent(s.progress, k); if (extent < 0.001) return;
+    drawnArcs++;
     const n = Math.floor(extent), pts = a.pts.slice(0, n + 1).map(project);
     if (n < N && extent > n) { const A = a.pts[n], B = a.pts[n + 1], f = extent - n; pts.push(project([mix(A[0], B[0], f), mix(A[1], B[1], f), mix(A[2], B[2], f)])); }
     const path = () => { ctx.beginPath(); let pen = false; for (const q of pts) { if (!visible(q)) { pen = false; continue; } if (!pen) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); pen = true; } };
-    const active = s.selected >= 0 ? CITIES[s.selected]?.uf === a.city.uf : a.hero;
-    const subordinate = s.selected < 0 && !a.hero;
+    const active = s.selected >= 0 ? (CITIES[s.selected] === a.city || CITIES[s.selected] === a.from) : a.hero;
+    const subordinate = !active && !a.hero;
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    path(); ctx.strokeStyle = active ? '#3e9dff45' : '#2770b525'; ctx.lineWidth = active ? 6 : 3; ctx.globalAlpha = subordinate ? .42 : 1; ctx.stroke();
-    path(); ctx.strokeStyle = active ? '#b6e3ff' : '#5897ce8a'; ctx.lineWidth = active ? 1.9 : 1; ctx.stroke();
-    const center = Math.min(extent, N * clamp((s.progress - (0.04 + k * 0.02)) / (0.9 - k * 0.02)));
-    ctx.lineCap = 'butt'; ctx.lineWidth = active ? 1.9 : 1;
+    path(); ctx.strokeStyle = active ? '#3e9dff45' : '#2770b525'; ctx.lineWidth = active ? 6 : 3; ctx.globalAlpha = subordinate ? .78 : 1; ctx.stroke();
+    path(); ctx.strokeStyle = active ? '#c3eaff' : '#82b8e9bb'; ctx.lineWidth = active ? 1.65 : .85; ctx.stroke();
+    if (subordinate) { ctx.restore(); return; }
+    const center = Math.min(extent, N * clamp((s.progress - (.04 + k / ARCS.length * .12)) / .8));
+    ctx.lineCap = 'butt'; ctx.lineWidth = active ? 1.65 : .85;
     for (let j = 1; j < pts.length; j++) {
       const A = pts[j - 1], B = pts[j]; if (!visible(A) || !visible(B)) continue;
       const la = clamp(1 - Math.abs(j - 1 - center) / 15), lb = clamp(1 - Math.abs(j - center) / 15);
@@ -136,7 +149,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     if(hub&&!sel){ctx.strokeStyle='#a8d8ffb0';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(q.x,q.y,5,0,Math.PI*2);ctx.stroke();}
     if (sel) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, Math.PI * 2); ctx.stroke(); }
   }
-  c.dataset.cityMarkers=String(out.length); c.dataset.stateMarkers=String(out.filter(q=>hubIndices.has(q.i)).length);
+  c.dataset.cityMarkers=String(out.length); c.dataset.networkCities=String(CITIES.length); c.dataset.networkArcs=String(ARCS.length); c.dataset.drawnArcs=String(drawnArcs); c.dataset.stateMarkers=String(out.filter(q=>hubIndices.has(q.i)).length);
   const order = [...out].sort((a, b) => score(b, s) - score(a, s));
   const boxes: [number, number, number, number][] = [];
   ctx.textBaseline = 'middle';

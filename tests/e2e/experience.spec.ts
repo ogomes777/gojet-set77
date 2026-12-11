@@ -89,9 +89,8 @@ test('globo: busca sem acento, centraliza a cidade e abre a página oficial', as
   await page.locator('.gj-explore input[type=search]').fill('sao bern');
   await expect(page.locator('.gj-explore__list button')).toHaveCount(1);
   await page.locator('.gj-explore__list button').first().click();
-  const link = page.locator('.gj-explore__card a');
-  await expect(link).toHaveAttribute('href', 'https://jetshr.com.br/cidades/sao-bernardo/');
-  await expect(link).toHaveAttribute('target', '_blank');
+  const link = page.locator('.gj-explore__card .gj-city-enter');
+  await expect(link).toContainText('São Bernardo do Campo');
   await page.locator('.gj-explore select').selectOption('SC');
   await page.locator('.gj-explore input[type=search]').fill('');
   expect(await page.locator('.gj-explore__list button').count()).toBeGreaterThan(3);

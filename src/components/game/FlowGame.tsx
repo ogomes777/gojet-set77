@@ -210,8 +210,9 @@ export default function FlowGame(){
           <div className="flow-modes" role="group" aria-label="Modo"><button type="button" aria-pressed={mode==='flow'} onClick={()=>setMode('flow')}>∞ {m.flow}</button><button type="button" aria-pressed={mode==='daily'} onClick={()=>setMode('daily')}>◷ {m.daily}</button></div>
           {mode==='daily'&&<p className="flow-note">{m.dailyHint}</p>}
           <button type="button" className="flow-button" onClick={()=>void start()} disabled={starting}>{starting?m.starting:m.start} <span>↗</span></button>
+          <p className="flow-quick-controls">← → {m.left} / {m.right} <span>·</span> ↑ {m.jump} <span>·</span> ↓ {m.duck}</p>
           <div className="flow-settings"><button type="button" aria-expanded={help} onClick={()=>setHelp(!help)}>ⓘ {m.help}</button><label><input type="checkbox" checked={light} onChange={e=>setLight(e.target.checked)}/>{m.quality}</label></div>
-          {help&&<div className="flow-help"><p>{m.controls}</p><p>{m.keyboard}</p><p>{m.rules}</p></div>}
+          {help&&<div className="flow-help"><p>{m.controls}</p><p>{m.keyboard}</p><p>{m.rules}</p><p>{lang==='pt'?'Cada sessão ranqueada dura até 20 minutos.':'Ranked sessions last up to 20 minutes.'}</p></div>}
           <p className="flow-note flow-note--reward">{m.reward}</p>
         </>:<div className="flow-ranking">
           <div className="flow-modes"><button type="button" aria-pressed={mode==='flow'} onClick={()=>setMode('flow')}>{m.flow}</button><button type="button" aria-pressed={mode==='daily'} onClick={()=>setMode('daily')}>{m.daily}</button></div>
