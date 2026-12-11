@@ -9,6 +9,8 @@ import Rules from '@/components/sections/Rules';
 import Price from '@/components/sections/Price';
 import Help from '@/components/sections/Help';
 import Finale from '@/components/finale/Finale';
+import GameSection from '@/components/game/GameSection';
+import '@/styles/game.css';
 
 /**
  * Ordem dos capítulos (MAPA.md): hero → continuum (papel claro → globo das cidades) → produto → como usar + vídeo →
@@ -30,6 +32,7 @@ export default function Page() {
         <Rules />
         <Price />
         <Help />
+        <GameSection />
         <Finale />
       </main>
     </>
