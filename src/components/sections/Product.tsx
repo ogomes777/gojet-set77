@@ -25,6 +25,8 @@ export default function Product() {
   const sec = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), spotsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SpotKey>('bar');
   const [use3d, setUse3d] = useState(false);
+  const [counts,setCounts]=useState([0,0,0]);
+  useEffect(()=>{const el=sec.current;if(!el)return;let frame=0;const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();const start=performance.now();const tick=(now:number)=>{const t=isReduced()?1:clamp((now-start)/850);setCounts([PRODUCT.factoryKmh,PRODUCT.limitKmh,PRODUCT.maxKg].map(n=>Math.round(n*(1-Math.pow(1-t,3)))));if(t<1)frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);},{threshold:.18});io.observe(el);return()=>{io.disconnect();cancelAnimationFrame(frame);};},[]);
   const yaw = useRef(Math.PI + 0.62), drag = useRef<{ x: number; y: number; yaw: number; moved: boolean; id: number } | null>(null);
   const pose = useRef<Pose | null>(null);
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function Product() {
       const sr = section.getBoundingClientRect();
       const p = isReduced() ? 1 : clamp((innerHeight - sr.top) / (innerHeight + sr.height * 0.35));
       const intro = ramp(p, 0.15, 0.7);
+      section.style.setProperty('--product-sweep',String(intro));
       const width = Math.min(W * 0.9, H * 1.1);
       const ph: Pose = { x: W * 0.5, y: H * mix(0.62, 0.55, intro), width: width * mix(0.86, 1, intro), pitch: mix(30, 12, intro), yaw: yaw.current + (1 - intro) * 0.9, distance: (1 - intro) * 900, stand: 1, light: ramp(p, 0.4, 0.8), opacity: 1 };
       pose.current = onScreen ? ph : null;
@@ -77,18 +80,13 @@ export default function Product() {
       <div className="gj-product__grid">
         <div className="gj-product__copy">
           <h2 id="produto-title" data-focus-target tabIndex={-1}><Words>{m.product.t1}</Words> <em><Words offset={2}>{m.product.t2}</Words></em></h2>
-          <p className="gj-lede">{m.product.lede}</p>
           <p className="gj-product__model">{m.product.model}</p>
           <dl className="gj-specs">
-            <div><dt>{PRODUCT.factoryKmh}</dt><dd>{m.product.spec1}</dd></div>
-            <div><dt>{PRODUCT.limitKmh}</dt><dd>{m.product.spec2}</dd></div>
-            <div><dt>{PRODUCT.maxKg}</dt><dd>{m.product.spec3}</dd></div>
+            <div><dt>{counts[0]}</dt><dd>{m.product.spec1}</dd></div>
+            <div><dt>{counts[1]}</dt><dd>{m.product.spec2}</dd></div>
+            <div><dt>{counts[2]}</dt><dd>{m.product.spec3}</dd></div>
           </dl>
-          <div className="gj-spot" aria-live="polite">
-            <h3>{fmt(spot.t, vars)}</h3>
-            <p>{fmt(spot.d, vars)}</p>
-          </div>
-          <p className="gj-fine">{m.product.disclaimer} <a className="gj-link" href={PRODUCT.page} target="_blank" rel="noopener noreferrer">jetshr.com.br ↗</a></p>
+
         </div>
         <div ref={host} className="gj-product__stage" data-rig={use3d ? '3d' : '2d'} tabIndex={0} role="group" aria-label={`${m.product.drag}. ${m.product.fallback}`}>
           {!use3d && <img className="gj-product__img" src="/product/jet-scooter.webp" alt={m.product.fallback} width={481} height={799} loading="lazy" decoding="async" />}
@@ -97,11 +95,11 @@ export default function Product() {
               <button key={s.k} type="button" className="gj-hot" aria-pressed={active === s.k} aria-label={fmt(m.product.spots[s.k].t, vars)}
                 style={use3d ? undefined : { left: `${s.img[0]}%`, top: `${s.img[1]}%` }}
                 onClick={() => { setActive(s.k); track('hotspot', { spot: s.k }); }} onMouseEnter={() => setActive(s.k)} onFocus={() => setActive(s.k)}>
-                <span>{i + 1}</span>
+                <span>{i + 1}</span>{active===s.k&&<span className="gj-hot__info" data-side={s.img[0]>55?'left':'right'}><strong>{fmt(spot.t,vars)}</strong><small>{fmt(spot.d,vars)}</small></span>}
               </button>
             ))}
           </div>
-          <p className="gj-product__hint" aria-hidden="true">{m.product.drag} ⟲</p>
+          <p className="sr-only" aria-live="polite">{fmt(spot.t,vars)}. {fmt(spot.d,vars)}. {m.product.disclaimer}</p>
         </div>
       </div>
     </section>

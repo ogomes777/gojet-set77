@@ -80,14 +80,17 @@ export default function Continuum() {
       const p = reduced ? (b.top > 0 ? 0.44 : 1) : clamp(-a.top / Math.max(1, first.offsetHeight));
       const g = reduced ? (b.top > 0 ? 0 : 1) : clamp(-b.top / Math.max(1, second.offsetHeight - H));
       const u = clamp(1 - n.top / H), handoff = reduced ? 0 : u;
-      const copyExit = 1 - ramp(handoff, 0.16, 0.43), spaceExit = 1 - ramp(handoff, 0.18, 0.46);
+      const copyExit = 1 - ramp(handoff, 0.20, 0.65), spaceExit = 1 - ramp(handoff, 0.22, 0.67);
+      const recede = reduced ? 0 : ramp(handoff,.01,.62);
       const push = ramp(handoff, 0, 0.32);
       const depart = clamp((handoff - 0.34) / 0.27), acceleration = depart * depart * depart;
-      const white = ramp(handoff, 0.6, 0.79), uncover = ramp(handoff, 0.79, 1);
+      const white = ramp(handoff, 0.57, 0.97), uncover = ramp(handoff, 0.76, 1);
       const exit = reduced ? clamp(n.top / H) : 1 - uncover;
+      el.style.setProperty('--world-recede', String(mix(1,.24,recede)));
       const bridging = handoff > 0;
+      if(bridging && globeUi.get().open) globeUi.set({open:false});
       el.dataset.handoff = String(bridging);
-      if (optical.current) { optical.current.style.opacity = String(ramp(handoff, 0.48, 0.66) * (1 - ramp(handoff, 0.72, 0.79)) * 0.42); optical.current.style.setProperty('--light-x', `${mix(130, 43, ramp(handoff, 0.48, 0.79))}%`); }
+      if (optical.current) { optical.current.style.opacity = String(ramp(handoff, 0.48, 0.66) * (1 - ramp(handoff, 0.72, 0.79)) * 0.12); optical.current.style.setProperty('--light-x', `${mix(130, 43, ramp(handoff, 0.48, 0.79))}%`); }
       if (pearl.current) pearl.current.style.opacity = String(white);
       gs.current.glow = reduced ? 0 : ramp(handoff, 0.03, 0.42);
       const entry = clamp(1 - a.top / H);
@@ -96,7 +99,9 @@ export default function Continuum() {
       // The film remains visible above it until the next chapter occupies the viewport.
       el.style.setProperty('--curtain-edge', `${Math.max(0,a.top)}px`);
       el.style.setProperty('--curtain-alpha', String(reduced ? 0 : a.top > 0 ? Math.sin(Math.PI * entry) : 0));
-      el.style.clipPath = a.top > 0 ? `inset(${Math.min(H, a.top)}px 0 0 0)` : 'none';
+      el.style.clipPath = 'none';
+      el.style.zIndex = a.top > 0 ? '20' : '40';
+      d.style.setProperty('--hero-lift', `${Math.max(0, a.top)}px`);
       el.style.visibility = 'visible'; el.style.opacity = String(exit); el.inert = false; el.dataset.visible = 'true';
       if (a.top <= 1) d.dataset.gjZone = handoff >= 0.79 ? 'light' : dark > 0.55 ? 'dark' : 'light';
       else if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
@@ -123,7 +128,7 @@ export default function Continuum() {
       const scooterAlpha = reduced && b.top <= 0 ? 0 : Math.max(ramp(p, 0.015, 0.11), .65 * ramp(entry, .35, 1));
       const shrink = ramp(p, 0.61, 1);
       const baseW = mix(Math.min(W * (W <= 700 ? 0.64 : 0.29), 510), Math.max(64, Math.min(W * 0.1, 150)), shrink) * (1 - settle * 0.08);
-      const maxW = Math.min(980, W * (W <= 700 ? 0.86 : 0.62));
+      const maxW = Math.min(1200, W * (W <= 700 ? 0.96 : 0.79));
       const width = mix(baseW, maxW, push);
       const x = mix(q.x, W * 0.5, push) + (W * 0.5 + width * 0.62) * acceleration;
       const y = mix(q.y, H * 0.56, push) - H * 0.04 * acceleration;
@@ -152,9 +157,9 @@ export default function Continuum() {
       setDash(trail.current, tailStart, t - tailStart, lineAlpha * mix(1, 0.66, ramp(p, 0.54, 0.91)) * (1 - ramp(g, 0.7, 1)));
       setDash(ahead.current, t, leading, lineAlpha * mix(0.18, 0.9, ramp(p, 0.43, 0.84)) * (1-ramp(g,.08,.3)));
 
-      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
+      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
       if (globeCopy.current) {
-        const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
+        const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.style.transform = `scale(${mix(1,.24,recede)})`; box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
         const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
         box.style.setProperty('--copy-sweep', String(ramp(g, .035, .7)));
         const title = box.querySelector('h2');
@@ -168,7 +173,9 @@ export default function Continuum() {
 
     // ── interação do globo: arrastar 360° (pan-y preservado no toque), clicar cidade, zoom por botões ──
     const c = canvas.current!;
-    let drag: { x: number; y: number; a: number; t: number; moved: boolean; id: number } | null = null;
+    let drag: { x: number; y: number; a: number; t: number; z: number; moved: boolean; id: number; mode?: 'zoom'|'rotate' } | null = null;
+    let tapAt=0, tapX=0,tapY=0;
+    const inside = (e: {clientX:number;clientY:number}) => { const r=c.getBoundingClientRect(); const R=Math.min(r.width,r.height)*Math.min(.46,.39+(view.current.zoom-1)*.06);return Math.hypot(e.clientX-r.left-r.width*.5,e.clientY-r.top-r.height*.51)<=R; };
     const animateView = () => {
       viewRaf = 0;
       const v = view.current, k = isReduced() ? 1 : 0.16;
@@ -184,35 +191,40 @@ export default function Continuum() {
       const f = facing(city.lat, city.lon), v = view.current;
       // menor caminho angular
       let ta = f.angle; while (ta - v.angle > Math.PI) ta -= 2 * Math.PI; while (ta - v.angle < -Math.PI) ta += 2 * Math.PI;
-      v.ta = ta; v.tt = f.tilt; v.tz = Math.max(v.tz, 2.6); kickView();
+      v.ta = ta; v.tt = f.tilt; v.tz = Math.max(v.tz, 1.65); kickView();
     };
-    const onDown = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY, a: view.current.ta, t: view.current.tt, moved: false, id: e.pointerId }; };
+    const onDown = (e: PointerEvent) => { if(!inside(e))return; drag = { x: e.clientX, y: e.clientY, a: view.current.ta, t: view.current.tt, z:view.current.tz, moved: false, id: e.pointerId }; };
     const onMove = (e: PointerEvent) => {
       const r = c.getBoundingClientRect();
       if (!drag) { const i = pick(projected.current, e.clientX - r.left, e.clientY - r.top, 12); if (i !== gs.current.hover) { gs.current.hover = i; c.style.cursor = i >= 0 ? 'pointer' : 'grab'; paint(); } return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        if (e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // gesto vertical = rolar a página
+        drag.mode = e.pointerType !== 'mouse' && Math.abs(dy)>Math.abs(dx) ? 'zoom' : 'rotate';
         drag.moved = true; c.setPointerCapture(drag.id); c.dataset.dragging = 'true';
       }
-      const v = view.current, R = Math.min(r.width, r.height) * 0.39 * v.zoom;
+      const v = view.current, R = Math.min(r.width, r.height) * 0.39;
+      if(drag.mode==='zoom'){v.tz=Math.max(1,Math.min(2.4,drag.z*Math.exp(-dy*.007)));kickView();return;}
       v.ta = drag.a + dx / R; v.tt = Math.max(-1.2, Math.min(1.2, drag.t + (e.pointerType === 'mouse' ? dy / R : 0)));
       v.angle = v.ta; v.tilt = v.tt; paint();
     };
     const onUp = (e: PointerEvent) => {
       const was = drag; drag = null; delete c.dataset.dragging;
       if (was?.moved) { track('globe_drag'); return; }
+      if(!was || !inside(e))return;
+      if(e.pointerType!=='mouse'){const now=performance.now();if(now-tapAt<330&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<35){view.current.tz=view.current.tz>1.8?1:Math.min(2.4,view.current.tz*1.35);kickView();tapAt=0;return;}tapAt=now;tapX=e.clientX;tapY=e.clientY;}
       const r = c.getBoundingClientRect(); const i = pick(projected.current, e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 14 : 22);
       if (i >= 0) { globeUi.set({ selected: i, open: true }); track('city_select', { city: CITIES[i].name, from: 'globe' }); }
     };
     const onCancel = () => { drag = null; delete c.dataset.dragging; };
     const onLeave = () => { if (gs.current.hover >= 0) { gs.current.hover = -1; paint(); } };
+    const onWheel=(e:WheelEvent)=>{if(!inside(e)||c.style.pointerEvents==='none')return;e.preventDefault();const delta=e.deltaMode===1?e.deltaY*16:e.deltaY;view.current.tz=Math.max(1,Math.min(2.4,view.current.tz*Math.exp(-delta*.0014)));kickView();};
+    c.addEventListener('wheel',onWheel,{passive:false});
     c.addEventListener('pointerdown', onDown); c.addEventListener('pointermove', onMove); c.addEventListener('pointerup', onUp); c.addEventListener('pointercancel', onCancel); c.addEventListener('pointerleave', onLeave);
     let lastZoom = globeUi.get().zoomReq, lastReset = globeUi.get().resetReq, lastSel = -1;
     const unsub = globeUi.subscribe(() => {
       const s = globeUi.get(), v = view.current;
-      if (s.zoomReq !== lastZoom) { v.tz = Math.max(1, Math.min(4.2, v.tz * (s.zoomReq > lastZoom ? 1.5 : 1 / 1.5))); lastZoom = s.zoomReq; kickView(); }
+      if (s.zoomReq !== lastZoom) { v.tz = Math.max(1, Math.min(2.4, v.tz * (s.zoomReq > lastZoom ? 1.5 : 1 / 1.5))); lastZoom = s.zoomReq; kickView(); }
       if (s.resetReq !== lastReset) { lastReset = s.resetReq; let ta = BRAZIL_VIEW.angle; while (ta - v.angle > Math.PI) ta -= 2 * Math.PI; while (ta - v.angle < -Math.PI) ta += 2 * Math.PI; Object.assign(v, { ta, tt: BRAZIL_VIEW.tilt, tz: 1 }); kickView(); }
       if (s.selected !== lastSel) { lastSel = s.selected; gs.current.selected = s.selected; if (s.selected >= 0) focusCity(s.selected); else paint(); }
       const list = s.query || s.uf ? new Set(CITIES.map((cc, i) => [cc, i] as const).filter(([cc]) => (!s.uf || cc.uf === s.uf) && (!s.query || cc.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(s.query.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()))).map(([, i]) => i)) : null;
@@ -227,6 +239,7 @@ export default function Continuum() {
     return () => {
       disposed = true; cancelAnimationFrame(raf); cancelAnimationFrame(viewRaf); unregister(); unsub(); ro.disconnect();
       removeEventListener('scroll', queue); removeEventListener('gojet:rig', queue); removeEventListener('gojet:hero-unlocked', queue);
+      c.removeEventListener('wheel',onWheel);
       c.removeEventListener('pointerdown', onDown); c.removeEventListener('pointermove', onMove); c.removeEventListener('pointerup', onUp); c.removeEventListener('pointercancel', onCancel); c.removeEventListener('pointerleave', onLeave);
       if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
     };

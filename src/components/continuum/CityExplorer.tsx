@@ -1,5 +1,5 @@
 'use client';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useEffect, useRef } from 'react';
 import { useM, fmt } from '@/i18n';
 import { CITIES, UFS, searchCities, hasBike } from '@/content/cities';
 import { LINKS } from '@/content/jet';
@@ -13,14 +13,19 @@ export default function CityExplorer() {
   const { selected, query, uf, open } = globeUi.useStore((s) => s);
   const list = useMemo(() => searchCities(query, uf), [query, uf]);
   const city = selected >= 0 ? CITIES[selected] : null;
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const d=dialog.current;if(!d)return;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();},[open]);
+  const close=()=>globeUi.set({open:false});
   const choose = (name: string) => { const i = CITIES.findIndex((c) => c.name === name); globeUi.set({ selected: i }); track('city_select', { city: name, from: 'list' }); };
   return (
     <div className="gj-explore" data-open={open}>
       <div className="gj-explore__bar">
         <button type="button" className="gj-explore__toggle" aria-label={open ? m.routes.hideList : m.routes.toggle} title={open ? m.routes.hideList : m.routes.toggle} aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => { if(open) globeUi.set({ open: false, selected: -1, query: '', uf: '', resetReq: globeUi.get().resetReq + 1 }); else globeUi.set({ open: true }); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
-        </button>
+        </button><span className="gj-explore__summary">{fmt(m.routes.results,{a:CITIES.length,n:CITIES.length})}</span>
       </div>
+      <dialog ref={dialog} className="gj-explore-dialog" onCancel={close} onClose={close} aria-label={m.routes.search}>
+      <div className="gj-explore-dialog__head"><strong>{m.routes.toggle}</strong><button type="button" aria-label={m.header.close} onClick={close}>×</button></div>
       {city && (
         <div className="gj-explore__card" aria-live="polite">
           <p><strong>{city.name}</strong> <span>{city.uf}</span>{city.capital && <small>{m.routes.capital}</small>}{hasBike(city) && <small>{m.routes.bike}</small>}</p>
@@ -47,6 +52,7 @@ export default function CityExplorer() {
           ))}
         </ul>
       </div>
+      </dialog>
     </div>
   );
 }

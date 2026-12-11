@@ -60,8 +60,11 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
   if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   const cs = Math.cos(s.angle), sn = Math.sin(s.angle), ct = Math.cos(s.tilt), st = Math.sin(s.tilt);
-  const R = Math.min(w, h) * 0.39 * s.zoom, cx = w * 0.5, cy = h * 0.51;
-  const project = (v: Vec) => { const x = v[0] * cs + v[2] * sn, z = -v[0] * sn + v[2] * cs, y = v[1] * ct - z * st, depth = v[1] * st + z * ct; return { x: cx + x * R, y: cy - y * R, z: depth, rho: x * x + y * y }; };
+  const R = Math.min(w, h) * Math.min(.46,.39 + (s.zoom-1)*.06), cx = w * 0.5, cy = h * 0.51;
+  const project = (v: Vec) => { const x = v[0] * cs + v[2] * sn, z = -v[0] * sn + v[2] * cs, y = v[1] * ct - z * st, depth = v[1] * st + z * ct; const radial = Math.hypot(x,y); const zoom = 1 + (s.zoom-1)*.65;
+    const r = radial <= 1 ? Math.tanh(radial*zoom)/Math.tanh(zoom) : radial;
+    const f = radial > 1e-7 ? r/radial : 1;
+    return { x: cx + x*f*R, y: cy - y*f*R, z: depth, rho: r*r }; };
   const disk = (r: number) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); };
   const fade = 1 - s.glow;
   // atmosfera sempre dentro do canvas
@@ -101,8 +104,9 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
 
   // arcos ilustrativos + luz que percorre o traço pela POSIÇÃO do scroll (reverter o scroll reverte a luz)
   const reveal = ramp(s.progress, 0.06, 0.74);
-  const visible = (q: ReturnType<typeof project>) => q.z >= 0 || q.rho > 1.002;
+  const visible = (q: ReturnType<typeof project>) => (q.z >= 0 || q.rho > 1.002) && q.rho < 1.13;
   const N = 96;
+  ctx.save(); disk(R*1.06); ctx.clip();
   ARCS.forEach((a, k) => {
     const extent = ramp(reveal, k * 0.022, 0.66 + k * 0.022) * N; if (extent < 0.001) return;
     const n = Math.floor(extent), pts = a.pts.slice(0, n + 1).map(project);
@@ -125,6 +129,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     ctx.restore();
   });
 
+  ctx.restore();
   // cidades: todas verificadas; rótulos sem sobreposição (gulosos, prioridade selecionada > hover > capitais)
   const cityAlpha = ramp(s.progress, 0.02, 0.2);
   const out: Projected[] = [];
