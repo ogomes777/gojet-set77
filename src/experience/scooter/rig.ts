@@ -23,7 +23,7 @@ class Rig {
   private scene?: import('three').Scene;
   private camera?: import('three').PerspectiveCamera;
   private root?: import('three').Group; private tilt?: import('three').Group; private yaw?: import('three').Group; private bank?: import('three').Group;
-  private wheelRoot?: import('three').Group; private wheelRotor?: import('three').Object3D;
+  private wheelRoot?: import('three').Group; private wheelRotor?: import('three').Object3D; private macroRim?: import('three').DirectionalLight; private macroFill?: import('three').DirectionalLight;
   private wheels: { f?: import('three').Object3D; r?: import('three').Object3D; s?: import('three').Object3D } = {};
   private glow: import('three').MeshStandardMaterial[] = [];
   private length = 1.15; private center = [0, 0.45, 0];
@@ -54,6 +54,8 @@ class Rig {
         scene.environmentIntensity = 0.55;
         const key = new three.DirectionalLight(0xffffff, 1.9); key.position.set(-0.4, 1, 0.8); scene.add(key);
         scene.add(new three.HemisphereLight(0xdfeeff, 0x1a2a40, 0.35));
+        const rim=new three.DirectionalLight(0xbcdfff,1.7);rim.position.set(1.2,.75,-1.4);rim.visible=false;scene.add(rim);this.macroRim=rim;
+        const fill=new three.DirectionalLight(0xffffff,.65);fill.position.set(.8,-.5,1.3);fill.visible=false;scene.add(fill);this.macroFill=fill;
         const camera = new three.PerspectiveCamera(FOV, 1, 1, 100000);
         const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
         const gltf = await loader.loadAsync('/product/jet-rig.glb');
@@ -162,6 +164,9 @@ class Rig {
     c.near = c.position.z * 0.2; c.far = c.position.z * 3; c.updateProjectionMatrix();
     const macro=pose.part==='front-wheel';
     this.root!.visible=!macro; this.wheelRoot!.visible=macro;
+    this.macroRim!.visible=macro;this.macroFill!.visible=macro;
+    this.scene!.environmentIntensity=macro?.85:.55;
+    r.toneMappingExposure=macro?1.07:1;
     if(macro){
       this.wheelRoot!.position.set(pose.x,-pose.y,0);
       this.wheelRoot!.scale.setScalar(pose.width/(2*RADIUS.front));

@@ -231,3 +231,19 @@ test('final: somente FAQ e dados da empresa antes do contato', async ({page})=>{
  });
 
  test('contato: marcas reais sem cards, patinete original e sem rua',async({page})=>{await openExperience(page);await expect(page.locator('.jf-a .jf-brand svg')).toHaveCount(3);await expect(page.locator('.jf-a .jf__lede,.jf__wheel,.gj-sky__road')).toHaveCount(0);await expect(page.locator('.jf__macro')).toHaveCount(1);await expect(page.locator('.jf__outline-glow')).toHaveCount(1);await expect(page.locator('.jf__ride')).toHaveCount(0);await expect(page.locator('.jf-a .jf-glow-sweep')).toHaveCount(2);});
+
+test('contato: roda captura arrasto e o glow retorna no mesmo ponto de scroll',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await openExperience(page);
+ await scrollTo(page,'contato',.12);await settle(page,500);
+ const macro=page.locator('.jf__macro'),hit=macro.locator('.jf-macro__hit');
+ await expect(macro).toHaveAttribute('data-interactive','true');
+ const box=await hit.boundingBox();if(!box)throw new Error('wheel target unavailable');
+ const x=box.x+box.width/2,y=box.y+box.height/2;
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+100,y+70,{steps:10});
+ await expect(macro).toHaveAttribute('data-dragging','true');
+ expect(Math.abs(Number(await macro.evaluate(el=>el.style.getPropertyValue('--macro-orbit-y'))))).toBeGreaterThan(.1);
+ await page.mouse.up();await expect(macro).toHaveAttribute('data-dragging','false');
+ const read=()=>page.locator('#contato').evaluate(el=>el.style.getPropertyValue('--contact-glow'));
+ const before=await read();await scrollTo(page,'contato',.6);await settle(page);await expect(macro).toHaveAttribute('data-interactive','false');
+ await scrollTo(page,'contato',.12);await settle(page);expect(await read()).toBe(before);
+});

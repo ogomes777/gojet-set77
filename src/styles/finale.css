@@ -177,3 +177,17 @@ html[data-theme='dark'] .jf__giant--a{--outline:#87c8ff}
 @media(max-width:860px){.jf__macro{left:60%;top:68%;width:min(94vw,57svh)}}
 html[data-motion='reduced'] .jf__macro{display:none}
 @media(prefers-reduced-motion:reduce){.jf__macro{display:none}.jf__outline-glow{display:none}}
+
+/* Interactive macro: a circular touch target keeps page scroll free outside the wheel. */
+.jf{height:310svh}
+.jf-macro__hit{position:absolute;inset:11%;z-index:4;width:78%;height:78%;border:0;border-radius:50%;padding:0;background:transparent;pointer-events:none;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+.jf__macro[data-interactive=true] .jf-macro__hit{pointer-events:auto}
+.jf__macro[data-dragging=true] .jf-macro__hit{cursor:grabbing}
+.jf-macro__hit:focus-visible{outline:1px solid #63baff;outline-offset:5px}
+.jf-macro__fallback-wrap{transform:perspective(1000px) rotateY(var(--macro-yaw,-12deg)) rotateX(var(--macro-pitch,7deg))}
+.jf__macro .gj-rig{filter:drop-shadow(0 24px 24px #122d503c)}
+.jf-macro__light{inset:5%;background:radial-gradient(closest-side,#6fbfff24,transparent 80%)}
+.jf-a .jf-glow-sweep{background-image:linear-gradient(100deg,var(--ink) 0 28%,#2059ac 38%,#4ca8ff 46%,#d9f0ff 50%,#2059ac 58%,var(--ink) 72% 100%)}
+@media(max-width:860px){.jf{height:300svh}}
+html[data-motion='reduced'] .jf{height:auto}
+@media(prefers-reduced-motion:reduce){.jf-macro__hit{display:none}}

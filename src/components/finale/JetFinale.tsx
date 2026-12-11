@@ -27,13 +27,14 @@ export default function JetFinale() {
       const vh = innerHeight, r = el.getBoundingClientRect();
       const p = reduced() ? 0.82 : clamp((vh - r.top) / r.height);
       const set = (k: string, v: number) => { const s = v.toFixed(4); if (el.style.getPropertyValue(k) !== s) el.style.setProperty(k, s); };
-      set('--rise', smooth(0.02, 0.24, p));
-      set('--down', smooth(0.54, 0.72, p));
-      set('--front', smooth(0.59, 0.74, p));
-      set('--foot', smooth(0.72, 0.88, p));
-      set('--glow', smooth(0.74, 0.9, p));
-      set('--contact-glow', reduced() ? 1 : smooth(0.13, 0.29, p));
-      set('--copy-a', reduced() ? 1 : smooth(0.12, 0.26, p) * (1 - smooth(0.50, 0.60, p)));
+      set('--rise', smooth(0.02, 0.29, p));
+      set('--down', smooth(0.40, 0.56, p));
+      set('--front', smooth(0.48, 0.66, p));
+      set('--foot', smooth(0.58, 0.79, p));
+      set('--glow', smooth(0.63, 0.84, p));
+      // Two joined sweeps keep the highlight alive, and the same progress yields the same frame in reverse.
+      set('--contact-glow', reduced() ? 1 : p < .30 ? smooth(.12,.30,p) : 1-smooth(.30,.49,p));
+      set('--copy-a', reduced() ? 1 : smooth(0.12, 0.28, p) * (1 - smooth(0.43, 0.54, p)));
       groups[0].style.visibility = Number(el.style.getPropertyValue('--copy-a')) < 0.02 ? 'hidden' : '';
       groups[1].style.visibility = reduced() ? '' : Number(el.style.getPropertyValue('--foot')) < 0.02 ? 'hidden' : '';
 
