@@ -7,6 +7,7 @@ import { APP, waLink } from '@/content/jet';
 import GoJetLogo from './GoJetLogo';
 import MenuIdentity from './MenuIdentity';
 import HeaderRasterLogo from './HeaderRasterLogo';
+import { gameCopy } from '@/game/copy';
 import { LANGS, initPrefs, setLang, setTheme, useLang, useM, useTheme, type Lang } from '@/i18n';
 
 const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'ajuda', 'contato'] as const;
@@ -172,6 +173,7 @@ export default function SiteHeader() {
               </a>
             ))}
           </nav>
+          <a className="sfm__flow-link gj-btn" href="/play" style={{justifyContent:'space-between',marginTop:'16px'}}>GOJET FLOW <span>{gameCopy(lang).play} ↗</span></a>
           <div className="sfm__foot">
             <div className="sfm__app">
               <a className="sfm__app-download" href={APP.page} target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'menu' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="14" rx="3"/><path d="M8 7V5a4 4 0 0 1 8 0v2M12 10v7m-3-3 3 3 3-3"/></svg></a>

@@ -1,0 +1,20 @@
+/* Reference verified in jetshr.com.br/app/: Inter + Barlow Condensed.
+   Legacy semantic tokens stay mapped so existing components retain their layout and content. */
+:root,html[data-theme='light'],html[data-theme='dark'] {
+  --font-sans:'Inter Variable',Inter,'Helvetica Neue',Arial,sans-serif;
+  --font-display:'Barlow Condensed','Arial Narrow',var(--font-sans);
+  --font-serif:var(--font-display);
+  --font-grotesk:var(--font-display);
+}
+.gj-h2{font-family:var(--font-display);font-weight:700;letter-spacing:-.025em;line-height:.97}
+.gj-h2 em{font-family:var(--font-display);font-style:normal;font-weight:700;letter-spacing:-.025em}
+.sfm__dice{font-family:var(--font-display)}
+/* Keep the GOJET wordmark and real branded assets distinct from text typography. */
+
+.gj-cont__copy h2,.gj-cont__routes h2,.gj-pk__title,.gj-city-portal__hero h1 {
+  font-family:var(--font-display);font-weight:700;letter-spacing:-.025em;
+}
+.gj-copies p,.gj-cont__copy h2 em,.gj-section h2 em,.gj-cont__routes h2 em,
+.gj-cont__routes h2 .gj-routes-title-serif,.gj-city-portal__hero h1 em,.gj-pk__title .gj-pk__r {
+  font-family:var(--font-display);font-style:normal;font-weight:700;
+}
