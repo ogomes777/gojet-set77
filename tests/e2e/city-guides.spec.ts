@@ -50,3 +50,16 @@ test('cidade usa scroll próprio reversível e download nas lojas',async({page})
  await portal.getByRole('link',{name:'Explorar ↗'}).first().click();await expect(page.locator('.gj-topic-portal')).toBeVisible();
  await expect(page).toHaveURL(/#guia\/onde-estacionar$/);await page.keyboard.press('Escape');await expect(page).toHaveURL(/#cidade\/anchieta$/);await expect(portal).toBeVisible();
 });
+test('cidades usam navbar sem X, vidro nas lojas e o tema escolhido',async({page})=>{
+ await city(page,'anchieta');const portal=page.locator('.gj-city-portal:not(.gj-topic-portal)');
+ await expect(portal.locator('.gj-portal-nav')).toBeVisible();await expect(portal.locator('.gj-portal-nav button')).toHaveCount(2);
+ await expect(portal.locator('.gj-city-hero-copy')).not.toContainText('Mobilidade na cidade');
+ await portal.getByRole('switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await expect.poll(()=>portal.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgb(10, 20, 36)');
+ await portal.getByRole('switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ await expect.poll(()=>portal.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgb(245, 247, 250)');
+ await portal.locator('.gj-city-app').click();await expect(page.locator('.gj-store-dialog .gj-store-mark')).toHaveCount(2);
+ await expect(page.locator('.gj-store-dialog a').first()).toHaveAttribute('href',/apps.apple.com/);
+ await expect(page.locator('.gj-store-dialog a').last()).toHaveAttribute('href',/play.google.com/);
+ await page.locator('.gj-store-close').click();await expect(portal).toBeVisible();
+});

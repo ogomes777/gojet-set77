@@ -2,9 +2,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {useCityScroll,CityCountText} from './CityScroll';
 import {AppDownloadLink} from './AppDownload';
+import PortalHeader from './PortalHeader';
+import CityTitle from './CityTitle';
 import {GuideLink,GuideTopics} from './GuidePortal';
 import {CityHeroMedia,CityGuideIntro,CityCollection,CityPlaces,NearbyCities} from './CityPortfolio';
-import { CITIES, hasBike } from '@/content/cities';
+import { CITIES } from '@/content/cities';
 import { LINKS } from '@/content/jet';
 import { useM,useLang,fmt,fmtDate } from '@/i18n';
 // Official city directory, checked 2026-12-11. Historical dates, not live availability.
@@ -31,8 +33,8 @@ export default function CityPortal(){
  useCityScroll(dialog,slug+lang);
  const close=()=>{setSlug('');history.replaceState(null,'',previous.current);};
  return <dialog ref={dialog} className="gj-city-portal" onCancel={close} aria-label={city?.name||c[0]}>{city&&<>
- <header><button type="button" onClick={close}>← {c[1]}</button><span>GO<span>JET</span></span><button type="button" aria-label={m.header.close} onClick={close}>×</button></header>
- <div className="gj-city-portal__hero"><CityHeroMedia city={city}/><div className="gj-city-hero-shade" aria-hidden="true"/><div className="gj-city-hero-copy"><p>{city.uf} · {city.lat.toFixed(2)}° / {city.lon.toFixed(2)}°</p><h1><span>{city.name}</span><em>De JET.</em></h1><p>{c[2]}{hasBike(city)?' · '+m.routes.bike:''}</p><AppDownloadLink className="gj-btn gj-btn--solid">Go JET ↗</AppDownloadLink></div></div>
+ <PortalHeader onBack={close}/>
+ <div key={city.slug} className="gj-city-portal__hero"><CityHeroMedia city={city}/><div className="gj-city-hero-shade" aria-hidden="true"/><div className="gj-city-hero-copy"><p>{city.uf} · {city.lat.toFixed(2)}° / {city.lon.toFixed(2)}°</p><CityTitle name={city.name}/><AppDownloadLink className="gj-btn gj-city-app"><span>Go JET</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></AppDownloadLink></div></div>
  <div className="gj-city-portal__body" data-story-body><CityGuideIntro city={city}/><CityCollection city={city}/><CityPlaces city={city}/>{START[city.name]&&<section><h2>JET · {fmtDate(START[city.name],lang,{month:'long',year:'numeric'})}</h2>{lang==='pt'&&<p>{['Capão da Canoa','Tramandaí','Xangri-lá','Mongaguá'].includes(city.name)?'Data do retorno da operação, segundo o índice oficial.':'Data de início da operação, segundo o índice oficial.'}</p>}{lang==='pt'&&city.name==='Anchieta'&&<p>Na estreia, em dezembro de 2025, a operação começou na orla, entre o Centro e Ponta dos Castelhanos, com uma frota inicial de 100 patinetes. Consulte as zonas atuais no aplicativo.</p>}{lang==='pt'&&city.name==='Belém'&&<p>Primeira capital do Norte com JET, em agosto de 2025. A página oficial informa limites locais de 20 km/h em ciclovias e 6 km/h em áreas de pedestres. Confira a regulamentação atual antes de sair.</p>}</section>}<section><h2>{c[3]}</h2><p>{c[8]}</p><GuideLink topic="onde-estacionar">{c[0]} ↗</GuideLink></section><section><h2>{c[4]}</h2><p>{c[9]}</p><GuideLink topic="precos">{c[0]} ↗</GuideLink></section><section><h2>{c[5]}</h2><p>{c[10]}</p><ul>{m.rules.rows.map(r=><li key={r.k}><CityCountText text={fmt(r.v,{kmh:20})}/></li>)}</ul></section><section><h2>{c[6]}</h2><ol>{m.howto.steps.map(s=><li key={s.t}><strong>{s.t}</strong><p>{s.d}</p></li>)}</ol></section><GuideTopics/><p><a href={LINKS.city(city.slug)} target="_blank" rel="noopener noreferrer">{c[7]}: {city.name} ↗</a></p><NearbyCities city={city}/></div>
  </>}</dialog>;
 }
