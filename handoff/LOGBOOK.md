@@ -38,3 +38,17 @@ B-01 GOJET existente 401 · B-02 masters fora do pacote · B-03 autorização do
 - Teste no ar: vídeo do hero toca (1080p desktop / 720p mobile), 3D do produto carrega, nenhum erro de página nem requisição falha.
 - Pendentes ainda abertos com o site público: B-03 (autorização do vídeo de regras), P-07 (uso de marca JET).
 - Rollback: na Vercel, *Instant Rollback* para o deployment anterior, ou `git revert` + push no branch de produção.
+
+## 2026-12-11 — Primeira corrida (#regras), pacote GOJET_PRIMEIRA_CORRIDA
+- Base: HEAD `8164548` (avançado sem reset a partir de `origin/set77/cities-glass-theme`); snapshot do pacote idêntico ao HEAD local.
+- O capítulo #regras virou "Primeira corrida." Detalhes, mídia e licença estão em `PRIMEIRA_CORRIDA.md`.
+  - Título com varredura azul.
+  - Mergulho no ponto final, com o cérebro em close dentro dele, e saída de dentro do cérebro.
+  - Busto 4K vivo: respira, pulsa e responde ao cursor e ao toque.
+  - Galeria com seis episódios renderizados.
+  - Saída em degradê para o papel do Preço.
+- Saída do HowTo corrigida: sem véu, vídeo opaco subindo, texto e header acompanham a noite.
+- QA: `typecheck` ok; `vitest` 40/40; `build` ok; `validate:media` ok.
+- e2e: 57 aprovados (inclui os 8 novos de `first-ride.spec.ts`, desktop e mobile); as cinco falhas de `city-guides` (globo e navbar) e de `header Solar` no mobile **também falham no commit base** (rodado num worktree limpo), então não são regressão deste capítulo.
+- Pendências: B-06 (licença do vídeo do busto), P-08 (aparelhos reais), P-09 (manequim dos renders 01/04).
+- Publicação: preview somente, sem produção, conforme o pacote.

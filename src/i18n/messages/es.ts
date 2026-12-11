@@ -82,7 +82,7 @@ const es: Messages = {
     more: 'Guía completa de alquiler',
   },
   rules: {
-    t1: 'Antes de tu', t2: 'primer viaje.',
+    t1: 'Primer', t2: 'viaje.', kicker: 'Seis cosas para tener en mente.', hintPointer: 'Mueve el cursor: gira el rostro.', hintTouch: 'Arrastra a los lados: gira el rostro.',
     rows: [
       { k: 'Edad', v: '18 años o más', d: 'Los menores no pueden andar, ni siquiera con autorización de los padres.' },
       { k: 'Licencia', v: 'No es necesaria', d: 'La Resolución CONTRAN nº 996/2023 exime de licencia de conducir, registro y placa.' },

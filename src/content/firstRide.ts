@@ -1,0 +1,37 @@
+/**
+ * Mídia do capítulo "Primeira corrida" (public/first-ride). Origem e licença em handoff/first-ride.
+ * - Busto: derivado transcodificado do vídeo 4K de referência indicado pelo usuário + cérebro de vidro procedural
+ *   (scripts/first-ride/build_media.py). Quadros all-intra: o seek por cursor/toque é instantâneo.
+ * - Pulso: só a luz do cérebro, mesmo timing, sobreposta em "screen" e modulada em runtime.
+ * - Episódios: renders 3D originais com alfa (scripts/first-ride/rules/render.mjs), 1600×1200 e 800×600.
+ */
+export const BUST = {
+  /** Recorte quadrado NATIVO do 4K no busto (2160²), mais 1440² e 1080²: nada ampliado. */
+  sources: [
+    { size: 2160, src: '/first-ride/first-ride-bust-2160.mp4' },
+    { size: 1440, src: '/first-ride/first-ride-bust-1440.mp4' },
+    { size: 1080, src: '/first-ride/first-ride-bust-1080.mp4' },
+  ],
+  pulse: '/first-ride/first-ride-brain-pulse-720.mp4',
+  poster: '/first-ride/first-ride-bust-poster.webp',
+  meta: '/first-ride/first-ride-bust.json',
+  /** Cor de fundo do estúdio no vídeo: o palco usa a mesma, sem borda visível. */
+  studio: '#f1eff9',
+  frames: 91,
+  fps: 24,
+  /** Largura/altura do quadro. */
+  aspect: 1,
+  /** Centro do cérebro no quadro (fração), média dos quadros; ancora o enquadramento. */
+  brain: { x: 0.5, y: 0.236 },
+} as const;
+
+export const RULE_VISUALS = [
+  { id: 'idade', file: 'rule-01-age' },
+  { id: 'cnh', file: 'rule-02-license' },
+  { id: 'velocidade', file: 'rule-03-speed' },
+  { id: 'pessoas', file: 'rule-04-rider' },
+  { id: 'alcool', file: 'rule-05-alcohol' },
+  { id: 'fim', file: 'rule-06-parking' },
+] as const;
+
+export const ruleSrc = (file: string) => ({ src: `/first-ride/${file}.webp`, srcSet: `/first-ride/${file}-800.webp 800w, /first-ride/${file}.webp 1600w` });

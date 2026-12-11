@@ -82,7 +82,7 @@ const en: Messages = {
     more: 'Full rental guide',
   },
   rules: {
-    t1: 'Before your', t2: 'first ride.',
+    t1: 'First', t2: 'ride.', kicker: 'Six things to keep in mind.', hintPointer: 'Move the cursor: he turns his face.', hintTouch: 'Drag sideways: he turns his face.',
     rows: [
       { k: 'Age', v: '18 or older', d: 'Minors can’t ride, even with parental permission.' },
       { k: 'Driver’s license', v: 'Not required', d: 'Resolution CONTRAN nº 996/2023 waives the license, registration and plate.' },

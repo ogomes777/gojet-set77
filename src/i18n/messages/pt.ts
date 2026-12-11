@@ -85,7 +85,7 @@ const pt = {
     more: 'Guia completo de aluguel',
   },
   rules: {
-    t1: 'Antes da', t2: 'primeira corrida.',
+    t1: 'Primeira', t2: 'corrida.', kicker: 'Seis coisas para guardar na cabeça.', hintPointer: 'Mova o cursor: ele vira o rosto.', hintTouch: 'Arraste para os lados: ele vira o rosto.',
     rows: [
       { k: 'Idade', v: '18 anos ou mais', d: 'Menores não podem andar nem com autorização dos pais.' },
       { k: 'CNH', v: 'Não é preciso', d: 'A Resolução CONTRAN nº 996/2023 dispensa habilitação, registro e placa.' },

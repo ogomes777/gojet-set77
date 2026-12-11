@@ -45,3 +45,6 @@ SimFly (`ogomes777/777-labs-aviation` @ `e7ebe46`) clonada somente leitura; nenh
 
 ## Marcas
 JET, Go JET e Segway-Ninebot pertencem aos respectivos titulares. A landing é um **conceito SET77 Labs** e diz isso no rodapé (P-07).
+
+## Primeira corrida (#regras)
+Mídia em `public/first-ride/`: origem, processo e licença em `handoff/PRIMEIRA_CORRIDA.md`; hashes em `scripts/validate-media.mjs`. Vídeo do busto: derivado do 4K indicado pelo usuário (licença pendente, B-06) + cérebro procedural próprio. Seis visuais das regras: renders 3D originais (`scripts/first-ride/rules/`).

@@ -82,7 +82,7 @@ const it: Messages = {
     more: 'Guida completa al noleggio',
   },
   rules: {
-    t1: 'Prima della', t2: 'prima corsa.',
+    t1: 'Prima', t2: 'corsa.', kicker: 'Sei cose da tenere a mente.', hintPointer: 'Muovi il cursore: gira il volto.', hintTouch: 'Trascina di lato: gira il volto.',
     rows: [
       { k: 'Età', v: '18 anni o più', d: 'I minorenni non possono guidare, nemmeno con l’autorizzazione dei genitori.' },
       { k: 'Patente', v: 'Non serve', d: 'La Risoluzione CONTRAN nº 996/2023 esenta da patente, immatricolazione e targa.' },

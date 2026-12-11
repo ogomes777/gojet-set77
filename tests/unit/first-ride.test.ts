@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { breath, cardDepth, firstRideTimeline, heartbeat, EPISODES } from '@/components/first-ride/timeline';
+import pt from '@/i18n/messages/pt';
+import en from '@/i18n/messages/en';
+import es from '@/i18n/messages/es';
+import it_ from '@/i18n/messages/it';
+import fr from '@/i18n/messages/fr';
+import de from '@/i18n/messages/de';
+import ja from '@/i18n/messages/ja';
+import zh from '@/i18n/messages/zh';
+import ko from '@/i18n/messages/ko';
+import { PRODUCT } from '@/content/jet';
+import { RULE_VISUALS } from '@/content/firstRide';
+
+describe('firstRideTimeline', () => {
+  it('é determinística e reversível: mesmo progresso, mesmo estado', () => {
+    for (let i = 0; i <= 100; i++) {
+      const p = i / 100;
+      expect(firstRideTimeline(p, 2400)).toEqual(firstRideTimeline(p, 2400));
+    }
+  });
+  it('começa só com o título sobre a noite e termina no papel do Preço', () => {
+    const a = firstRideTimeline(0.12, 2000);
+    expect(a.cover).toBe(1); expect(a.figure).toBe(0); expect(a.gallery).toBe(0); expect(a.tone).toBe('dark');
+    const z = firstRideTimeline(1, 2000);
+    expect(z.paper).toBe(1); expect(z.figure).toBe(0); expect(z.gallery).toBe(0); expect(z.tone).toBe('light');
+  });
+  it('atravessa as letras antes de revelar o busto', () => {
+    const s = firstRideTimeline(0.29, 2000);
+    expect(s.zoom).toBeGreaterThan(30); expect(s.cover).toBeLessThan(0.5); expect(s.studio).toBe(1);
+  });
+  it('o track percorre exatamente a largura medida, sem passar dos extremos', () => {
+    expect(firstRideTimeline(0.3, 3000).x).toBeCloseTo(0);
+    expect(firstRideTimeline(0.95, 3000).x).toBeCloseTo(-3000);
+    expect(firstRideTimeline(0.95, -50).x).toBeCloseTo(0);
+    expect(firstRideTimeline(0.86, 3000).episode).toBeCloseTo(EPISODES - 1);
+  });
+  it('modo reduzido mostra tudo sem pin, zoom ou deslocamento', () => {
+    const r = firstRideTimeline(0.6, 3000, true);
+    expect(r).toMatchObject({ title: 1, figure: 1, gallery: 1, x: 0, zoom: 1, cover: 0, phase: 'all' });
+  });
+  it('trata progresso inválido', () => {
+    expect(firstRideTimeline(Number.NaN, 100).p).toBe(0);
+    expect(firstRideTimeline(9, 100).p).toBe(1);
+  });
+});
+
+describe('profundidade, pulso e respiração', () => {
+  it('card central é pleno e os vizinhos recuam simetricamente', () => {
+    expect(cardDepth(0)).toMatchObject({ rotate: -0, scale: 1, alpha: 1, reveal: 1 });
+    expect(cardDepth(1).rotate).toBeCloseTo(-cardDepth(-1).rotate);
+    expect(cardDepth(1).scale).toBeLessThan(1);
+  });
+  it('pulso e respiração ficam entre 0 e 1', () => {
+    for (let t = 0; t < 10; t += 0.05) {
+      expect(heartbeat(t)).toBeGreaterThanOrEqual(0); expect(heartbeat(t)).toBeLessThanOrEqual(1);
+      expect(breath(t)).toBeGreaterThanOrEqual(0); expect(breath(t)).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('conteúdo da Primeira corrida', () => {
+  const all = { pt, en, es, it: it_, fr, de, ja, zh, ko };
+  it('título sem "Antes da" e seis fatos em todos os idiomas', () => {
+    expect(`${pt.rules.t1} ${pt.rules.t2}`).toBe('Primeira corrida.');
+    for (const [lang, m] of Object.entries(all)) {
+      expect(m.rules.rows, lang).toHaveLength(6);
+      expect(m.rules.kicker.length, lang).toBeGreaterThan(4);
+      expect(m.rules.hintPointer.length, lang).toBeGreaterThan(4);
+      expect(m.rules.hintTouch.length, lang).toBeGreaterThan(4);
+      expect(`${m.rules.t1} ${m.rules.t2}`, lang).not.toMatch(/antes|before|avant|vor der|prima della/i);
+    }
+  });
+  it('valores críticos estáveis: 18 e o limite do sistema (20), nunca 1 nem o de fábrica', () => {
+    expect(PRODUCT.limitKmh).toBe(20);
+    expect(pt.rules.rows[0].v).toContain('18');
+    expect(pt.rules.rows[2].v).toContain('{kmh}');
+  });
+  it('um visual por episódio, na ordem do storyboard', () => {
+    expect(RULE_VISUALS.map((v) => v.id)).toEqual(['idade', 'cnh', 'velocidade', 'pessoas', 'alcool', 'fim']);
+  });
+});

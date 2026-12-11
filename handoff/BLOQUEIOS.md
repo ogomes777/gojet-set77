@@ -19,3 +19,4 @@
 | P-05 | Medições de performance feitas em Chromium headless (SwiftShader) — repetir em aparelho real (Moto G / iPhone) e com Lighthouse em rede real |
 | P-06 | Modelo 3D é reconstrução visual (V5), não CAD do fabricante — aviso exibido na seção produto |
 | P-07 | Marcas JET / Go JET pertencem aos titulares; landing é conceito SET77 Labs (aviso no rodapé). Validar uso de marca antes de publicar |
+| B-06 | Vídeo do busto da "Primeira corrida" deriva de um vídeo de demonstração de terceiros (URL CloudFront do prompt MotionSites enviado pelo usuário) | Licença de uso não documentada; capítulo liberado só para **preview** | Confirmar direito de uso ou renderizar busto próprio e rodar `scripts/first-ride/build_media.py` (detalhes em `PRIMEIRA_CORRIDA.md`) |

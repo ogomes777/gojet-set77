@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>GOJET — Primeira corrida · rule renders</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<!-- Usage: /scripts/first-ride/rules/render.html?scene=1..6[&w=1600&h=1200&ss=2]
+     Renders one frame, then exposes window.__result (base64 RGBA, straight alpha) and sets window.__done = true. -->
+<script type="module" src="./render.js"></script>
+</body>
+</html>

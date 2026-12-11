@@ -82,7 +82,7 @@ const de: Messages = {
     more: 'Vollständiger Leih-Guide',
   },
   rules: {
-    t1: 'Vor der', t2: 'ersten Fahrt.',
+    t1: 'Erste', t2: 'Fahrt.', kicker: 'Sechs Dinge, die du dir merken solltest.', hintPointer: 'Bewege den Cursor: Er dreht das Gesicht.', hintTouch: 'Seitlich ziehen: Er dreht das Gesicht.',
     rows: [
       { k: 'Alter', v: '18 Jahre oder älter', d: 'Minderjährige dürfen nicht fahren, auch nicht mit Erlaubnis der Eltern.' },
       { k: 'Führerschein', v: 'Nicht nötig', d: 'Die Resolution CONTRAN nº 996/2023 befreit von Führerschein, Zulassung und Kennzeichen.' },
