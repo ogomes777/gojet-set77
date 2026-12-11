@@ -9,3 +9,5 @@ Aplicação compartilhada nas 53 cidades e guias internos:
 - Fotos e vídeos revelam uma abertura óptica controlada pelo scroll, com glint sutil e mídia íntegra ao concluir. O progresso continua reversível e completa no fim do diálogo. Preferência de movimento reduzido mostra conteúdo estático.
 
 Validação: build/TypeScript e 29 testes unitários aprovados. Cenário E2E de navbar, tema e lojas adicionado. Playwright continua sem Chromium disponível no ambiente; não foi declarada execução E2E aprovada. A revisão visual é feita na prévia Vercel antes da publicação.
+
+Conferência da prévia: tema claro/escuro muda o portal e o controle global; título e botão ficam nítidos ao concluir a entrada; seletor apresenta dois ícones e URLs corretas. Revisão adicionou desfoco da cena real atrás do seletor para preservar legibilidade em renderizadores sem backdrop-filter, suavizou a lavagem clara da foto e direcionou o foco inicial ao título para manter a navbar transparente em repouso.

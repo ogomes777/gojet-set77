@@ -29,7 +29,7 @@ export default function CityPortal(){
  const open=(e:Event)=>{const v=(e as CustomEvent<string>).detail;if(CITIES.some(x=>x.slug===v)){if(!location.hash.startsWith('#cidade/'))previous.current=location.hash||'#rotas-preview';history.pushState(null,'','#cidade/'+v);setSlug(v);}};
  window.addEventListener('gojet:city',open);window.addEventListener('popstate',read);window.addEventListener('hashchange',read);read();
  return()=>{window.removeEventListener('gojet:city',open);window.removeEventListener('popstate',read);window.removeEventListener('hashchange',read);};},[]);
- useEffect(()=>{const d=dialog.current;if(!d)return;if(city){if(!d.open)d.showModal();d.scrollTo({top:0,behavior:'instant'});d.querySelectorAll('video').forEach(v=>v.pause());}else if(d.open)d.close();},[city]);
+ useEffect(()=>{const d=dialog.current;if(!d)return;if(city){if(!d.open)d.showModal();d.scrollTo({top:0,behavior:'instant'});d.querySelector<HTMLElement>('h1')?.focus({preventScroll:true});d.querySelectorAll('video').forEach(v=>v.pause());}else if(d.open)d.close();},[city]);
  useCityScroll(dialog,slug+lang);
  const close=()=>{setSlug('');history.replaceState(null,'',previous.current);};
  return <dialog ref={dialog} className="gj-city-portal" onCancel={close} aria-label={city?.name||c[0]}>{city&&<>

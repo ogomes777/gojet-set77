@@ -1,5 +1,5 @@
 /* City and guide dialogs inherit the selected landing theme. */
-.gj-city-portal,.gj-store-dialog{--city-paper:var(--gj-paper);--city-ink:var(--gj-ink);--city-muted:var(--gj-ink-soft);--city-blue:var(--gj-blue);--city-glass:rgba(255,255,255,.32);--city-edge:rgba(255,255,255,.8);--city-shadow:rgba(17,43,73,.17);--city-photo-wash:rgba(245,247,250,.28);--city-photo-center:rgba(245,247,250,.52)}
+.gj-city-portal,.gj-store-dialog{--city-paper:var(--gj-paper);--city-ink:var(--gj-ink);--city-muted:var(--gj-ink-soft);--city-blue:var(--gj-blue);--city-glass:rgba(255,255,255,.32);--city-edge:rgba(255,255,255,.8);--city-shadow:rgba(17,43,73,.17);--city-photo-wash:rgba(245,247,250,.08);--city-photo-center:rgba(245,247,250,.34)}
 html[data-theme=dark] :is(.gj-city-portal,.gj-store-dialog){--city-glass:rgba(28,56,84,.3);--city-edge:rgba(220,239,255,.34);--city-shadow:rgba(0,6,18,.4);--city-photo-wash:rgba(9,21,37,.15);--city-photo-center:rgba(9,21,37,.42)}
 .gj-city-portal{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:0;padding:0;overflow:auto;overscroll-behavior:contain;background:var(--city-paper);color:var(--city-ink);scroll-behavior:smooth;transition:background-color .5s,color .5s;scroll-padding-top:100px}
 .gj-city-portal[open]{animation:none}
@@ -97,7 +97,7 @@ html:not([data-theme=dark]) .gj-portal-nav .sfh__raster-dark{display:block}
 .gj-guide-directory button>span{font-size:10px;color:var(--city-muted)}.gj-guide-directory i{font-style:normal;color:var(--city-blue)}
 .gj-guide-directory button:hover{color:var(--city-blue)}
 /* Store selection is a glass object floating above the current city. */
-.gj-store-dialog{position:fixed;inset:0;margin:auto;width:min(90vw,480px);max-height:85svh;border:1px solid var(--city-edge);border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.32),transparent 42%),var(--city-glass);color:var(--city-ink);padding:70px 35px 35px;overflow:auto;box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -10px 30px -22px rgba(0,12,42,.5),0 35px 95px -25px var(--city-shadow);backdrop-filter:blur(38px) saturate(165%);-webkit-backdrop-filter:blur(38px) saturate(165%)}
+.gj-store-dialog{position:fixed;inset:0;margin:auto;width:min(90vw,480px);max-height:85svh;border:1px solid var(--city-edge);border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.22),transparent 42%),color-mix(in srgb,var(--city-paper) 58%,transparent);color:var(--city-ink);padding:70px 35px 35px;overflow:auto;box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -10px 30px -22px rgba(0,12,42,.5),0 35px 95px -25px var(--city-shadow);backdrop-filter:blur(38px) saturate(165%);-webkit-backdrop-filter:blur(38px) saturate(165%)}
 .gj-store-dialog[open]{animation:gj-store-arrive .55s cubic-bezier(.2,.8,.2,1) both}
 .gj-store-dialog::backdrop{background:color-mix(in srgb,var(--gj-paper) 45%,transparent);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .gj-store-dialog h2{font:350 clamp(28px,5vw,43px)/1.1 var(--font-sans);letter-spacing:-.055em;margin:15px 0 30px}
@@ -123,3 +123,7 @@ html[data-motion=reduced] .gj-city-portal :is([data-city-reveal],.gj-city-galler
 @media(prefers-reduced-motion:reduce){.gj-city-portal{scroll-behavior:auto}.gj-city-title .wi,.gj-city-hero-photo,.gj-city-hero-copy>p,.gj-city-hero-copy .gj-city-app,.gj-store-dialog{animation:none!important}.gj-city-portal :is([data-city-reveal],.gj-city-gallery button,.gj-city-films video,.gj-city-hero-copy){opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.gj-city-gallery img,.gj-city-title .w,.gj-city-app::before{transition:none!important}}
 
 html:has(.gj-city-portal[open]){overflow-y:hidden;scrollbar-gutter:stable}
+
+/* Defocus the real scene as a reliable optical fallback across renderers. */
+html:has(.gj-store-dialog[open]) .gj-city-portal{filter:blur(8px)}
+.gj-city-title:focus,.gj-topic-hero h1:focus{outline:none}
