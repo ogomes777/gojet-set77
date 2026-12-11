@@ -18,3 +18,9 @@
 .gj-cont__routes h2 .gj-routes-title-serif,.gj-city-portal__hero h1 em,.gj-pk__title .gj-pk__r {
   font-family:var(--font-display);font-style:normal;font-weight:700;
 }
+
+/* FLOW stays reachable in the menu's existing top bar, including short mobile screens. */
+.sfm__flow-link{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:38px;padding:0 16px;border:1px solid #d9edff4d;border-radius:30px;color:#eaf4fb;background:#d9edff0d;text-decoration:none;white-space:nowrap;font:600 10px var(--font-sans);letter-spacing:.05em}
+.sfm__flow-link span{color:#b6dbff}
+.sfm__flow-link:hover{background:#d9edff24}
+@media(max-width:600px){.sfm__flow-link{padding-inline:10px;gap:6px;font-size:9px;min-height:34px}}

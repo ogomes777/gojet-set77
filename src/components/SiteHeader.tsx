@@ -163,6 +163,7 @@ export default function SiteHeader() {
         <div className="sfm__inner">
           <div className="sfm__top">
             <span className="sfm__logo"><GoJetLogo /></span>
+            <a className="sfm__flow-link" href="/play">GOJET FLOW <span>{gameCopy(lang).play} ↗</span></a>
             <button ref={closeBtn} type="button" className="sfh__burger sfh__burger--x" data-closing={closing ? 'true' : undefined} onClick={closeWithSpin} autoFocus aria-label={m.header.close}><span className="sfm__close-glyph" aria-hidden="true"><i /><i /></span></button>
           </div>
           <nav className="sfm__nav" aria-label={m.header.nav}>
@@ -173,7 +174,6 @@ export default function SiteHeader() {
               </a>
             ))}
           </nav>
-          <a className="sfm__flow-link gj-btn" href="/play" style={{justifyContent:'space-between',marginTop:'16px'}}>GOJET FLOW <span>{gameCopy(lang).play} ↗</span></a>
           <div className="sfm__foot">
             <div className="sfm__app">
               <a className="sfm__app-download" href={APP.page} target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'menu' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="14" rx="3"/><path d="M8 7V5a4 4 0 0 1 8 0v2M12 10v7m-3-3 3 3 3-3"/></svg></a>
