@@ -7,6 +7,7 @@ import GoJetLogo from '../GoJetLogo';
 import { track } from '@/lib/analytics';
 
 import BrandMark from './BrandMark';
+import WheelMacro from './WheelMacro';
 
 /** Contact: the approved scooter asset travels through the scene, followed by the existing footer. */
 export default function JetFinale() {
@@ -31,7 +32,7 @@ export default function JetFinale() {
       set('--front', smooth(0.59, 0.74, p));
       set('--foot', smooth(0.72, 0.88, p));
       set('--glow', smooth(0.74, 0.9, p));
-      set('--contact-glow', reduced() ? 1 : smooth(0.19, 0.48, p));
+      set('--contact-glow', reduced() ? 1 : smooth(0.13, 0.29, p));
       set('--copy-a', reduced() ? 1 : smooth(0.12, 0.26, p) * (1 - smooth(0.50, 0.60, p)));
       groups[0].style.visibility = Number(el.style.getPropertyValue('--copy-a')) < 0.02 ? 'hidden' : '';
       groups[1].style.visibility = reduced() ? '' : Number(el.style.getPropertyValue('--foot')) < 0.02 ? 'hidden' : '';
@@ -64,9 +65,9 @@ export default function JetFinale() {
   return (
     <div ref={root} id="contato" className="jf" data-tone="light">
       <div className="jf__stage">
-        <p className="jf__giant jf__giant--a" aria-hidden="true">{m.nav.contato}</p>
+        <p className="jf__giant jf__giant--a" aria-hidden="true"><span>{m.nav.contato}</span><span className="jf__outline-glow">{m.nav.contato}</span></p>
         <p className="jf__giant jf__giant--b" aria-hidden="true">GOJET</p>
-        <div className="jf__ride" aria-hidden="true"><img src="/product/jet-top-68.webp" alt="" decoding="async" loading="lazy" /></div>
+        <WheelMacro/>
         <div className="jf__front" aria-hidden="true"><img src="/product/jet-scooter.webp" alt="" width={481} height={799} decoding="async" loading="lazy" /></div>
 
         <section className="jf-a" aria-labelledby="contato-title">

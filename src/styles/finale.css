@@ -162,3 +162,18 @@ html[data-motion='reduced'] .jf-a{top:auto;max-width:none;opacity:1;visibility:v
 html[data-motion='reduced'] .jf__ride{display:none}
 html[data-motion='reduced'] .jf-brand__mark{transform:none;transition:none}
 @media(prefers-reduced-motion:reduce){.jf-brand__mark{transform:none;transition:none}}
+
+
+/* Macro of the original JET front wheel: same physical mesh and axle as product. */
+.jf__giant--a{--outline:#2769b6; color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--outline) 38%,transparent);opacity:calc(var(--rise)*(1 - var(--down))*.86)}
+.jf__outline-glow{position:absolute;inset:0;color:transparent;-webkit-text-stroke:1.6px #4ca8ff;filter:drop-shadow(0 0 5px #4ca8ff);pointer-events:none;mask-image:linear-gradient(100deg,transparent 0%,transparent 38%,#000 48%,#000 52%,transparent 62%,transparent 100%);mask-size:260% 100%;mask-position:calc(140% - var(--contact-glow,0)*140%) 50%;mask-repeat:no-repeat}
+html[data-theme='dark'] .jf__giant--a{--outline:#87c8ff}
+.jf__macro{position:absolute;z-index:1;left:72%;top:50%;width:min(57vw,92svh);aspect-ratio:1;pointer-events:none;isolation:isolate;opacity:calc(var(--rise)*(1 - var(--down)));transform:translate3d(-50%,calc(-50% + (1 - var(--rise))*32svh + var(--down)*70svh),0) scale(calc(.83 + .17*var(--rise)));will-change:transform,opacity}
+.jf__macro .gj-rig{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 20px 25px #122d5030)}
+.jf-macro__light{position:absolute;inset:11%;border-radius:50%;background:radial-gradient(closest-side,#55a9ff33,transparent 78%);opacity:calc(.25 + var(--macro-energy,0)*.35);pointer-events:none}
+.jf-macro__fallback-wrap{position:absolute;inset:11%;transform:perspective(1000px) rotateY(-12deg) rotateX(7deg);filter:drop-shadow(0 20px 25px #122d5030)}
+.jf-macro__fallback{width:100%;height:100%;display:block;transform:rotate(calc(-1 * var(--macro-angle,0rad)))}
+.jf__macro[data-macro='3d'] .jf-macro__fallback-wrap{display:none}
+@media(max-width:860px){.jf__macro{left:60%;top:68%;width:min(94vw,57svh)}}
+html[data-motion='reduced'] .jf__macro{display:none}
+@media(prefers-reduced-motion:reduce){.jf__macro{display:none}.jf__outline-glow{display:none}}

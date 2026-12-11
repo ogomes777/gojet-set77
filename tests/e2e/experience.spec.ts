@@ -230,4 +230,4 @@ test('final: somente FAQ e dados da empresa antes do contato', async ({page})=>{
  await scrollTo(page,'preco',.5);await expect(value).toHaveText('0',{timeout:5000});
  });
 
- test('contato: marcas reais sem cards, patinete original e sem rua',async({page})=>{await openExperience(page);await expect(page.locator('.jf-a .jf-brand svg')).toHaveCount(3);await expect(page.locator('.jf-a .jf__lede,.jf__wheel,.gj-sky__road')).toHaveCount(0);await expect(page.locator('.jf__ride img')).toHaveAttribute('src','/product/jet-top-68.webp');await expect(page.locator('.jf-a .jf-glow-sweep')).toHaveCount(2);});
+ test('contato: marcas reais sem cards, patinete original e sem rua',async({page})=>{await openExperience(page);await expect(page.locator('.jf-a .jf-brand svg')).toHaveCount(3);await expect(page.locator('.jf-a .jf__lede,.jf__wheel,.gj-sky__road')).toHaveCount(0);await expect(page.locator('.jf__macro')).toHaveCount(1);await expect(page.locator('.jf__outline-glow')).toHaveCount(1);await expect(page.locator('.jf__ride')).toHaveCount(0);await expect(page.locator('.jf-a .jf-glow-sweep')).toHaveCount(2);});

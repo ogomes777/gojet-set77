@@ -12,6 +12,8 @@ export interface Pose {
   light?: number; stand?: number; opacity?: number;
   /** inclinação lateral (rad) em curvas. */
   bank?: number;
+  /** Isolated front wheel macro, using the same GLB and renderer. width = wheel diameter in CSS pixels. */
+  part?: 'front-wheel'; wheelAngle?: number;
 }
 
 const DEG = Math.PI / 180;
