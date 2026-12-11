@@ -33,7 +33,7 @@ const ko: Messages = {
     search: '도시 검색', searchPh: '도시 이름 입력', allUf: '모든 주', results: '{n}개 도시 중 {a}개', none: 'JET 목록에서 이 도시를 찾을 수 없습니다.',
     open: '{city} 공식 가이드 열기', bike: '전기자전거도 이용 가능', capital: '주도',
     zoomIn: '확대', zoomOut: '축소', reset: '브라질 전체 보기', toggle: '도시 검색', hideList: '검색 닫기',
-    note: '점은 각 시의 청사 소재지(IBGE)를 나타내며 이용 구역이 아닙니다. 선은 첫 도시인 Itajaí (SC)(2023년 12월)에서 시작된 확장을 표현한 것으로, 대여 경로가 아닙니다. {date} 기준 목록.',
+    note: "지점: 지방자치단체(IBGE). 호는 예시이며 대여 경로가 아닙니다. {date}.",
     live: '실시간 이용 가능 여부, 구역, 요금은 Go JET 앱에서만 확인할 수 있습니다.',
   },
   product: {

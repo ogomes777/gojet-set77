@@ -33,7 +33,7 @@ const ja: Messages = {
     search: '都市を検索', searchPh: '都市名を入力', allUf: 'すべての州', results: '{n}都市中{a}件', none: 'JETのリストにこの都市は見つかりませんでした。',
     open: '{city}の公式ガイドを開く', bike: '電動自転車もあり', capital: '州都',
     zoomIn: '拡大', zoomOut: '縮小', reset: 'ブラジル全体を表示', toggle: '都市を検索', hideList: '検索を閉じる',
-    note: '点は各自治体の中心地（IBGE）を示し、利用エリアではありません。線は最初の都市Itajaí (SC)（2023年12月）からの広がりを表したもので、レンタルのルートではありません。{date}時点のリスト。',
+    note: "地点：自治体（IBGE）。弧はイメージで、レンタル経路ではありません。{date}。",
     live: 'リアルタイムの空き状況、ゾーン、料金はGo JETアプリでのみ確認できます。',
   },
   product: {

@@ -33,7 +33,7 @@ const zh: Messages = {
     search: '搜索城市', searchPh: '输入城市名', allUf: '所有州', results: '{a} / {n} 座城市', none: 'JET 的城市列表中没有找到这座城市。',
     open: '打开 {city} 官方指南', bike: '也有电动自行车', capital: '首府',
     zoomIn: '放大', zoomOut: '缩小', reset: '查看巴西全境', toggle: '搜索城市', hideList: '关闭搜索',
-    note: '圆点标记各市的市政中心（IBGE），并非使用区域。线条示意自首个城市 Itajaí (SC)（2023 年 12 月）起的扩展范围，并非租赁路线。列表更新于 {date}。',
+    note: "点位：市镇（IBGE）。弧线仅为示意，并非租赁路线。{date}。",
     live: '实时车辆、区域和价格，仅在 Go JET 应用中查看。',
   },
   product: {
