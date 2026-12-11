@@ -1,0 +1,2 @@
+# Preço e ticket
+Timeline reversível com dois glows separados, preço com interpolação de 240ms (convergência gradual), conteúdo esquerdo antes do ticket. Ticket com faixa azul, recortes, perfuração interna e parallax sutil. O código real não é substituído; blur decorativo temporário e cópia real. FAQ com revelação reversível por posição, sem alterar respostas. Preserva promoActive, tradução e links existentes. Sem separação de seções.

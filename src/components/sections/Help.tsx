@@ -1,14 +1,16 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useM,fmt} from '@/i18n';
 import {IDENTITY} from '@/content/jet';
+import {isReduced,ramp} from '@/experience/motion';
 
 /** FAQ editorial: hover transitório, toque/clique persistente, teclado nativo. */
 export default function Help(){
- const m=useM();
+ const m=useM();const section=useRef<HTMLElement>(null);
+ useEffect(()=>{const el=section.current;if(!el)return;let frame=0;const draw=()=>{frame=0;const h=innerHeight;el.querySelectorAll<HTMLElement>('.gj-faq-item,.gj-help__company').forEach(n=>{const r=n.getBoundingClientRect();const f=isReduced()?1:ramp((h-r.top)/h,.04,.27)*ramp(r.bottom/h,.01,.12);n.style.setProperty('--faq-reveal',String(f));});};const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};queue();addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);const ro=new ResizeObserver(queue);ro.observe(el);const mo=new MutationObserver(queue);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});return()=>{cancelAnimationFrame(frame);removeEventListener('scroll',queue);removeEventListener('resize',queue);ro.disconnect();mo.disconnect();};},[]);
  const [preview,setPreview]=useState<number|null>(null),[selected,setSelected]=useState<number|null>(null);
  const active=preview??selected;
- return <section id="ajuda" className="gj-section gj-help gj-faq-end" data-tone="light" aria-labelledby="ajuda-title"
+ return <section ref={section} id="ajuda" className="gj-section gj-help gj-faq-end" data-tone="light" aria-labelledby="ajuda-title"
  onKeyDown={e=>{if(e.key==='Escape'){setPreview(null);setSelected(null);}}}>
    <h2 className="sr-only" id="ajuda-title" data-focus-target tabIndex={-1}>FAQ</h2>
    <div className="gj-faq" onPointerLeave={()=>setPreview(null)} onTouchMove={e=>{
