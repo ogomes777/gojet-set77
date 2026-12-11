@@ -473,3 +473,13 @@ html[data-theme='dark'] .gj-product{--product-accent:#d0bd99;--product-glow:#fff
 @media(max-height:720px) and (min-width:701px){.gj-howto__sticky{padding-top:74px}.gj-howto__sticky h2{font-size:clamp(38px,4.5vw,68px)}.gj-howto .gj-steps{gap:10px}.gj-howto .gj-video__frame{max-height:47vh}.gj-cont__routes{top:13%}}
 html[data-motion=reduced] .gj-howto{height:auto}html[data-motion=reduced] .gj-howto__sticky{position:relative}
 @media(prefers-reduced-motion:reduce){.gj-howto{height:auto}.gj-howto__sticky{position:relative}.gj-explore__toggle svg{animation:none}.gj-product h2 .wi,.gj-howto h2 .wi{background:none;-webkit-text-fill-color:currentColor}}
+
+/* Pointer area follows the actual circular disk, never its rectangular canvas. */
+.gj-cont__globe-hit{position:absolute;z-index:2;border-radius:50%;touch-action:none;cursor:grab;pointer-events:none;background:transparent}
+.gj-cont__globe-hit[data-dragging=true]{cursor:grabbing}
+.gj-cont__globe{pointer-events:none!important}
+html:has(.gj-explore-dialog[open]),html:has(.gj-guide-dialog[open]){overflow-y:hidden;scrollbar-gutter:stable}
+.gj-explore-dialog,.gj-guide-dialog{transform:none!important;opacity:1!important}
+@media(max-width:700px){.gj-howto .gj-step{opacity:var(--step-alpha,1)}.gj-step__progress i{transform:scaleX(var(--step-progress,0))}}
+html[data-motion=reduced] .gj-howto .gj-step{opacity:1}html[data-motion=reduced] .gj-step__progress i{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.gj-howto .gj-step{opacity:1}.gj-step__progress i{transform:scaleX(1)}}

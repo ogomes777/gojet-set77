@@ -60,7 +60,7 @@ export default function Continuum() {
       approach = mp.getTotalLength(); length = path.getTotalLength(); return length > 0;
     };
     const alpha = (node: Element | null | undefined, a: number, y = 0) => { const n = node as HTMLElement | null; if (n) { n.style.opacity = String(a); n.style.transform = `translate3d(0,${y}px,0)`; } };
-    const paint = () => { const c = canvas.current; if (!c) return; const v = view.current; Object.assign(gs.current, { angle: v.angle + (gs.current.selected < 0 && !isReduced() ? .14 * (1 - gs.current.progress) : 0), tilt: v.tilt, zoom: v.zoom }); projected.current = paintGlobe(c, gs.current); };
+    const paint = () => { const c = canvas.current; if (!c) return; const v = view.current; Object.assign(gs.current, { angle: v.angle + (gs.current.selected < 0 && !isReduced() ? .14 * (1 - gs.current.progress) : 0), tilt: v.tilt, zoom: v.zoom }); projected.current = paintGlobe(c, gs.current); const h=el.querySelector<HTMLElement>('.gj-cont__globe-hit');if(h){const R=Math.min(c.clientWidth,c.clientHeight)*Math.min(.46,.39+(v.zoom-1)*.06);h.style.width=h.style.height=`${R*2}px`;h.style.left=`${c.offsetLeft+c.clientWidth*.5-R}px`;h.style.top=`${c.offsetTop+c.clientHeight*.51-R}px`;} };
 
     const draw = () => {
       raf = 0;
@@ -71,6 +71,7 @@ export default function Continuum() {
       const unlocked = d.dataset.gjHeroUnlocked === 'true';
       const visible = unlocked && a.top < H - 0.5 && n.top > 0;
       if (!visible) {
+        if(n.top<=0) second.style.background='var(--gj-paper)';
         el.style.visibility = 'hidden'; el.style.opacity = '0'; el.inert = true; el.dataset.visible = 'false'; pose.current = null;
         if (want3d) rig.kick(); else applyPoseToImage(sprite.current, null);
         if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
@@ -84,10 +85,11 @@ export default function Continuum() {
       const recede = reduced ? 0 : ramp(handoff,.01,.62);
       const push = ramp(handoff, 0, 0.32);
       const depart = clamp((handoff - 0.34) / 0.27), acceleration = depart * depart * depart;
-      const white = ramp(handoff, 0.57, 0.97), uncover = ramp(handoff, 0.76, 1);
+      const white = ramp(handoff, 0.57, 0.84), uncover = ramp(handoff, 0.84, 1);
       const exit = reduced ? clamp(n.top / H) : 1 - uncover;
       el.style.setProperty('--world-recede', String(mix(1,.24,recede)));
       const bridging = handoff > 0;
+      second.style.background = handoff>.75 ? 'var(--gj-paper)' : 'var(--gj-night)';
       if(bridging && !reduced) next.style.setProperty('--product-arrival',String(ramp(handoff,.55,1)));
       if(bridging && globeUi.get().open) globeUi.set({open:false});
       el.dataset.handoff = String(bridging);
@@ -157,7 +159,7 @@ export default function Continuum() {
       setDash(trail.current, tailStart, t - tailStart, lineAlpha * mix(1, 0.66, ramp(p, 0.54, 0.91)) * (1 - ramp(g, 0.7, 1)));
       setDash(ahead.current, t, leading, lineAlpha * mix(0.18, 0.9, ramp(p, 0.43, 0.84)) * (1-ramp(g,.08,.3)));
 
-      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.clipPath = `circle(${Math.min(canvas.current.clientWidth,canvas.current.clientHeight)*.50}px at 50% 51%)`; canvas.current.style.pointerEvents = cityAlpha > 0.8 && !bridging ? 'auto' : 'none'; }
+      if (canvas.current) { canvas.current.style.opacity = String(globeAlpha * spaceExit); canvas.current.style.transform = `scale(${mix(1,.24,recede)})`; canvas.current.style.clipPath = `circle(${Math.min(canvas.current.clientWidth,canvas.current.clientHeight)*.50}px at 50% 51%)`; canvas.current.style.pointerEvents = 'none'; const target=el.querySelector<HTMLElement>('.gj-cont__globe-hit');if(target)target.style.pointerEvents=cityAlpha>.8&&!bridging?'auto':'none'; }
       if (globeCopy.current) {
         const box = globeCopy.current; box.style.opacity = String(globeAlpha * copyExit); box.style.transform = `scale(${mix(1,.24,recede)})`; box.inert = cityAlpha < 0.65 || bridging; box.style.pointerEvents = cityAlpha > 0.65 && !bridging ? 'auto' : 'none';
         const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
@@ -173,6 +175,7 @@ export default function Continuum() {
 
     // ── interação do globo: arrastar 360° (pan-y preservado no toque), clicar cidade, zoom por botões ──
     const c = canvas.current!;
+    const hit = el.querySelector<HTMLDivElement>('.gj-cont__globe-hit')!;
     let drag: { x: number; y: number; a: number; t: number; z: number; moved: boolean; id: number; mode?: 'zoom'|'rotate' } | null = null;
     let tapAt=0, tapX=0,tapY=0;
     const inside = (e: {clientX:number;clientY:number}) => { const r=c.getBoundingClientRect(); const R=Math.min(r.width,r.height)*Math.min(.46,.39+(view.current.zoom-1)*.06);return Math.hypot(e.clientX-r.left-r.width*.5,e.clientY-r.top-r.height*.51)<=R; };
@@ -197,12 +200,12 @@ export default function Continuum() {
     const onMove = (e: PointerEvent) => {
       const r = c.getBoundingClientRect();
       if (!drag && !inside(e)) { if(gs.current.hover>=0){gs.current.hover=-1;paint();}return; }
-      if (!drag) { const i = pick(projected.current, e.clientX - r.left, e.clientY - r.top, 12); if (i !== gs.current.hover) { gs.current.hover = i; c.style.cursor = i >= 0 ? 'pointer' : 'grab'; paint(); } return; }
+      if (!drag) { const i = pick(projected.current, e.clientX - r.left, e.clientY - r.top, 12); if (i !== gs.current.hover) { gs.current.hover = i; hit.style.cursor = i >= 0 ? 'pointer' : 'grab'; paint(); } return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
         drag.mode = e.pointerType !== 'mouse' && Math.abs(dy)>Math.abs(dx) ? 'zoom' : 'rotate';
-        drag.moved = true; c.setPointerCapture(drag.id); c.dataset.dragging = 'true';
+        drag.moved = true; hit.setPointerCapture(drag.id); hit.dataset.dragging = 'true';
       }
       const v = view.current, R = Math.min(r.width, r.height) * 0.39;
       if(drag.mode==='zoom'){v.tz=Math.max(1,Math.min(2.4,drag.z*Math.exp(-dy*.007)));kickView();return;}
@@ -210,18 +213,18 @@ export default function Continuum() {
       v.angle = v.ta; v.tilt = v.tt; paint();
     };
     const onUp = (e: PointerEvent) => {
-      const was = drag; drag = null; delete c.dataset.dragging;
+      const was = drag; drag = null; delete hit.dataset.dragging;
       if (was?.moved) { track('globe_drag'); return; }
       if(!was || !inside(e))return;
       if(e.pointerType!=='mouse'){const now=performance.now();if(now-tapAt<330&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<35){view.current.tz=view.current.tz>1.8?1:Math.min(2.4,view.current.tz*1.35);kickView();tapAt=0;return;}tapAt=now;tapX=e.clientX;tapY=e.clientY;}
       const r = c.getBoundingClientRect(); const i = pick(projected.current, e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 14 : 22);
       if (i >= 0) { globeUi.set({ selected: i, open: true }); track('city_select', { city: CITIES[i].name, from: 'globe' }); }
     };
-    const onCancel = () => { drag = null; delete c.dataset.dragging; };
+    const onCancel = () => { drag = null; delete hit.dataset.dragging; };
     const onLeave = () => { if (gs.current.hover >= 0) { gs.current.hover = -1; paint(); } };
-    const onWheel=(e:WheelEvent)=>{if(!inside(e)||c.style.pointerEvents==='none')return;e.preventDefault();const delta=e.deltaMode===1?e.deltaY*16:e.deltaY;view.current.tz=Math.max(1,Math.min(2.4,view.current.tz*Math.exp(-delta*.0014)));kickView();};
-    c.addEventListener('wheel',onWheel,{passive:false});
-    c.addEventListener('pointerdown', onDown); c.addEventListener('pointermove', onMove); c.addEventListener('pointerup', onUp); c.addEventListener('pointercancel', onCancel); c.addEventListener('pointerleave', onLeave);
+    const onWheel=(e:WheelEvent)=>{if(!inside(e)||hit.style.pointerEvents==='none')return;e.preventDefault();const delta=e.deltaMode===1?e.deltaY*16:e.deltaY;view.current.tz=Math.max(1,Math.min(2.4,view.current.tz*Math.exp(-delta*.0014)));kickView();};
+    hit.addEventListener('wheel',onWheel,{passive:false});
+    hit.addEventListener('pointerdown', onDown); hit.addEventListener('pointermove', onMove); hit.addEventListener('pointerup', onUp); hit.addEventListener('pointercancel', onCancel); hit.addEventListener('pointerleave', onLeave);
     let lastZoom = globeUi.get().zoomReq, lastReset = globeUi.get().resetReq, lastSel = -1;
     const unsub = globeUi.subscribe(() => {
       const s = globeUi.get(), v = view.current;
@@ -240,8 +243,8 @@ export default function Continuum() {
     return () => {
       disposed = true; cancelAnimationFrame(raf); cancelAnimationFrame(viewRaf); unregister(); unsub(); ro.disconnect();
       removeEventListener('scroll', queue); removeEventListener('gojet:rig', queue); removeEventListener('gojet:hero-unlocked', queue);
-      c.removeEventListener('wheel',onWheel);
-      c.removeEventListener('pointerdown', onDown); c.removeEventListener('pointermove', onMove); c.removeEventListener('pointerup', onUp); c.removeEventListener('pointercancel', onCancel); c.removeEventListener('pointerleave', onLeave);
+      hit.removeEventListener('wheel',onWheel);
+      hit.removeEventListener('pointerdown', onDown); hit.removeEventListener('pointermove', onMove); hit.removeEventListener('pointerup', onUp); hit.removeEventListener('pointercancel', onCancel); hit.removeEventListener('pointerleave', onLeave);
       if (d.dataset.gjZone === 'light' || d.dataset.gjZone === 'dark') delete d.dataset.gjZone;
     };
   }, [mounted]);
@@ -266,6 +269,7 @@ export default function Continuum() {
             <article><h2><Words>{m.about.b1}</Words><br /><Words>{m.about.b2}</Words> <em><Words>{m.about.b3}</Words></em></h2><p>{m.about.bp}</p></article>
           </div>
           <canvas ref={canvas} className="gj-cont__globe" role="img" aria-label={fmt(m.routes.globe, { n: NUMBERS.cities })} />
+          <div className="gj-cont__globe-hit" aria-hidden="true" />
           <svg ref={svg} className="gj-cont__path" aria-hidden="true" preserveAspectRatio="none">
             <path ref={measure} fill="none" stroke="none" />
             <path ref={track$} fill="none" stroke="none" />

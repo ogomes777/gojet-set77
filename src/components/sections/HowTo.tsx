@@ -14,7 +14,7 @@ export default function HowTo() {
       const r=el.getBoundingClientRect(), stage=el.querySelector<HTMLElement>('.gj-howto__sticky');
       const span=Math.max(1,r.height-(stage?.offsetHeight||innerHeight));
       const p=isReduced()?1:clamp(-r.top/span);
-      Array.from(list.children).forEach((node,i)=>{const li=node as HTMLElement;const f=clamp(p*4-i);
+      Array.from(list.children).forEach((node,i)=>{const li=node as HTMLElement;const bounds=li.getBoundingClientRect();const f=isReduced()?1:innerWidth<=700?clamp((innerHeight*.83-bounds.top)/(Math.max(1,bounds.height)+innerHeight*.18)):clamp(p*4-i);
         li.style.setProperty('--step-progress',String(f));li.style.setProperty('--step-alpha',String(isReduced()?1:.42+.58*clamp(f*3+.18)));});
       el.style.setProperty('--howto-sweep',String(p));
     };
