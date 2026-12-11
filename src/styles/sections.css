@@ -682,3 +682,41 @@ html[data-motion=reduced] .gj-price-cinema{height:auto;padding:90px var(--gutter
 html[data-motion=reduced] .gj-price__sticky{position:relative;height:auto;padding:0}
 html[data-motion=reduced] .gj-price-cinema h2,html[data-motion=reduced] .gj-price__from,html[data-motion=reduced] .gj-price__details,html[data-motion=reduced] .gj-ticket,html[data-motion=reduced] .gj-faq-item,html[data-motion=reduced] .gj-help__company{opacity:1;transform:none;translate:none}
 @media(prefers-reduced-motion:reduce){.gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}.gj-price__sticky{position:relative;height:auto;padding:0}.gj-price-cinema h2,.gj-price__from,.gj-price__details,.gj-ticket,.gj-faq-item,.gj-help__company{opacity:1;transform:none;translate:none}.gj-ticket__surface,.gj-price-cinema .gj-links a{transform:none!important;transition:none}}
+
+
+/* Physical ticket: separate tear-off stub, true transparent notches, straight paper edges. */
+.gj-ticket{--ticket-split:72%;--ticket-notch:13px;filter:drop-shadow(0 18px 23px #13243b24)}
+.gj-ticket__surface{border-radius:0;box-shadow:none;overflow:visible;background:transparent}
+html[data-theme=dark] .gj-ticket__surface{background:transparent}
+.gj-ticket__print{display:grid;grid-template-columns:minmax(0,var(--ticket-split)) minmax(0,1fr);position:relative;overflow:hidden;border-radius:3px;isolation:isolate;background:linear-gradient(110deg,#fff,#eaf3fb);
+ mask-image:radial-gradient(circle at var(--ticket-split) 0,transparent var(--ticket-notch),#000 calc(var(--ticket-notch) + .5px)),radial-gradient(circle at var(--ticket-split) 100%,transparent var(--ticket-notch),#000 calc(var(--ticket-notch) + .5px));
+ mask-composite:intersect;
+ -webkit-mask-image:radial-gradient(circle at var(--ticket-split) 0,transparent var(--ticket-notch),#000 calc(var(--ticket-notch) + .5px)),radial-gradient(circle at var(--ticket-split) 100%,transparent var(--ticket-notch),#000 calc(var(--ticket-notch) + .5px));
+ -webkit-mask-composite:source-in;
+}
+html[data-theme=dark] .gj-ticket__print{background:linear-gradient(110deg,#192d46,#10243a)}
+.gj-ticket__main,.gj-ticket__stub{min-width:0;display:flex;flex-direction:column;position:relative}
+.gj-ticket__top,.gj-ticket__stubhead{display:flex;align-items:center;min-height:62px;padding:14px 17px;background:linear-gradient(100deg,#143d78,#2059ac);color:#fff}
+.gj-ticket__top{padding-inline:clamp(14px,2vw,26px)}
+.gj-ticket__top>.gj-promo__badge{font-size:clamp(9px,.78vw,11px);letter-spacing:.075em;line-height:1.5;max-width:100%}
+.gj-ticket__stub{padding:0;border:0;border-left:1px dashed #729ac4;background:color-mix(in srgb,var(--gj-blue) 4%,transparent)}
+.gj-ticket__stub::before,.gj-ticket__stub::after{display:none}
+.gj-ticket__stubhead{justify-content:center;white-space:nowrap;padding-inline:8px;font:800 clamp(13px,1.2vw,19px)/1 var(--font-sans);letter-spacing:-.06em;background:#2059ac}
+.gj-ticket__stubhead span{color:#b6ecff}
+.gj-ticket__body{padding:clamp(19px,2.15vw,30px);padding-bottom:clamp(22px,2.4vw,34px)}
+.gj-ticket__body h3{font-size:clamp(23px,2vw,32px);margin:0 0 14px;line-height:1.08}
+.gj-ticket .gj-promo__code{margin:0 0 15px}
+.gj-ticket .gj-promo__code code{font-size:clamp(19px,2.3vw,36px);font-weight:800;letter-spacing:.045em;padding:0;color:var(--gj-ink);line-height:1.15;overflow-wrap:anywhere}
+.gj-ticket__terms p{font-size:clamp(12px,.88vw,14px);line-height:1.55;margin:0 0 11px}
+.gj-ticket__terms p.gj-fine{font-size:11px}
+.gj-ticket__terms p:last-child{margin-bottom:0}
+.gj-ticket__stubbody{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;padding:17px 9px 24px;text-align:center;min-width:0}
+.gj-ticket__discount{color:var(--gj-blue);font:750 clamp(28px,3.5vw,56px)/.9 var(--font-sans);letter-spacing:-.085em;white-space:nowrap}
+.gj-ticket__discount span{font-size:.47em;letter-spacing:-.06em;vertical-align:top;line-height:1.4}
+.gj-ticket__discount small{display:block;font:650 10px/1.4 var(--font-sans);letter-spacing:.22em;margin-top:8px}
+.gj-ticket__stubbody .gj-btn{width:100%;min-width:0;padding:10px 5px;min-height:40px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;letter-spacing:.025em;font-size:10px;border-radius:3px;color:#fff;background:#2059ac}
+.gj-ticket__stubbody .gj-promo__status{font-size:10px;line-height:1.35;margin:0;min-height:3em;overflow-wrap:anywhere}
+.gj-ticket__shine{z-index:2;mix-blend-mode:screen;opacity:.16}
+.gj-ticket[data-live=true] .gj-ticket__shine{opacity:.45}
+.gj-ticket__surface:not(:has(.gj-ticket__print)){background:var(--gj-paper);border-radius:3px}
+@media(max-width:480px){.gj-ticket{--ticket-split:69%;--ticket-notch:10px}.gj-ticket__top,.gj-ticket__stubhead{min-height:66px}.gj-ticket__body{padding:18px 13px 22px}.gj-ticket__stubbody{padding-inline:7px;gap:12px}.gj-ticket__discount{font-size:34px}.gj-ticket .gj-promo__code code{font-size:clamp(17px,5vw,22px)}.gj-ticket__terms p{font-size:12px}}

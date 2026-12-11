@@ -71,13 +71,23 @@ export default function Price(){
    </div>
    <div ref={ticket} id="cupom" className="gj-promo gj-ticket" onPointerEnter={e=>{if(e.pointerType==='mouse')pulse();}} onPointerDown={pulse} onPointerLeave={clear} onPointerCancel={clear}>
     <div className="gj-ticket__surface"><div className="gj-ticket__shine" aria-hidden="true"/>
-     {active?<><div className="gj-ticket__top"><p className="gj-promo__badge">{fmt(m.promo.badge,{pct:PROMO.percent})}</p><span aria-hidden="true">GO<span>JET</span></span></div>
-     <div className="gj-ticket__body"><h3>{m.promo.t}</h3>
-      <div className="gj-promo__code"><code aria-label={PROMO.code} data-blur={blur}>{PROMO.code}</code><button type="button" className="gj-btn gj-btn--solid" onClick={copy}>{m.promo.copy}</button></div>
-      <p className="gj-promo__status" role="status" data-state={state}>{state==='ok'?m.promo.copied:state==='fail'?m.promo.copyFail:''}</p>
-     </div>
-     <div className="gj-ticket__stub"><p>{fmt(m.promo.terms,{code:PROMO.code,pct:PROMO.percent,rides:PROMO.rides,cap:PROMO.capBRL,days:PROMO.days,acts:fmtNum(PROMO.activations,lang)})}</p><p className="gj-fine">{m.promo.how}</p><p className="gj-fine">{fmt(m.promo.checked,{date:checked})} <a className="gj-link" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></p></div>
-     </>:<div className="gj-ticket__body"><h3>{m.promo.t}</h3><p>{m.promo.ended}</p><a className="gj-btn gj-btn--solid" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></div>}
+     {active?<div className="gj-ticket__print">
+      <div className="gj-ticket__main">
+       <div className="gj-ticket__top"><p className="gj-promo__badge">{fmt(m.promo.badge,{pct:PROMO.percent})}</p></div>
+       <div className="gj-ticket__body"><h3>{m.promo.t}</h3>
+        <div className="gj-promo__code"><code aria-label={PROMO.code} data-blur={blur}>{PROMO.code}</code></div>
+        <div className="gj-ticket__terms"><p>{fmt(m.promo.terms,{code:PROMO.code,pct:PROMO.percent,rides:PROMO.rides,cap:PROMO.capBRL,days:PROMO.days,acts:fmtNum(PROMO.activations,lang)})}</p><p className="gj-fine">{m.promo.how}</p><p className="gj-fine">{fmt(m.promo.checked,{date:checked})} <a className="gj-link" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></p></div>
+       </div>
+      </div>
+      <div className="gj-ticket__stub">
+       <div className="gj-ticket__stubhead" aria-hidden="true">GO<span>JET</span></div>
+       <div className="gj-ticket__stubbody">
+        <div className="gj-ticket__discount" aria-hidden="true">{PROMO.percent}<span>%</span><small>OFF</small></div>
+        <button type="button" className="gj-btn gj-btn--solid" onClick={copy}>{m.promo.copy}</button>
+        <p className="gj-promo__status" role="status" data-state={state}>{state==='ok'?m.promo.copied:state==='fail'?m.promo.copyFail:''}</p>
+       </div>
+      </div>
+     </div>:<div className="gj-ticket__body"><h3>{m.promo.t}</h3><p>{m.promo.ended}</p><a className="gj-btn gj-btn--solid" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></div>}
     </div>
    </div>
   </div></div>
