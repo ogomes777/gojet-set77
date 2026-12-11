@@ -218,3 +218,14 @@ test('final: somente FAQ e dados da empresa antes do contato', async ({page})=>{
  await page.keyboard.press('Escape');await expect(q).toHaveAttribute('aria-expanded','false');
  expect(await page.evaluate(()=>!!(document.getElementById('ajuda')!.compareDocumentPosition(document.getElementById('contato')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 });
+
+ test('ticket: recorte serrilhado e contagem reversível do desconto', async ({page})=>{
+ await page.setViewportSize({width:1440,height:900});await openExperience(page);
+ const ticket=page.locator('.gj-ticket__print'),value=page.locator('.gj-ticket__discount-value');
+ await scrollTo(page,'preco',.5);await expect(value).toHaveText('0');
+ await scrollTo(page,'preco',.83);await settle(page,2300);const mid=Number(await value.textContent());expect(mid).toBeGreaterThan(0);expect(mid).toBeLessThan(50);
+ await scrollTo(page,'preco',1);await expect(value).toHaveText('50',{timeout:5000});
+ expect(await ticket.evaluate(el=>getComputedStyle(el).clipPath)).toContain('polygon(');
+ await scrollTo(page,'preco',.83);await settle(page,2300);expect(Math.abs(Number(await value.textContent())-mid)).toBeLessThanOrEqual(1);
+ await scrollTo(page,'preco',.5);await expect(value).toHaveText('0',{timeout:5000});
+ });

@@ -8,7 +8,7 @@ import Words from '../Words';
 import {track} from '@/lib/analytics';
 
 export default function Price(){
- const m=useM(),lang=useLang(),section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),ticket=useRef<HTMLDivElement>(null),links=useRef<HTMLParagraphElement>(null),value=useRef<HTMLSpanElement>(null);
+ const m=useM(),lang=useLang(),section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),ticket=useRef<HTMLDivElement>(null),links=useRef<HTMLParagraphElement>(null),value=useRef<HTMLSpanElement>(null), discount=useRef<HTMLSpanElement>(null);
  const [active,setActive]=useState(true),[state,setState]=useState<'idle'|'ok'|'fail'>('idle');
  const [blur,setBlur]=useState(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const price=fmtNum(PRICE.fromPerMinute,lang,{style:'currency',currency:'BRL'});
@@ -21,7 +21,7 @@ export default function Price(){
  const copy=async()=>{clear();try{if(!navigator.clipboard?.writeText)throw new Error('clipboard');await navigator.clipboard.writeText(PROMO.code);setState('ok');track('promo_copy');}catch{setState('fail');}};
  useEffect(()=>{
   const el=section.current,st=stage.current,tk=ticket.current; if(!el||!st||!tk)return;
-  let raf=0, current=0,last=0;
+  let raf=0, current=0, discountCurrent=0,last=0;
   const write=(name:string,n:number)=>el.style.setProperty('--price-'+name,String(n));
   const draw=(now:number)=>{raf=0;const r=el.getBoundingClientRect(),h=innerHeight,reduced=isReduced(),mobile=innerWidth<=900||innerHeight<=680;
     const p=reduced?1:mobile?clamp((h-r.top)/(h*.9)):clamp((h*.30-r.top)/(Math.max(1,r.height-st.offsetHeight)+h*.30));
@@ -35,7 +35,12 @@ export default function Price(){
     if(Math.abs(current-target)<.002)current=target;
     if(value.current){const v=fmtNum(Math.round(PRICE.fromPerMinute*current*100)/100,lang,{style:'currency',currency:'BRL'});value.current.textContent=v;}
     write('value-glow',reduced?1:ramp(p,.38,.65));
-    if(Math.abs(current-target)>.002)raf=requestAnimationFrame(draw);else last=0;
+    const discountTarget=reduced?1:mobile?ramp((h-tr.top)/h,.14,.66):ramp(p,.73,.98);
+    discountCurrent=reduced?1:discountCurrent+(discountTarget-discountCurrent)*Math.min(1,dt/300);
+    if(Math.abs(discountCurrent-discountTarget)<.002)discountCurrent=discountTarget;
+    if(discount.current){const v=fmtNum(Math.round(PROMO.percent*discountCurrent),lang);if(discount.current.textContent!==v)discount.current.textContent=v;}
+    write('discount-glow',reduced?0:ramp(discountCurrent,.15,.9));
+    if(Math.abs(current-target)>.002||Math.abs(discountCurrent-discountTarget)>.002)raf=requestAnimationFrame(draw);else last=0;
   };
   const queue=()=>{if(!raf)raf=requestAnimationFrame(draw);};queue();addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('gojet:hero-unlocked',queue);
   const obs=new MutationObserver(queue);obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
@@ -70,8 +75,8 @@ export default function Price(){
     </div>
    </div>
    <div ref={ticket} id="cupom" className="gj-promo gj-ticket" onPointerEnter={e=>{if(e.pointerType==='mouse')pulse();}} onPointerDown={pulse} onPointerLeave={clear} onPointerCancel={clear}>
-    <div className="gj-ticket__surface"><div className="gj-ticket__shine" aria-hidden="true"/>
-     {active?<div className="gj-ticket__print">
+    <div className="gj-ticket__surface">
+     {active?<div className="gj-ticket__print"><div className="gj-ticket__shine" aria-hidden="true"/>
       <div className="gj-ticket__main">
        <div className="gj-ticket__top"><p className="gj-promo__badge">{fmt(m.promo.badge,{pct:PROMO.percent})}</p></div>
        <div className="gj-ticket__body"><h3>{m.promo.t}</h3>
@@ -82,7 +87,7 @@ export default function Price(){
       <div className="gj-ticket__stub">
        <div className="gj-ticket__stubhead" aria-hidden="true">GO<span>JET</span></div>
        <div className="gj-ticket__stubbody">
-        <div className="gj-ticket__discount" aria-hidden="true">{PROMO.percent}<span>%</span><small>OFF</small></div>
+        <div className="gj-ticket__discount" aria-hidden="true"><span ref={discount} className="gj-ticket__discount-value">{fmtNum(PROMO.percent,lang)}</span><span>%</span><small>OFF</small></div>
         <button type="button" className="gj-btn gj-btn--solid" onClick={copy}>{m.promo.copy}</button>
         <p className="gj-promo__status" role="status" data-state={state}>{state==='ok'?m.promo.copied:state==='fail'?m.promo.copyFail:''}</p>
        </div>
