@@ -269,3 +269,16 @@ html:not([data-gj-hero-unlocked=true]) .gj-cont { visibility:hidden!important;op
 .gj-advance { bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px)); width:64px;height:64px;z-index:8; filter:drop-shadow(0 2px 6px #000) drop-shadow(0 0 13px #0008); }
 .gj-advance svg { width:34px;height:34px; }
 .gj-film[data-ready=true] .gj-film__shade { background:linear-gradient(180deg,#04132630,transparent 26%,transparent 62%,#04132660); }
+
+
+/* V9.2: solid Manrope wordmark, matching solid and outline layers. */
+.gj-title {font-weight:800;letter-spacing:-.075em}
+.gj-title:not(.gj-title--outline) span:first-child {-webkit-text-stroke:clamp(.5px,.085vw,1.4px) currentColor}
+.gj-title:not(.gj-title--outline) span:last-child {-webkit-text-stroke:clamp(.5px,.085vw,1.4px) currentColor}
+.gj-title:not(.gj-title--outline) span:last-child::after {-webkit-text-stroke:0}
+.gj-advance {width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.66);color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(14,32,52,.38));backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -2px 6px #10203460,0 8px 30px #0005;filter:none;transition:background .22s,box-shadow .22s}
+.gj-advance svg {width:30px;height:30px;filter:drop-shadow(0 1px 3px #0009)}
+.gj-advance:focus-visible {outline:2px solid #fff;outline-offset:5px}
+@media(hover:hover) and (pointer:fine){.gj-advance:hover{background:linear-gradient(145deg,#ffffff65,#18334e80);box-shadow:inset 0 1px 1px #ffffffc0,0 8px 32px #0007}.gj-advance:hover svg{transform:translateY(2px)}}
+@media(max-width:700px){.gj-advance{width:58px;height:58px}.gj-advance svg{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.gj-advance{transition:none}}

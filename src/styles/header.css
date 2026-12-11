@@ -221,3 +221,33 @@ html:not([data-theme=dark]) .sfh__bar:is([data-touched=true],[data-lang-open=tru
 .sfh__contact-icon svg { width:28px;height:28px; }
 @media(max-width:700px) { .sfh { padding-inline:8px; } .sfh__bar { height:58px;padding-inline:4px;gap:2px; } .sfh__left,.sfh__right { gap:clamp(3px,1.6vw,10px); } .sfh__app-icon { min-width:30px;padding:0; } .sfh__app-word { font-size:11px; } .sfh__locale-pop { left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px); } }
 @media(max-width:360px) { .sfh__left,.sfh__right { gap:2px; } .sfh__contact-icon,.sfh__bar .sfh__burger { width:28px; } .sfh__raster {min-width:64px} .sfh__raster img {max-width:68px} .sfh__app-word {font-size:10px} }
+
+
+/* V9.2 — menu kinetic background, existing layout unchanged. */
+.sfm__identity-rig { position:absolute;inset:0;pointer-events:none;filter:grayscale(.68) brightness(1.12); }
+.sfm__identity[data-rig="3d"] .sfm__identity-scooter { visibility:hidden; }
+.sfm__identity-street { animation:sfmRoad 1.75s linear infinite; background-size:112px 2px,100% 100%; background-repeat:repeat-x,no-repeat; }
+@keyframes sfmRoad { from { background-position:0 50%,center; } to { background-position:-112px 50%,center; } }
+.sfm__identity-wind {position:absolute;inset:0;transform:rotate(-6deg);opacity:.28}
+.sfm__identity-wind i {position:absolute;left:-24vw;width:clamp(60px,15vw,250px);height:1px;background:linear-gradient(90deg,transparent,rgba(170,215,255,.54),transparent);animation:sfmWind 5s linear infinite}
+.sfm__identity-wind i:nth-child(1){top:43%;animation-delay:-1s}
+.sfm__identity-wind i:nth-child(2){top:62%;animation-delay:-3s;width:20vw}
+.sfm__identity-wind i:nth-child(3){top:70%;animation-delay:-4s;width:9vw}
+@keyframes sfmWind {from{transform:translateX(145vw);opacity:0}15%,85%{opacity:.7}to{transform:translateX(0);opacity:0}}
+.sfm__app a.sfm__app-download,.sfm__app a.sfm__whatsapp {display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid #c4deff28;background:#b8d7ff0b;color:#e9f4ff;transition:background .2s,transform .2s,border-color .2s}
+.sfm__app a.sfm__app-download svg,.sfm__app a.sfm__whatsapp svg {width:20px;height:20px}
+.sfm__app a:is(.sfm__app-download,.sfm__whatsapp):is(:hover,:focus-visible){background:#b8d7ff20;border-color:#c4deff80;transform:translateY(-2px)}
+.sfh__flag--zh,.sfh__flag--ko {font-size:0!important;position:relative;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat}
+.sfh__flag--zh {background-image:url('/flags/cn.svg')}
+.sfh__flag--ko {background-image:url('/flags/kr.svg')}
+.sfh__app-icon {display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.sfh__app-word {font-weight:800;letter-spacing:-.065em}
+.sfh__app-word span {color:#78b7ff}
+.sfh__app-word b {color:currentColor}
+.sfh__app-icon svg.sfh__app-download {width:14px;height:14px;flex:none;opacity:.84}
+html:not([data-theme=dark]) .sfh[data-tone=light] .sfh__app-word span,html:not([data-theme=dark]) .sfh__bar:is([data-touched=true],[data-lang-open=true],:has(:focus-visible)) .sfh__app-word span {color:#2059ac}
+@media(hover:hover) and (pointer:fine){html:not([data-theme=dark]) .sfh__bar:hover .sfh__app-word span{color:#2059ac}}
+@media(max-width:700px){.sfh__app-icon{gap:2px}.sfh__app-icon svg.sfh__app-download{width:11px;height:11px}.sfm__app a.sfm__app-download,.sfm__app a.sfm__whatsapp{width:40px;height:40px}}
+@media(max-width:360px){.sfh__app-icon svg.sfh__app-download{width:10px;height:10px}}
+html[data-motion=reduced] .sfm__identity-street,html[data-motion=reduced] .sfm__identity-wind i,html[data-motion=reduced] .sfm__identity-scooter{animation:none}
+@media(prefers-reduced-motion:reduce){.sfm__identity-street,.sfm__identity-wind i{animation:none}.sfm__app a{transition:none!important}}
