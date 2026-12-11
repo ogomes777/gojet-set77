@@ -170,3 +170,21 @@ test('header Solar: transparente em repouso, vidro só no hover e PNG alpha', as
   await expect.poll(() => bar.evaluate(el => getComputedStyle(el, '::before').opacity)).toBe('0');
   await expect(page.locator('.sfh__contact-icon')).toHaveAttribute('href', '#contato');
 });
+
+
+test('hero: dica visual demonstra um clique sem liberar a experiência', async ({ page }) => {
+  await page.evaluate(() => scrollTo(0, 1e7));
+  const arrow = page.locator('.gj-advance'), hint = page.locator('.gj-advance-hint');
+  await expect(arrow).toBeVisible();
+  await expect(hint).toHaveCount(1);
+  await expect(hint).toHaveCSS('pointer-events', 'none');
+  await expect(hint).toHaveCount(0, { timeout: 4000 });
+  await expect(page.locator('#portal')).toHaveJSProperty('inert', true);
+  await expect(page.locator('#top video')).toHaveJSProperty('paused', false);
+  await scrollTo(page, 'top', .3);
+  await expect(arrow).toBeHidden();
+  await page.evaluate(() => scrollTo(0, 1e7));
+  await expect(arrow).toBeVisible();
+  await expect(hint).toHaveCount(0);
+  await openExperience(page);
+});

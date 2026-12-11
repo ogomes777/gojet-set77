@@ -15,6 +15,16 @@ import { applyPoseToImage, type Pose } from '@/experience/scooter/pose';
 export default function GoJetHero() {
   const m = useM(), lang = useLang();
   const [ready, setReady] = useState(false);
+  const [hint, setHint] = useState(false);
+  const hinted = useRef(false);
+  useEffect(() => {
+    if (!ready) { setHint(false); return; }
+    if (hinted.current || isReduced() || document.documentElement.dataset.gjHeroUnlocked === 'true') return;
+    hinted.current = true;
+    setHint(true);
+    const timer = window.setTimeout(() => setHint(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
   const arrowLabels = { pt: 'Continuar a experiência', en: 'Continue the experience', es: 'Continuar la experiencia', it: 'Continua l’esperienza', fr: 'Continuer l’expérience', de: 'Erlebnis fortsetzen', ja: '体験を続ける', zh: '继续体验', ko: '체험 계속하기' } as const;
   const root = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), rigHost = useRef<HTMLDivElement>(null), sprite = useRef<HTMLImageElement>(null);
   const trails = useRef<HTMLDivElement>(null);
@@ -27,6 +37,7 @@ export default function GoJetHero() {
   }, []);
   const advance = () => {
     if (!ready) return;
+    setHint(false);
     video.current?.pause();
     root.current?.setAttribute('data-leaving', 'true');
     unlockHero();
@@ -134,8 +145,14 @@ export default function GoJetHero() {
       </div>
       <div className="gj-title gj-title--outline" aria-hidden="true"><span>GO</span><span>JET</span></div>
       <button type="button" className="gj-advance" aria-label={arrowLabels[lang]} hidden={!ready} onClick={advance}>
-        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 5v21M7 17l9 9 9-9"/></svg>
+        <svg className="gj-advance__arrow" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 5v21M7 17l9 9 9-9"/></svg>
       </button>
+      {ready && hint && <div className="gj-advance-hint" aria-hidden="true">
+        <span className="gj-advance-hint__ring" />
+        <svg viewBox="0 0 36 42" fill="none" className="gj-advance-hint__hand">
+          <path d="M12 21V6a3 3 0 0 1 6 0v13-3a3 3 0 0 1 6 0v3a3 3 0 0 1 6 0v3a3 3 0 0 1 5 2v4c0 8-5 12-12 12h-3c-5 0-7-3-10-7l-6-8a3.2 3.2 0 0 1 5-4l3 4" fill="#f5faff" stroke="#17344f" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"/>
+        </svg>
+      </div>}
     </div>
   );
 }

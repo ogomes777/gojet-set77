@@ -251,3 +251,21 @@ html:not([data-theme=dark]) .sfh[data-tone=light] .sfh__app-word span,html:not([
 @media(max-width:360px){.sfh__app-icon svg.sfh__app-download{width:10px;height:10px}}
 html[data-motion=reduced] .sfm__identity-street,html[data-motion=reduced] .sfm__identity-wind i,html[data-motion=reduced] .sfm__identity-scooter{animation:none}
 @media(prefers-reduced-motion:reduce){.sfm__identity-street,.sfm__identity-wind i{animation:none}.sfm__app a{transition:none!important}}
+
+
+/* V9.3 — the RGBA JET-only mask is generated from the very same canvas as
+   the logo PNG; the blue sweep never spills onto GO or the glass. */
+.sfh__raster-sweep {
+  grid-area:1/1;display:block;height:30px;width:auto;max-width:112px;
+  --glow-base:#16478c;
+  background:linear-gradient(110deg,var(--glow-base) 0%,var(--glow-base) 35%,#1269d7 44%,#63c9ff 50%,#d5f5ff 52%,#247be2 56%,var(--glow-base) 65%,var(--glow-base) 100%);
+  background-size:300% 100%;mask-position:center;mask-size:contain;mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;
+  animation:gj-simfly-blue-sweep 3.1s linear infinite;pointer-events:none;
+}
+html:not([data-theme=dark]) .sfh[data-tone=light] .sfh__raster-sweep,
+html:not([data-theme=dark]) .sfh__bar:is([data-touched=true],[data-lang-open=true],:has(:focus-visible)) .sfh__raster-sweep {--glow-base:#0f2a4f}
+@media(hover:hover) and (pointer:fine){html:not([data-theme=dark]) .sfh__bar:hover .sfh__raster-sweep{--glow-base:#0f2a4f}}
+@media(max-width:600px){.sfh__raster-sweep{height:25px;max-width:82px}}
+@media(max-width:360px){.sfh__raster-sweep{max-width:68px}}
+html[data-motion=reduced] .sfh__raster-sweep{animation:none}
+@media(prefers-reduced-motion:reduce){.sfh__raster-sweep{animation:none}}
