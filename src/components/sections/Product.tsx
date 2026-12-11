@@ -47,6 +47,7 @@ export default function Product() {
       el.style.setProperty('--product-sweep',String(ramp(p,.03,.28)));
       nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*current));if(n.textContent!==v)n.textContent=v;});
       if(host.current)host.current.inert=view<.85;
+      window.dispatchEvent(new Event('gojet:product-frame'));
       if(Math.abs(current-target)>.002)frame=requestAnimationFrame(paint);else last=0;
     };
     const read=()=>{if(!frame)frame=requestAnimationFrame(paint);};
@@ -72,7 +73,7 @@ export default function Product() {
       const width = Math.min(W * 1.25, H * 1.12);
       const raw: Pose = { x: W * 0.5, y: H * 0.5, width: width * mix(0.86, 1, intro), pitch: mix(30, 12, intro), yaw: yaw.current + (1 - intro) * 0.9, distance: (1 - intro) * 900, stand: 1, light: ramp(p, 0.4, 0.8), opacity: 1 };
       const ph = rig.fitProduct(raw,W,H);
-      pose.current = onScreen && sr.top<=0 && progress.current>.001 ? ph : null;
+      pose.current = onScreen && (isReduced() || sr.top<=0) && progress.current>.001 ? ph : null;
       if (want3d && rig.ready) {
         rig.kick();
         const box = spotsRef.current;
@@ -96,9 +97,9 @@ export default function Product() {
     el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); yaw.current += e.key === 'ArrowLeft' ? -0.2 : 0.2; queue(); } };
     el.addEventListener('keydown', onKey);
-    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); addEventListener('gojet:rig', queue);
+    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); addEventListener('gojet:rig', queue); addEventListener('gojet:product-frame',queue);
     queue();
-    return () => { disposed = true; cancelAnimationFrame(raf); unregister(); el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('keydown', onKey); removeEventListener('scroll', queue); removeEventListener('resize', queue); removeEventListener('gojet:rig', queue); };
+    return () => { disposed = true; cancelAnimationFrame(raf); unregister(); el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('keydown', onKey); removeEventListener('scroll', queue); removeEventListener('resize', queue); removeEventListener('gojet:rig', queue); removeEventListener('gojet:product-frame',queue); };
   }, []);
 
   const vars = { kmh: PRODUCT.limitKmh, kg: PRODUCT.maxKg };

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useM, fmt, fmtDate, fmtNum, useLang } from '@/i18n';
 import { PRICE, PROMO, promoActive } from '@/content/jet';
 import Words from '../Words';
+import MetricText from '../MetricText';
 import { track } from '@/lib/analytics';
 
 /** Preço (sem tarifa nacional fixa) + cupom condicional: some sozinho após `reviewBy`; cópia com confirmação REAL. */
@@ -26,7 +27,7 @@ export default function Price() {
       <div className="gj-price__grid">
         <div>
           <h2 id="preco-title" data-focus-target tabIndex={-1}><Words>{m.price.t1}</Words> <em><Words offset={1}>{m.price.t2}</Words></em></h2>
-          <p className="gj-price__from">{fmt(m.price.from, { price })}</p>
+          <p className="gj-price__from"><MetricText text={fmt(m.price.from,{price})}/></p>
           <p className="gj-fine">{fmt(m.price.fromNote, { date: fmtDate(PRICE.asOf, lang, { month: 'long', year: 'numeric' }) })}</p>
           <p className="gj-lede">{m.price.p}</p>
           <p className="gj-fine">{m.price.packages}</p>
@@ -35,7 +36,7 @@ export default function Price() {
         <div id="cupom" className="gj-promo gj-card">
           {active ? (
             <>
-              <p className="gj-promo__badge">{fmt(m.promo.badge, { pct: PROMO.percent })}</p>
+              <p className="gj-promo__badge"><MetricText text={fmt(m.promo.badge,{pct:PROMO.percent})}/></p>
               <h3>{m.promo.t}</h3>
               <div className="gj-promo__code">
                 <code aria-label={PROMO.code}>{PROMO.code}</code>

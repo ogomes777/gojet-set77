@@ -165,7 +165,7 @@ export default function Continuum() {
         const beats = [ramp(g, 0.01, 0.13), ramp(g, 0.08, 0.205), ramp(g, 0.19, 0.33), ramp(g, 0.28, 0.39)];
         box.style.setProperty('--copy-sweep', String(ramp(g, .035, .7)));
         const title = box.querySelector('h2');
-        if (title) { const a = reduced ? 1 : ramp(g,.035,.115), b = reduced ? 1 : ramp(g,.075,.18); alpha(title.children[0],a,(1-a)*10); alpha(title.children[1],b,(1-b)*12); }
+        if (title) { const a = reduced ? 1 : ramp(g,.035,.115), b = reduced ? 1 : ramp(g,.075,.18); alpha(title.children[0],a,(1-a)*10); alpha(title.children[1],b,(1-b)*12); const n=reduced?1:ramp(g,.10,.38); [NUMBERS.cities,NUMBERS.states].forEach((v,i)=>{const child=title.children[i] as HTMLElement;const full=child.dataset.text||'';const value=full.replace(String(v),String(Math.round(v*n)));if(child.textContent!==value)child.textContent=value;child.setAttribute('data-count-text',value);}); }
         Array.from(box.children).forEach((child, i) => { const aa = reduced ? 1 : beats[i] ?? 1; alpha(child, aa, (1 - aa) * 15); });
       }
       gs.current.progress = reduced ? 1 : g;
@@ -278,7 +278,7 @@ export default function Continuum() {
           </svg>
           <div ref={rigHost} className="gj-cont__rig" aria-hidden="true">{!use3d && <img ref={sprite} className="gj-sprite" src="/product/jet-top-68.webp" alt="" decoding="async" />}</div>
           <div ref={globeCopy} className="gj-cont__routes">
-            <h2 id="routes-title"><span className="gj-routes-title-auto" data-text={fmt(m.routes.t2,{n:NUMBERS.cities})}>{fmt(m.routes.t2,{n:NUMBERS.cities})}</span><em className="gj-routes-title-serif" data-text={fmt(m.routes.t3,{u:NUMBERS.states})}>{fmt(m.routes.t3,{u:NUMBERS.states})}</em></h2>
+            <h2 id="routes-title"><span className="gj-routes-title-auto" data-text={fmt(m.routes.t2,{n:NUMBERS.cities})}>{fmt(m.routes.t2,{n:Math.round(NUMBERS.cities)})}</span><em className="gj-routes-title-serif" data-text={fmt(m.routes.t3,{u:NUMBERS.states})}>{fmt(m.routes.t3,{u:NUMBERS.states})}</em></h2>
             <p className="gj-cont__lede">{m.routes.p}</p>
             <CityExplorer />
             <p className="gj-cont__note">{fmt(m.routes.note, { date: asOf })} <span>{m.routes.live}</span></p>

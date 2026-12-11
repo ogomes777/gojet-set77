@@ -2,6 +2,7 @@
 import { useM, fmt } from '@/i18n';
 import { LINKS, PRODUCT } from '@/content/jet';
 import Words from '../Words';
+import MetricText from '../MetricText';
 
 export default function Rules() {
   const m = useM();
@@ -12,7 +13,7 @@ export default function Rules() {
       </header>
       <dl className="gj-rules__list">
         {m.rules.rows.map((r) => (
-          <div key={r.k} className="gj-rules__row"><dt>{r.k}</dt><dd><strong>{fmt(r.v, { kmh: PRODUCT.limitKmh })}</strong><span>{r.d}</span></dd></div>
+          <div key={r.k} className="gj-rules__row"><dt>{r.k}</dt><dd><strong><MetricText text={fmt(r.v,{kmh:PRODUCT.limitKmh})}/></strong><span>{r.d}</span></dd></div>
         ))}
       </dl>
       <p className="gj-rules__note">{m.rules.helmet}</p>

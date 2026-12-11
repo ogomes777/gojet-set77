@@ -530,3 +530,72 @@ html[data-motion=reduced] .gj-howto__layout{opacity:1!important;transform:none!i
 html[data-motion=reduced] .gj-howto .gj-step{grid-area:auto;opacity:1;transform:none}
 html[data-motion=reduced] .gj-howto .gj-steps{gap:20px}
 @media(prefers-reduced-motion:reduce){.gj-howto{height:auto;padding:90px var(--gutter)}.gj-howto__sticky{position:relative;height:auto;display:block}.gj-howto__sticky>.gj-section__head{position:relative;display:block;padding:0;margin-bottom:24px;opacity:1!important;transform:none!important}.gj-howto__layout{opacity:1!important;transform:none!important;padding:0}.gj-howto .gj-step{grid-area:auto;opacity:1;transform:none}.gj-howto .gj-steps{gap:20px}}
+
+
+/* V9.9: cinematic timing, city exploration, uninterrupted paper-to-night. */
+.gj-explore-dialog{width:min(470px,calc(100vw - 28px));color-scheme:dark}
+.gj-explore-dialog .gj-explore__fields{grid-template-columns:minmax(0,1fr) minmax(145px,auto)}
+.gj-explore-dialog .gj-explore__fields label{min-width:0}
+.gj-explore-dialog .gj-explore__fields select{width:100%;padding-inline:10px;font-size:12px;text-overflow:ellipsis}
+.gj-city-list-wrap{position:relative;padding-right:10px}
+.gj-explore-dialog .gj-explore__list{scrollbar-width:none;-ms-overflow-style:none}
+.gj-explore-dialog .gj-explore__list::-webkit-scrollbar{display:none}
+.gj-city-list-rail{position:absolute;right:1px;top:0;bottom:0;width:2px;border-radius:2px;background:#8fc7ff18;pointer-events:none}
+.gj-city-list-rail i{position:absolute;left:0;width:2px;background:linear-gradient(#63c9ff,#d5f5ff,#247be2);box-shadow:0 0 8px #4ca8ff;border-radius:2px}
+.gj-city-enter{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.gj-city-portal{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:0;padding:0;background:#091525;color:#eff6fd;overflow:auto;overscroll-behavior:contain}
+.gj-city-portal[open]{animation:gj-city-arrive .68s cubic-bezier(.18,.78,.2,1) both}
+.gj-city-portal::backdrop{background:#091525}
+@keyframes gj-city-arrive{from{opacity:0;transform:scale(1.06);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+html:has(.gj-city-portal[open]){overflow-y:hidden;scrollbar-gutter:stable}
+.gj-city-portal>header{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(18px,5vw,85px);background:#091525d9;backdrop-filter:blur(16px)}
+.gj-city-portal>header button{background:none;border:0;color:inherit;font:500 14px var(--font-sans);min-height:44px;cursor:pointer}
+.gj-city-portal>header>span{font:800 22px var(--font-sans);letter-spacing:-.08em}
+.gj-city-portal>header>span span{color:#4ca8ff}
+.gj-city-portal__hero{position:relative;isolation:isolate;min-height:calc(100svh - 68px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:8vh clamp(25px,10vw,160px);overflow:hidden;background:radial-gradient(ellipse at 75% 50%,#1c4874 0%,#0d2036 38%,#091525 73%)}
+.gj-city-portal__hero h1{font:400 clamp(54px,10vw,165px)/.92 var(--font-sans);letter-spacing:-.07em;margin:16px 0;overflow-wrap:anywhere}
+.gj-city-portal__hero h1 em{display:block;color:#a3ccf3;font:italic 400 .8em/.95 var(--font-serif)}
+.gj-city-portal__hero p{color:#b4c5d7;font-size:clamp(15px,1.6vw,23px)}
+.gj-city-portal__hero .gj-btn{margin-top:25px}
+.gj-city-portal__orbit{position:absolute;z-index:-1;width:min(54vw,72vh);aspect-ratio:1;right:6vw;top:50%;transform:translateY(-50%);border-radius:50%;border:1px solid #a5d7ff77;background:radial-gradient(circle at 35% 26%,#4ca8ff24,transparent 50%);box-shadow:inset 0 0 45px #4ca8ff30,0 0 65px #4ca8ff24}
+.gj-city-portal__orbit::before,.gj-city-portal__orbit::after{content:'';position:absolute;inset:12%;border-radius:50%;border:1px solid #8fc7ff55;transform:rotate(-36deg) scaleY(.45)}
+.gj-city-portal__orbit::after{transform:rotate(52deg) scaleY(.55);inset:0}
+.gj-city-portal__body{max-width:1050px;margin:auto;padding:7vh 6vw 12vh;display:grid;gap:clamp(35px,7vh,90px)}
+.gj-city-portal__body h2{font:400 clamp(28px,4vw,58px)/1 var(--font-sans);letter-spacing:-.05em;margin:0 0 20px}
+.gj-city-portal__body p,.gj-city-portal__body li{color:#b4c5d7;font-size:clamp(15px,1.35vw,19px);max-width:65ch}
+.gj-city-portal__body a{color:#a3d5ff}
+.gj-city-portal__body li{margin:8px 0}
+.gj-product{height:245svh;padding:0 var(--gutter)}
+.gj-product__sticky{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding-top:56px}
+.gj-product__grid{width:100%;max-width:1580px}
+.gj-product__copy h2{opacity:var(--product-title-in,0);transform:translateY(calc((1 - var(--product-title-in,0))*24px))}
+.gj-product__model{opacity:var(--product-model-in,0);transform:translateY(calc((1 - var(--product-model-in,0))*13px))}
+.gj-specs{opacity:var(--product-stats-in,0);transform:translateY(calc((1 - var(--product-stats-in,0))*14px))}
+.gj-specs dt{font-weight:400;letter-spacing:-.07em;background:linear-gradient(135deg,var(--gj-blue),#4ca8ff 55%,var(--gj-blue-2));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.gj-product__stage{opacity:var(--product-3d-in,0)}
+.gj-howto{height:590svh;background:color-mix(in srgb,var(--gj-paper) calc((1 - var(--howto-night,0))*100%),var(--gj-night))}
+.gj-howto__sticky>.gj-section__head h2 .wi{opacity:clamp(0,calc(var(--howto-sweep,0)*12 + .1),1)}
+.gj-howto .gj-video{width:min(100%,1320px,calc(64svh * 16 / 9))}
+.gj-howto__layout{padding-top:clamp(65px,8vh,90px);gap:clamp(8px,1.25vh,16px)}
+.gj-howto .gj-steps{min-height:95px}
+.gj-howto .gj-step h3{font-size:clamp(22px,2vw,34px)}
+.gj-step__progress{height:2px;width:clamp(95px,12vw,190px)}
+.gj-step__progress i{background:linear-gradient(100deg,#1269d7,#63c9ff 55%,#d5f5ff 75%,#247be2);box-shadow:0 0 9px #4ca8ff66}
+.gj-video__controls button,.gj-video__fullscreen,.gj-video__volume{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:white;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
+.gj-video__controls svg,.gj-video__corner svg{width:23px;height:23px;filter:drop-shadow(0 1px 4px #000d)}
+.gj-video__frame[data-started=true] .gj-video__controls button,.gj-video__frame[data-started=true] .gj-video__corner{opacity:0;transition:opacity .35s}
+.gj-video__frame[data-started=true][data-controls=true] .gj-video__controls button,.gj-video__frame[data-started=true][data-controls=true] .gj-video__corner,.gj-video__frame:focus-within .gj-video__controls button,.gj-video__frame:focus-within .gj-video__corner{opacity:.75}
+.gj-video__controls button:focus-visible,.gj-video__corner button:focus-visible{opacity:1!important}
+.gj-video__corner{position:absolute;bottom:8px;right:8px;display:flex;gap:0;align-items:center}
+.gj-video__corner .gj-video__fullscreen{position:static}
+.gj-video__frame video{pointer-events:none}
+@media(max-width:900px){.gj-product__sticky{padding-top:70px;align-items:start;align-content:center}.gj-product__grid{gap:10px}.gj-product__stage{height:min(47svh,470px)}.gj-product__copy h2{font-size:clamp(44px,9vw,86px);margin-bottom:12px}.gj-product__model{margin-bottom:15px}.gj-specs{margin-bottom:0}}
+@media(max-width:700px){.gj-explore-dialog .gj-explore__fields{grid-template-columns:minmax(0,1fr) minmax(132px,auto)}.gj-product{height:250svh}.gj-product__copy h2{font-size:clamp(37px,10vw,65px)}.gj-product__model{font-size:14px}.gj-specs dt{font-size:clamp(36px,11vw,60px)}.gj-specs dd{font-size:11px}.gj-product__stage{height:min(45svh,440px)}.gj-howto{height:530svh}.gj-howto .gj-video{width:100%}.gj-howto .gj-steps{min-height:120px}.gj-city-portal__orbit{width:78vw;right:-15vw;opacity:.65}}
+html[data-motion=reduced] .gj-product{height:auto;padding:80px var(--gutter)}
+html[data-motion=reduced] .gj-product__sticky{position:relative;height:auto;padding:0}
+html[data-motion=reduced] .gj-product__copy h2,html[data-motion=reduced] .gj-product__model,html[data-motion=reduced] .gj-specs,html[data-motion=reduced] .gj-product__stage{opacity:1;transform:none}
+html[data-motion=reduced] .gj-city-portal[open]{animation:none}
+@media(prefers-reduced-motion:reduce){.gj-product{height:auto;padding:80px var(--gutter)}.gj-product__sticky{position:relative;height:auto;padding:0}.gj-product__copy h2,.gj-product__model,.gj-specs,.gj-product__stage{opacity:1;transform:none}.gj-city-portal[open]{animation:none}}
+
+.gj-cont__routes h2 [data-count-text]::after{content:attr(data-count-text)}
+.gj-rules__row strong>span{font:inherit;color:inherit}
