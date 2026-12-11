@@ -37,18 +37,20 @@ export default function JetFinale() {
       set('--copy-a', reduced() ? 1 : smooth(0.12, 0.28, p) * (1 - smooth(0.43, 0.54, p)));
       groups[0].style.visibility = Number(el.style.getPropertyValue('--copy-a')) < 0.02 ? 'hidden' : '';
       groups[1].style.visibility = reduced() ? '' : Number(el.style.getPropertyValue('--foot')) < 0.02 ? 'hidden' : '';
+      groups[1].dataset.live=String(visible && !document.hidden && !reduced() && p>.61);
 
     };
     const start = () => { if (visible && !document.hidden && !raf) { raf = requestAnimationFrame(tick); } };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else { cancelAnimationFrame(raf); raf = 0; } }, { rootMargin: '10% 0px' });
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else { cancelAnimationFrame(raf); raf = 0; groups[1].dataset.live='false'; } }, { rootMargin: '10% 0px' });
     io.observe(el);
     const motionChange = () => tick(performance.now());
     reducedMq.addEventListener('change', motionChange);
     const observer = new MutationObserver(motionChange); observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
-    document.addEventListener('visibilitychange', start);
+    const visibility=()=>{if(document.hidden)groups[1].dataset.live='false';else start();};
+    document.addEventListener('visibilitychange', visibility);
     addEventListener('scroll', start, { passive: true }); addEventListener('resize', start);
     tick(performance.now());
-    return () => { observer.disconnect(); reducedMq.removeEventListener('change', motionChange); io.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', start); removeEventListener('scroll', start); removeEventListener('resize', start); };
+    return () => { observer.disconnect(); reducedMq.removeEventListener('change', motionChange); io.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', visibility); removeEventListener('scroll', start); removeEventListener('resize', start); };
   }, []);
 
   useEffect(() => {
@@ -82,9 +84,8 @@ export default function JetFinale() {
         </section>
 
         <footer className="jf-b" aria-label="GOJET">
-          <p className="jf__eyebrow"><GoJetLogo className="jf__logo" /></p>
-          <h2 className="jf__title jf__title--foot"><span className="jf-glow-sweep">{m.footer.tagline}</span></h2>
-          <p className="jf__lede">{m.footer.text}</p>
+          <p className="jf__eyebrow"><span className="jf__logo-orbit"><GoJetLogo className="jf__logo" /></span></p>
+          <h2 className="jf__title jf__title--foot"><span className="jf-glow-sweep jf-glow-loop">{m.footer.tagline}</span></h2>
           <nav className="jf__cols" aria-label={m.footer.docs}>
             <div><h3>{m.footer.docs}</h3><ul>
               <li><a href={guideHref(LINKS.terms)} target="_blank" rel="noopener noreferrer">{m.footer.terms}</a></li>
