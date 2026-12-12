@@ -865,3 +865,7 @@ html[data-motion=reduced] .gj-howto .gj-guide-link span{animation:none!important
 @media(max-width:700px){.gj-product-detail{right:50%;top:auto;bottom:12px;transform:translateX(50%);width:min(340px,calc(100vw - 32px));padding:16px 20px;animation:none}.gj-product-detail__art{max-height:65px}.gj-hot .gj-hot__qr-preview{width:65px;height:65px}}
 @media(prefers-reduced-motion:reduce){.gj-product-detail,.gj-product-detail__wheel{animation:none}}
 html[data-motion=reduced] .gj-product-detail,html[data-motion=reduced] .gj-product-detail__wheel{animation:none}
+
+/* Guide: quiet text cue above the existing animated rail; no layout shift. */
+.gj-howto .gj-guide-link__caption{position:absolute;inset-inline:0;bottom:calc(50% + 6px);text-align:center;color:var(--gj-blue);font:500 11px/1.2 var(--font-sans);letter-spacing:.025em;transition:color .25s,text-shadow .25s;pointer-events:none}
+.gj-howto .gj-guide-link:is(:hover,:focus-visible,:active) .gj-guide-link__caption{color:var(--gj-blue);text-shadow:0 0 9px #4ca8ff55}

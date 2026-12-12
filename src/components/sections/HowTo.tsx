@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { useM } from '@/i18n';
+import { useM, useLang } from '@/i18n';
 import { clamp, ramp, isReduced } from '@/experience/motion';
 import Words from '../Words';
 import VideoPlayer from './VideoPlayer';
 
 export default function HowTo() {
-  const m=useM();
+  const m=useM(), lang=useLang();
+  const moreInfo={pt:'mais infos',en:'more info',es:'más info',it:'più info',fr:'plus d’infos',de:'mehr Infos',ja:'詳細',zh:'更多信息',ko:'더 알아보기'}[lang];
   const section=useRef<HTMLElement>(null), steps=useRef<HTMLOListElement>(null), guide=useRef<HTMLDialogElement>(null);
   const head=useRef<HTMLElement>(null), film=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -48,7 +49,7 @@ export default function HowTo() {
         <VideoPlayer/>
         <div className="gj-howto__story" onPointerMove={e=>{if(isReduced())return;const b=e.currentTarget.querySelector<HTMLButtonElement>('.gj-guide-link');if(!b)return;const r=b.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.max(0,1-Math.hypot(dx,dy)/110);b.style.setProperty('--guide-life',String(k));b.style.setProperty('--guide-x',String(Math.max(-7,Math.min(7,dx*.14*k)))+'px');b.style.setProperty('--guide-y',String(Math.max(-5,Math.min(5,dy*.14*k))-3*k)+'px');}} onPointerLeave={e=>{const b=e.currentTarget.querySelector('.gj-guide-link');b?.removeAttribute('style');}} onPointerCancel={e=>{e.currentTarget.querySelector('.gj-guide-link')?.removeAttribute('style');}} onPointerUp={e=>{if(e.pointerType!=='mouse')e.currentTarget.querySelector('.gj-guide-link')?.removeAttribute('style');}}>
         <ol ref={steps} className="gj-steps">{m.howto.steps.map((s,i)=><li key={i} className="gj-step"><h3>{s.t}</h3><p>{s.d}</p><span className="gj-step__progress" aria-hidden="true"><i/></span></li>)}</ol>
-        <p className="gj-section__more"><button type="button" className="gj-guide-link" aria-label={m.howto.more} title={m.howto.more} aria-haspopup="dialog" aria-controls="gj-rental-guide" onClick={()=>guide.current?.showModal()}><span aria-hidden="true"/></button></p></div>
+        <p className="gj-section__more"><button type="button" className="gj-guide-link" aria-label={`${moreInfo} — ${m.howto.more}`} title={m.howto.more} aria-haspopup="dialog" aria-controls="gj-rental-guide" onClick={()=>guide.current?.showModal()}><small className="gj-guide-link__caption">{moreInfo}</small><span aria-hidden="true"/></button></p></div>
       </div>
     </div>
     <dialog ref={guide} id="gj-rental-guide" className="gj-guide-dialog" aria-label={m.howto.more}><header><h3>{m.howto.more}</h3><button type="button" aria-label={m.header.close} onClick={()=>guide.current?.close()}>×</button></header><ol>{m.howto.ten.map((step,i)=><li key={i}>{step}</li>)}</ol></dialog>
