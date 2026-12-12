@@ -21,6 +21,7 @@ export function navigate(hash: string, opts: { focus?: boolean } = {}) {
   const id = hash.replace('#', '');
   const el = document.getElementById(ALIAS[id] ?? id);
   if (!el) return;
+  window.dispatchEvent(new CustomEvent('gojet:navigate',{detail:id}));
   if (id !== 'top') unlockHero();
   const motion = document.documentElement.dataset.motion;
   const isChapter = el.classList.contains('chapter') && motion !== 'reduced';

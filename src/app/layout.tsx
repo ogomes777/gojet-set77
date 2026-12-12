@@ -37,7 +37,7 @@ export const viewport: Viewport = { themeColor: '#071c36', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${bodoni.variable} ${manrope.variable}`} data-motion="cinematic" data-theme="light" data-lang="pt" suppressHydrationWarning>
+    <html lang="pt-BR" className={`${bodoni.variable} ${manrope.variable}`} data-motion="cinematic" data-theme="dark" data-lang="pt" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT }} />
         <link rel="preload" as="image" href="/media/hero-poster.webp" fetchPriority="high" />

@@ -269,3 +269,13 @@ html:not([data-theme=dark]) .sfh__bar:is([data-touched=true],[data-lang-open=tru
 @media(max-width:360px){.sfh__raster-sweep{max-width:68px}}
 html[data-motion=reduced] .sfh__raster-sweep{animation:none}
 @media(prefers-reduced-motion:reduce){.sfh__raster-sweep{animation:none}}
+
+/* Two direct theme choices, in the original compact glass capsule. */
+.sfh__theme-dots{padding:0 3px;cursor:default;gap:2px;justify-content:center}
+.sfh__theme-dot{height:100%;width:50%;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;border-radius:999px;color:inherit;touch-action:manipulation}
+.sfh__theme-dot span{display:block;width:13px;height:13px;border-radius:50%;transition:box-shadow .2s,transform .2s;box-shadow:0 0 0 1px #8ba3bc55}
+.sfh__theme-dot--blue span{background:#2059ac}
+.sfh__theme-dot--white span{background:#fff}
+.sfh__theme-dot[aria-pressed=true] span{box-shadow:0 0 0 2px color-mix(in srgb,currentColor 65%,transparent);transform:scale(1.05)}
+.sfh__theme-dot:focus-visible{outline:1px solid currentColor;outline-offset:1px}
+@media(max-width:600px){.sfh__theme-dot span{width:11px;height:11px}}

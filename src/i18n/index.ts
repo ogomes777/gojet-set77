@@ -26,7 +26,7 @@ const loaders: Record<Exclude<Lang, 'pt'>, () => Promise<{ default: Messages }>>
   zh: () => import('./messages/zh'), ko: () => import('./messages/ko'),
 };
 
-export const prefs = createStore<{ lang: Lang; theme: Theme; m: Messages }>({ lang: 'pt', theme: 'light', m: pt });
+export const prefs = createStore<{ lang: Lang; theme: Theme; m: Messages }>({ lang: 'pt', theme: 'dark', m: pt });
 const cache = new Map<Lang, Messages>([['pt', pt]]);
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 export function merge<T>(base: T, over: unknown): T {
@@ -60,7 +60,7 @@ export function setTheme(theme: Theme) {
 
 export function initPrefs() {
   const d = document.documentElement;
-  const theme: Theme = d.dataset.theme === 'dark' ? 'dark' : 'light';
+  const theme: Theme = d.dataset.theme === 'light' ? 'light' : 'dark';
   if (theme !== prefs.get().theme) prefs.set({ theme });
   const lang = d.dataset.lang;
   if (valid(lang) && lang !== 'pt') void setLang(lang);

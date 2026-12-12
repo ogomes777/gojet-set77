@@ -127,11 +127,10 @@ export default function SiteHeader() {
             <span className="sfh__locale-code" aria-hidden="true">{lang.toUpperCase()}</span>
             <span className={'sfh__flag sfh__flag--' + lang} aria-hidden="true">{FLAGS[lang]}</span>
           </button>
-          <button type="button" role="switch" aria-checked={theme === 'dark'} aria-label={m.header.theme + ': ' + (theme === 'dark' ? m.header.themeDark : m.header.themeLight)} className="sfh__switch" data-theme={theme} onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); track('theme', { theme: next }); }}>
-            <span className="sfh__switch-thumb" aria-hidden="true" />
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.3A9 9 0 0 1 8.7 3.6 9 9 0 1 0 20.4 15.3Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
-          </button>
+          <div className="sfh__switch sfh__theme-dots" role="group" aria-label={m.header.theme} data-theme={theme}>
+            <button type="button" className="sfh__theme-dot sfh__theme-dot--blue" aria-label={m.header.themeDark} title={m.header.themeDark} aria-pressed={theme==='dark'} onClick={()=>{setTheme('dark');track('theme',{theme:'dark'});}}><span aria-hidden="true"/></button>
+            <button type="button" className="sfh__theme-dot sfh__theme-dot--white" aria-label={m.header.themeLight} title={m.header.themeLight} aria-pressed={theme==='light'} onClick={()=>{setTheme('light');track('theme',{theme:'light'});}}><span aria-hidden="true"/></button>
+          </div>
         </div>
         <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><HeaderRasterLogo /></a>
         <div className="sfh__right">
