@@ -74,9 +74,9 @@ O motor usa 60 passos fixos por segundo. O render pode variar de frequência sem
 O cookie anônimo é HttpOnly, SameSite=Lax, Secure em produção. O banco não recebe IP bruto: guarda hash diário para limitar abertura de sessões. O limite inicial é 30 partidas novas por hora por bucket de endereço. Perfis no mesmo navegador usam a mesma identidade anônima. Trocar o apelido não cria outro lugar no ranking. Apagar cookies ou mudar de aparelho cria uma identidade nova. Login e conta entre dispositivos são próximos passos.
 
 ### Contrato HTTP
-- POST /api/game/session: `{mode:"flow"|"daily"}`; retorna ticket, seed, id, mode, day e version.
+- POST /api/game/session: `{mode:"flow"|"daily",version:2}`; retorna ticket, seed, id, mode, day e version. Clientes v1 omitem version.
 - POST /api/game/score: `{ticket,ticks,inputs:[{tick,action}],name,rider}`; retorna accepted e o resultado refeito.
-- GET /api/game/leaderboard?mode=flow&period=all: top 20 e a própria posição, quando há cookie.
+- GET /api/game/leaderboard?mode=flow&period=all&version=2: top 20 e a própria posição, quando há cookie. O parâmetro version=1 abre o ranking original.
 - period=week seleciona os últimos sete dias; mode=daily usa o desafio do dia UTC.
 - 503 indica ranking indisponível/configuração ausente; cliente oferece treino local.
 - 403 bloqueia origem/identidade incorreta; 400 bloqueia replay inválido; 409 indica resultado já recebido.
@@ -86,19 +86,19 @@ A validação reduz adulteração trivial, envio de score inventado e repetiçã
 ## Mecânica e decisões
 
 ### Rolê e dificuldade
-Acelera de forma gradual de aproximadamente 11 km/h até o teto de 20 km/h. A dificuldade cresce com espaçamento das fileiras e diversidade de obstáculos, sem ultrapassar o limite de referência. Uma colisão reduz a velocidade temporariamente, tira bateria e aumenta a pressão da onda.
+A meta de velocidade da corrida começa em 23 km/h e sobe com metros e pontos até se aproximar de 92 km/h. O nitro eleva a meta por 5,5 segundos. A dificuldade também cresce com encontros de dois obstáculos e a chegada de caminhões, vans e portais. Uma colisão reduz a velocidade, tira bateria e aproxima o drone.
 
-Todas as fileiras possuem uma faixa completamente aberta. A barreira também pode ser saltada. O portal pode ser atravessado abaixado. A van exige troca de faixa. Há intervalo de invulnerabilidade para não contar duas colisões sobrepostas como duas falhas inevitáveis.
+Cada encontro possui uma faixa livre alcançável a partir do anterior. Barreiras, carros baixos e motos podem ser saltados. O portal pode ser atravessado abaixado. Caminhões e vans pedem troca de faixa. Algumas trilhas de moedas premiam passar por cima ou por baixo em vez de desviar.
 
 A posição lateral real é interpolada e participa da colisão; não se trata de teletransporte entre três números. A altura do salto é uma curva temporal e participa da colisão. O visual utiliza a mesma posição e altura do motor.
 
-### Onda estática
-É o antagonista de trabalho: uma interferência abstrata atrás do rider, reforçada por um medidor na interface. Sem policial, perseguição criminal ou incentivo a conflitos na rua. Bater aproxima a onda; coletar moedas e passar obstáculos afasta. A arte atual é procedural simples. Uma futura direção de arte pode transformá-la em névoa, túnel de pixels ou rastro de sinal, mantendo a variável pressure do motor.
+### Drone de perseguição
+O drone fica atrás do piloto e se aproxima conforme sobe o medidor. Colisões aumentam a pressão. Moedas, ultrapassagens limpas e nitro ajudam a abrir distância. A corrida termina se ele alcançar o piloto ou se a bateria zerar.
 
-### Moedas, bateria e ímã
-Moedas contam pontos e acumulam num saldo visual local. Bateria é recurso de continuidade, recuperado por pickups. Ímã amplia a distância lateral de coleta por oito segundos. Esses itens não mudam o limite operacional do patinete.
+### Moedas e poderes
+Moedas contam pontos e entram no saldo do navegador. A bateria concede uma carga de escudo. O ímã amplia a coleta lateral por nove segundos. O impulso aéreo dura 6,6 segundos e abre trilhas de moedas acima da rua.
 
-A fórmula atual é floor(distância × 10) + moedas × 25 + obstáculos limpos × 15. Mudar a fórmula, obstáculos, movimento ou gerador exige incrementar RULESET. O ranking filtra pela versão, preservando resultados antigos no banco sem comparar regras diferentes.
+A pontuação acumula distância ponderada por nível e sequência, além de bônus por moedas e encontros limpos. Mudar a fórmula, colisões, movimento ou gerador exige incrementar RULESET e manter o replay da versão anterior enquanto houver tickets válidos.
 
 ### Mapa infinito e limite técnico
 A pista e os objetos são gerados continuamente, sem arquivo finito de fases. Uma sessão ranqueada do MVP tem teto técnico de 20 minutos (MAX_TICKS), para limitar replay e payload; ao atingir o teto, encerra como circuito concluído. Esse teto deve aparecer no tutorial antes de uma campanha pública. Para liberar sessões mais longas, projetar checkpoints validados no servidor, em vez de aumentar o replay sem limite.
@@ -111,7 +111,7 @@ Fontes consultadas:
 - https://jetshr.com.br/patinete-eletrico/
 - https://jetshr.com.br/regras-patinete-eletrico/
 
-O site oficial informa modelo Segway-Ninebot KickScooter L60L, até 25 km/h de fábrica e limitação operacional JET em 20 km/h, podendo ser menor conforme a área. O MVP usa 20 km/h como referência geral. O uso real é para maiores de 18 anos.
+O site oficial informa modelo Segway-Ninebot KickScooter L60L, até 25 km/h de fábrica e limitação operacional JET em 20 km/h, podendo ser menor conforme a área. A velocidade da corrida v2 segue regras arcade. O uso real é para maiores de 18 anos.
 
 Pivôs e raios usados na animação são medidas do GLB reconstruído do projeto, não medidas certificadas pelo fabricante: roda dianteira 0,1425 unidade, traseira 0,1185, eixo local Z, frente do modelo em -X. Não vender o jogo como simulador mecânico homologado. A aceleração, salto, invulnerabilidade e consumo de bateria são escolhas de gameplay.
 
@@ -139,20 +139,16 @@ O ranking de produção usa a branch `production` do projeto Neon `gojet-flow-mv
 
 ### Validação desta entrega
 - TypeScript passou.
-- 34 testes unitários passaram, incluindo oito testes do jogo.
+- 54 testes unitários passaram, incluindo 11 testes do jogo.
 - Build Next.js passou.
-- Navegador: partida real, resultado validado e exibido no ranking.
-- Navegador: pausa, retomada, comandos, personalização e classificação.
+- Navegador: partida, salto, agachamento e HUD. Teste automatizado do simulador: 25 pistas alcançaram 500 mil pontos.
 - Layout examinado em tamanho mobile de 390 × 844 CSS px.
-- Sessão HTTP da mesma origem aceita; origem externa rejeitada com 403.
 - Esta inspeção não substitui medição em Android intermediário e iPhone físicos.
 
 ## Próxima evolução visual
 P0: tornar o primeiro minuto mais legível. Tutorial contextual de barreira, portal e van. Melhorar antecipação dos obstáculos e feedback ao coletar/bater. Testar polegares, área de gestos e visibilidade do patinete em telas pequenas.
 P1: personagens com malha e rig artístico autoral, mantendo interfaces Look e RIDERS. Produzir animações de direção, salto, postura baixa e reação. Não acoplar hitbox ao tamanho visual de cada influencer.
-P1: fachadas, janelas, varandas, sinalização, asfalto e parallax de cidade. Trocar o tema por distritos brasileiros autorais. A cidade atual é fictícia; não anunciar réplica de Uberlândia.
-P1: carros de ambientação em vias laterais e obstáculos móveis com simulação determinística. As vans colidíveis atuais estão estacionadas.
-P1: desenhar uma onda estática reconhecível, com intensidade visual ligada à mesma pressure.
+P1: distritos brasileiros autorais, com rotas e arquitetura próprias. A cidade atual é fictícia.
 P2: trilha original, áudio espacial leve e partículas em pool, com limite de draw calls.
 P2: PWA instalável e cache explícito do modo treino; depois avaliar aplicativo independente.
 
