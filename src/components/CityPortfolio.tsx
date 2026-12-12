@@ -32,22 +32,25 @@ export function CityGuideIntro({city}:{city:City}){
 export function CityCollection({city}:{city:City}){
  const lang=useLang(),u=UI[lang],guide=CITY_GUIDES[city.slug],images=guide?.media.filter(m=>m.kind==='image')??[],videos=guide?.media.filter(m=>m.kind==='video')??[];
  const collection=useRef<HTMLElement>(null),lightbox=useRef<HTMLDialogElement>(null),[active,setActive]=useState(-1);
- // Keep the native video controls and pause playback when leaving the frame.
+ // Videos are already moving as the scroll-driven reveal starts. Only
+ // visible films decode/play; a nested viewer or hidden tab suspends them.
  useEffect(()=>{
   const el=collection.current,root=el?.closest('dialog');if(!el||!root)return;
-  const films=Array.from(el.querySelectorAll('video'));
-  const io=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)(entry.target as HTMLVideoElement).pause();}},{root,threshold:.1});
-  films.forEach(v=>io.observe(v));
-  const hidden=()=>{if(document.hidden)films.forEach(v=>v.pause());};
-  document.addEventListener('visibilitychange',hidden);
-  return()=>{io.disconnect();document.removeEventListener('visibilitychange',hidden);films.forEach(v=>v.pause());};
- },[city.slug]);
+  const films=Array.from(el.querySelectorAll<HTMLVideoElement>('.gj-city-film-frame video'));
+  const visible=new Set<HTMLVideoElement>();
+  const mq=matchMedia('(prefers-reduced-motion: reduce)');
+  const sync=()=>{for(const v of films){if(!document.hidden&&active<0&&root.open&&visible.has(v)&&!mq.matches&&document.documentElement.dataset.motion!=='reduced'){v.muted=true;if(v.paused)void v.play().catch(()=>{});}else v.pause();}};
+  const io=new IntersectionObserver(entries=>{for(const entry of entries){const v=entry.target as HTMLVideoElement;if(entry.isIntersecting)visible.add(v);else visible.delete(v);}sync();},{root,threshold:0.01});
+  films.forEach(v=>io.observe(v));document.addEventListener('visibilitychange',sync);mq.addEventListener('change',sync);
+  const mo=new MutationObserver(sync);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});mo.observe(root,{attributes:true,attributeFilter:['open']});
+  return()=>{io.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',sync);mq.removeEventListener('change',sync);films.forEach(v=>v.pause());};
+ },[city.slug,active]);
  useEffect(()=>{setActive(-1);lightbox.current?.close();},[city.slug]);
  useEffect(()=>{const d=lightbox.current;if(!d)return;if(active>=0&&!d.open){collection.current?.querySelectorAll('video').forEach(v=>v.pause());d.showModal();}else if(active<0&&d.open)d.close();},[active]);
  const media=[...videos,...images];
  if(!images.length&&!videos.length)return null;
  return <section ref={collection} className="gj-city-collection" id="city-collection"><h2>{u[2]}<em>{city.name}.</em></h2>
- {videos.length>0&&<div className="gj-city-films"><h3>{u[3]} · {city.name}</h3>{videos.map((m,i)=><figure key={m.src} data-city-media="video"><div className="gj-city-media-frame gj-city-film-frame" style={{aspectRatio:m.width+'/'+m.height,width:'min(100%, '+Math.round(70*m.width/m.height)+'svh)'}}><video controls playsInline preload="none" poster={images[0]?.src} width={m.width} height={m.height} aria-label={m.alt||u[3]+' · '+city.name}><source src={m.src} type="video/mp4"/></video><button className="gj-city-film-expand" type="button" onClick={()=>setActive(i)} aria-label={m.alt+' · '+u[1]} title={u[1]}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div><figcaption><span>{String(i+1).padStart(2,'0')} · {city.name}</span><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} ↗</a></figcaption></figure>)}</div>}
+ {videos.length>0&&<div className="gj-city-films"><h3>{u[3]} · {city.name}</h3>{videos.map((m,i)=><figure key={m.src} data-city-media="video"><div className="gj-city-media-frame gj-city-film-frame" style={{aspectRatio:m.width+'/'+m.height,width:'min(100%, '+Math.round(70*m.width/m.height)+'svh)'}}><video controls muted loop playsInline preload="metadata" width={m.width} height={m.height} aria-label={m.alt||u[3]+' · '+city.name}><source src={m.src} type="video/mp4"/></video><button className="gj-city-film-expand" type="button" onClick={()=>setActive(i)} aria-label={m.alt+' · '+u[1]} title={u[1]}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div><figcaption><span>{String(i+1).padStart(2,'0')} · {city.name}</span><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} ↗</a></figcaption></figure>)}</div>}
  {images.length>0&&<div className="gj-city-gallery">{images.map((m,i)=><figure key={m.src} data-city-media="image" data-city-side={i%2===0?'left':'right'}><button className="gj-city-media-frame" type="button" onClick={()=>setActive(i+videos.length)} aria-label={`${m.alt} — ${i+1}/${images.length}`}><img src={m.src} alt={m.alt} width={m.width} height={m.height} loading="lazy" decoding="async"/><span aria-hidden="true">↗</span></button><figcaption><span>{String(i+1+videos.length).padStart(2,'0')} · {city.name}</span><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} ↗</a></figcaption></figure>)}</div>}
  <dialog ref={lightbox} className="gj-city-lightbox gj-city-depth-lightbox" onCancel={e=>{e.preventDefault();e.stopPropagation();setActive(-1);}} onClick={e=>{if(e.target===e.currentTarget)setActive(-1);}} aria-label={city.name}>
  {active>=0&&<CityDepthViewer key={city.slug+'-'+active} media={media} initial={active} city={city.name} closeLabel={u[9]} sourceLabel={u[10]} onClose={()=>setActive(-1)}/>}

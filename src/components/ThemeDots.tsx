@@ -1,0 +1,5 @@
+'use client';
+import {setTheme,useTheme,useLang} from '@/i18n';
+import {track} from '@/lib/analytics';
+const labels:Record<string,readonly [string,string,string]>={pt:['Tema','Tema azul','Tema branco'],en:['Theme','Blue theme','White theme'],es:['Tema','Tema azul','Tema blanco'],it:['Tema','Tema blu','Tema bianco'],fr:['Thème','Thème bleu','Thème blanc'],de:['Design','Blaues Design','Weißes Design'],ja:['テーマ','青のテーマ','白のテーマ'],zh:['主题','蓝色主题','白色主题'],ko:['테마','파란색 테마','흰색 테마']};
+export default function ThemeDots(){const theme=useTheme(),lang=useLang(),u=labels[lang]||labels.en;return <div className="sfh__switch sfh__theme-dots" role="group" aria-label={u[0]} data-theme={theme}><button type="button" className="sfh__theme-dot sfh__theme-dot--blue" aria-label={u[1]} title={u[1]} aria-pressed={theme==='dark'} onClick={()=>{setTheme('dark');track('theme',{theme:'dark'});}}><span aria-hidden="true"/></button><button type="button" className="sfh__theme-dot sfh__theme-dot--white" aria-label={u[2]} title={u[2]} aria-pressed={theme==='light'} onClick={()=>{setTheme('light');track('theme',{theme:'light'});}}><span aria-hidden="true"/></button></div>;}

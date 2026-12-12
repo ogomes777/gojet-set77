@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {useLang} from '@/i18n';
+import ThemeDots from './ThemeDots';
 import type {CityMedia} from '@/content/city-guides';
 
 const DepthGallery=dynamic(()=>import('./originkit/DepthGallery'),{ssr:false});
@@ -23,7 +24,7 @@ export default function CityDepthViewer({media,initial,city,closeLabel,sourceLab
  const cover=media.find(m=>m.kind==='image')?.src;
  const fallback='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#102b47"/><path d="M350 170L480 250 350 330Z" fill="#8fc8ff"/></svg>');
  const plates=useMemo(()=>ordered.map(m=>m.kind==='image'?m.src:cover||fallback),[ordered,cover,fallback]);
- const stage=useRef<HTMLDivElement>(null);
+ const stage=useRef<HTMLDivElement>(null),film=useRef<HTMLVideoElement>(null);
  const [index,setIndex]=useState(0),[playing,setPlaying]=useState(ordered[0]?.kind==='video'),[reduced,setReduced]=useState(false),[hidden,setHidden]=useState(false),[dark,setDark]=useState(true),[size,setSize]=useState({w:520,h:390});
  const current=ordered[index]||ordered[0];
  const previous=useRef(0);
@@ -49,6 +50,7 @@ export default function CityDepthViewer({media,initial,city,closeLabel,sourceLab
  // different city. The original source itself stays byte-for-byte unchanged.
  const rotated=useMemo(()=>[...plates.slice(offset),...plates.slice(0,offset)],[plates,offset]);
  useEffect(()=>{if(!playing&&!hidden&&!reduced){previous.current=offset;setIndex(offset);}},[offset,playing,hidden,reduced]);
+ useEffect(()=>{const el=film.current;if(!el||!playing)return;if(hidden||reduced)el.pause();else{el.muted=true;void el.play().catch(()=>{});}return()=>el.pause();},[playing,hidden,reduced,index]);
  const closeFilm=()=>{setOffset(index);setPlaying(false);};
  const key=(e:React.KeyboardEvent<HTMLDivElement>)=>{if(playing||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','PageDown','PageUp'].includes(e.key)||e.target instanceof HTMLSelectElement)return;e.preventDefault();const sign=['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?-1:1;
   if(reduced){const n=(index+sign+ordered.length)%ordered.length;setIndex(n);previous.current=n;return;}
@@ -56,9 +58,10 @@ export default function CityDepthViewer({media,initial,city,closeLabel,sourceLab
  };
  if(!current)return null;
  return <div className="gj-city-depth-viewer" onKeyDown={key}>
+  <div className="gj-city-depth-themes"><ThemeDots/></div>
   <button className="gj-city-depth-close" type="button" aria-label={closeLabel} title={closeLabel} onClick={onClose} autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
   <div ref={stage} className="gj-city-depth-stage" tabIndex={0} aria-label={city+' · '+u[0]}>
-   {playing&&current.kind==='video'?<div className="gj-city-depth-film"><video key={current.src} src={current.src} controls playsInline autoPlay={!hidden} preload="metadata" poster={cover} aria-label={current.alt}/><button type="button" onClick={closeFilm}>{u[2]} ↗</button></div>:reduced||hidden?<img className="gj-city-depth-still" src={plates[index]} alt={current.alt}/>:<DepthGallery images={rotated} background={dark?'#0b1522':'#f3f5f8'} cardWidth={size.w} cardHeight={size.h} depth={5} spread={2.4} radius={3} mood={{strength:3,blobSize:5,grain:0}} parallax={{pointer:6,breath:5,drift:4}} sensitivity={5} smoothing={7} style={{touchAction:'none'}}/>}
+   {playing&&current.kind==='video'?<div className="gj-city-depth-film"><video ref={film} key={current.src} src={current.src} controls muted loop playsInline autoPlay={!hidden&&!reduced} preload="metadata" aria-label={current.alt}/><button type="button" onClick={closeFilm}>{u[2]} ↗</button></div>:reduced||hidden?<img className="gj-city-depth-still" src={plates[index]} alt={current.alt}/>:<DepthGallery images={rotated} background={dark?'#0b1522':'#f3f5f8'} cardWidth={size.w} cardHeight={size.h} depth={5} spread={2.4} radius={3} mood={{strength:3,blobSize:5,grain:0}} parallax={{pointer:6,breath:5,drift:4}} sensitivity={5} smoothing={7} style={{touchAction:'none'}}/>}
   </div>
   <div className="gj-city-depth-caption">
    <p lang="pt-BR">{current.alt||city}</p><a href={current.source} target="_blank" rel="noopener noreferrer">{sourceLabel}: {current.credit} ↗</a>

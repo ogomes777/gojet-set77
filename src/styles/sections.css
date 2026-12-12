@@ -901,14 +901,22 @@ html[data-motion=reduced] .gj-ticket__copy,html[data-motion=reduced] .gj-ticket_
 @media(prefers-reduced-motion:reduce){.gj-ticket__copy,.gj-ticket__verified svg{animation:none!important;translate:none}}
 
 /* Selected-city guide invitation: one blue sweep at selection, then a soft pulse. */
-.gj-explore__card .gj-city-enter{position:relative;display:inline-block;max-width:100%;text-decoration:none;color:var(--gj-blue);padding-bottom:3px;isolation:isolate;animation:gj-city-guide-breathe 3.4s ease-in-out infinite}
+.gj-explore__card .gj-city-enter{position:relative;display:inline-block;max-width:100%;text-decoration:none;color:#9fd2ff;padding-bottom:3px;isolation:isolate;animation:gj-city-guide-breathe 3.4s ease-in-out infinite}
 .gj-explore__card .gj-city-enter::before,.gj-explore__card .gj-city-enter::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;pointer-events:none}
 .gj-explore__card .gj-city-enter::before{background:currentColor;opacity:.55}
 .gj-explore__card .gj-city-enter::after{background:linear-gradient(90deg,transparent,#3c9dff,#ccecff,#3c9dff,transparent);background-size:220% 100%;animation:gj-city-guide-sweep 3.4s ease-in-out infinite;box-shadow:0 0 7px #449fff80}
-.gj-explore__card .gj-city-enter:is(:hover,:focus-visible){color:var(--gj-blue);text-shadow:0 0 9px #60baff99;animation-play-state:paused}
+.gj-explore__card .gj-city-enter:is(:hover,:focus-visible){color:#9fd2ff;text-shadow:0 0 9px #60baff99;animation-play-state:paused}
 .gj-explore__card .gj-city-enter:is(:hover,:focus-visible)::after{animation:none;background:radial-gradient(ellipse at var(--city-pointer,50%) 50%,#d5f2ff,#5aaaff 30%,transparent 70%);opacity:1}
-html[data-theme=dark] .gj-explore__card .gj-city-enter{color:#96c9ff}
+html[data-theme=dark] .gj-explore__card .gj-city-enter{color:#9fd2ff}
 @keyframes gj-city-guide-breathe{0%,100%{text-shadow:0 0 2px #368dfb30}35%,55%{text-shadow:0 0 9px #449fffaa}}
 @keyframes gj-city-guide-sweep{0%{background-position:150% 0;opacity:.45}38%{background-position:-50% 0;opacity:1}68%,100%{background-position:-50% 0;opacity:.35}}
 html[data-motion=reduced] .gj-explore__card .gj-city-enter,html[data-motion=reduced] .gj-explore__card .gj-city-enter::after{animation:none}
 @media(prefers-reduced-motion:reduce){.gj-explore__card .gj-city-enter,.gj-explore__card .gj-city-enter::after{animation:none}}
+
+/* Retain the original text ink; the blue highlight travels independently. */
+.gj-city-enter__text{display:block}
+.gj-city-enter__shine{position:absolute;inset:0 0 3px;pointer-events:none;color:transparent;background:linear-gradient(100deg,transparent 28%,#459bff 44%,#ccecff 50%,#459bff 56%,transparent 72%);background-size:240% 100%;background-clip:text;-webkit-background-clip:text;animation:gj-city-guide-ink 3.4s ease-in-out infinite}
+@keyframes gj-city-guide-ink{0%{background-position:150% 0;opacity:0}12%{opacity:1}42%{background-position:-50% 0;opacity:.9}58%,100%{background-position:-50% 0;opacity:0}}
+.gj-city-enter:is(:hover,:focus-visible) .gj-city-enter__shine{animation:none;background-position:var(--city-pointer,50%) 0;opacity:.9}
+html[data-motion=reduced] .gj-city-enter__shine{animation:none;display:none}
+@media(prefers-reduced-motion:reduce){.gj-city-enter__shine{animation:none;display:none}}

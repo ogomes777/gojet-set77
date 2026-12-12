@@ -198,3 +198,8 @@ html[data-motion=reduced] .gj-city-box-float>.framer-box-carousel{animation:none
 .gj-city-depth-film video{width:auto;max-width:100%;max-height:calc(100% - 60px);object-fit:contain}
 @media(max-width:700px){.gj-city-depth-caption{min-height:105px;padding-inline:16px}.gj-city-depth-film{padding:44px 12px 0}}
 @media(prefers-reduced-motion:reduce){.gj-city-depth-close{transition:none}}
+
+/* Reuse the exact header beads in the gallery's own modal top layer. */
+.gj-city-depth-themes{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(clamp(12px,2.2vw,42px),env(safe-area-inset-left));z-index:10;color:var(--gj-ink)}
+.gj-city-depth-themes .sfh__theme-dot{background:none;min-height:0;min-width:22px;width:50%;height:100%;padding:0;border:0;box-shadow:none}
+.gj-city-depth-themes .sfh__theme-dot span{pointer-events:none}

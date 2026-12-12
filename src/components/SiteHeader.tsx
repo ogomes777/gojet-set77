@@ -1,4 +1,5 @@
 'use client';
+import ThemeDots from './ThemeDots';
 import {AppDownloadLink} from './AppDownload';
 import { useEffect, useRef, useState } from 'react';
 import { ui, writeMotionPreference, type MotionMode } from '@/experience/motion';
@@ -8,7 +9,7 @@ import { SUPPORT, waLink } from '@/content/jet';
 import GoJetLogo from './GoJetLogo';
 import MenuIdentity from './MenuIdentity';
 import HeaderRasterLogo from './HeaderRasterLogo';
-import { LANGS, initPrefs, setLang, setTheme, useLang, useM, useTheme, type Lang } from '@/i18n';
+import { LANGS, initPrefs, setLang, useLang, useM, type Lang } from '@/i18n';
 
 const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'contato', 'ajuda'] as const;
 const FLAGS: Record<Lang, string> = { pt: '🇧🇷', en: '🇬🇧', es: '🇪🇸', it: '🇮🇹', fr: '🇫🇷', de: '🇩🇪', ja: '🇯🇵', zh: '🇨🇳', ko: '🇰🇷' };
@@ -23,7 +24,6 @@ const SECTION_IDS: Record<(typeof SECTIONS)[number], string[]> = {
 export default function SiteHeader() {
   const m = useM();
   const lang = useLang();
-  const theme = useTheme();
   const motion = ui.useStore((s) => s.motion);
   const webgl = ui.useStore((s) => s.webgl);
   const [menu, setMenu] = useState(false);
@@ -127,10 +127,7 @@ export default function SiteHeader() {
             <span className="sfh__locale-code" aria-hidden="true">{lang.toUpperCase()}</span>
             <span className={'sfh__flag sfh__flag--' + lang} aria-hidden="true">{FLAGS[lang]}</span>
           </button>
-          <div className="sfh__switch sfh__theme-dots" role="group" aria-label={m.header.theme} data-theme={theme}>
-            <button type="button" className="sfh__theme-dot sfh__theme-dot--blue" aria-label={m.header.themeDark} title={m.header.themeDark} aria-pressed={theme==='dark'} onClick={()=>{setTheme('dark');track('theme',{theme:'dark'});}}><span aria-hidden="true"/></button>
-            <button type="button" className="sfh__theme-dot sfh__theme-dot--white" aria-label={m.header.themeLight} title={m.header.themeLight} aria-pressed={theme==='light'} onClick={()=>{setTheme('light');track('theme',{theme:'light'});}}><span aria-hidden="true"/></button>
-          </div>
+          <ThemeDots/>
         </div>
         <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><HeaderRasterLogo /></a>
         <div className="sfh__right">

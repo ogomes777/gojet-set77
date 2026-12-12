@@ -10,8 +10,14 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ramp = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const land = (dots as [number, number][]).map(([a, b]) => ({ v: world(a, b), br: a > -34.5 && a < 5.5 && b > -74.5 && b < -34.5 }));
-const brazil = (outline as [number, number][][]).map((ring) => ring.map(([a, b]) => world(a, b)));
+const brazilRings=outline as [number,number][][];
+// Classify land once using the actual national outline, never its bounding box.
+const inBrazil=(lat:number,lon:number)=>{
+ if(lat< -34.5||lat>5.5||lon< -74.5||lon> -34.5)return false;
+ return brazilRings.some(ring=>{let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [a,b]=ring[i],[u,v]=ring[j];if((a>lat)!==(u>lat)&&lon<(v-b)*(lat-a)/(u-a)+b)inside=!inside;}return inside;});
+};
+const land = (dots as [number, number][]).map(([a, b]) => ({ v: world(a, b), br: inBrazil(a,b) }));
+const brazil = brazilRings.map((ring) => ring.map(([a, b]) => world(a, b)));
 export const cityVec = CITIES.map((c) => world(c.lat, c.lon));
 function arc(a: Vec,b: Vec,t:number,lift:number):Vec {
   const ang=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),den=Math.sin(ang)||1;
@@ -86,7 +92,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
   };
   for (const vs of grids) trace(vs, '#a2d1ff17', 0.55);
   // terra em 5 faixas de luz (um path por faixa: barato)
-  const bins: { x: number; y: number; s: number }[][] = Array.from({ length: 5 }, () => []);
+  const bins: { x: number; y: number; s: number }[][] = Array.from({ length: 10 }, () => []);
   const dotScale = Math.min(1.8, 0.86 + (s.zoom - 1) * 0.35);
   for (let j = 0; j < land.length; j++) {
     const q = project(land[j].v); if (q.z <= 0.015) continue;
@@ -94,10 +100,15 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     const shimmer = j % 9 === 0 ? 0.12 * Math.sin(s.ambient * 0.85 + j * 0.73) : 0;
     const light = clamp(0.45 + q.z * 0.52 - ((q.x - cx) / R) * 0.13 - ((q.y - cy) / R) * 0.1 + shimmer);
     const item = { x: q.x, y: q.y, s: (0.65 + q.z * 1.05) * dotScale };
-    bins[Math.min(4, Math.floor(light * 5))].push(item);
+    const br=land[j].br;if(br)item.s*=1.12;
+    bins[(br?5:0)+Math.min(4, Math.floor(light * 5))].push(item);
   }
-  bins.forEach((bin, i) => { ctx.beginPath(); for (const q of bin) { ctx.moveTo(q.x + q.s, q.y); ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2); } ctx.fillStyle = `rgba(153,201,245,${0.32 + i * 0.12})`; ctx.fill(); });
-  for (const ring of brazil) trace(ring, `rgba(190,228,255,${0.12 + 0.36 * ramp(s.zoom, 1, 2.2)})`, 0.9, true);
+  bins.forEach((bin, i) => { ctx.beginPath(); for (const q of bin) { ctx.moveTo(q.x + q.s, q.y); ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2); } ctx.fillStyle = i<5?`rgba(153,201,245,${0.28 + i * 0.105})`:`rgba(122,203,255,${0.65+(i-5)*.08})`; ctx.fill(); });
+  // Two batched strokes create a halo without per-dot shadow blur.
+  for (const ring of brazil) {
+    trace(ring, `rgba(58,151,255,${.23+.12*ramp(s.zoom,1,2.2)})`, 4.2, true);
+    trace(ring, `rgba(197,234,255,${.70+.22*ramp(s.zoom,1,2.2)})`, 1.5, true);
+  }
   const shade = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.36, R * 0.12, cx + R * 0.1, cy + R * 0.15, R * 1.16);
   shade.addColorStop(0, '#07132200'); shade.addColorStop(0.65, '#07132200'); shade.addColorStop(1, '#0713228c');
   ctx.fillStyle = shade; disk(R); ctx.fill(); ctx.restore();
