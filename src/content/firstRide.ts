@@ -3,7 +3,7 @@ import rulePartsJson from './ruleParts.json';
  * Mídia do capítulo "Primeira corrida" (public/first-ride). Origem e licença em handoff/first-ride.
  * - Busto: derivado transcodificado do vídeo 4K de referência indicado pelo usuário + cérebro de vidro procedural
  *   (scripts/first-ride/build_media.py). Quadros all-intra: o seek por cursor/toque é instantâneo.
- * - Pulso: só a luz do cérebro, mesmo timing, sobreposta em "screen" e modulada em runtime.
+ * - Mergulho: still 2× da região do cérebro no quadro de frente (nítido no zoom do mergulho).
  * - Episódios: renders 3D originais com alfa (scripts/first-ride/rules/render.mjs), 1600×1200 e 800×600.
  */
 export const BUST = {
@@ -23,6 +23,11 @@ export const BUST = {
   aspect: 1,
   /** Centro do cérebro no quadro (fração), média dos quadros; ancora o enquadramento. */
   brain: { x: 0.5, y: 0.236 },
+  /**
+   * Still do mergulho (scripts/first-ride/build_dive.py): região do cérebro no quadro de frente recomposta em 2× com o
+   * cérebro renderizado nativo. Sobreposto ao vídeo, alinhado, enquanto a câmera está dentro da palavra (zoom de até 3.7×).
+   */
+  dive: { src: '/first-ride/first-ride-dive-brain.webp', frame: 30, x: 300 / 2160, y: 0, w: 1520 / 2160, h: 1120 / 2160 },
 } as const;
 
 export const RULE_VISUALS = [

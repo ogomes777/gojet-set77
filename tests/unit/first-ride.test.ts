@@ -29,7 +29,7 @@ describe('firstRideTimeline', () => {
   it('atravessa as letras antes de revelar o busto', () => {
     const s = firstRideTimeline(0.22, 2000);
     expect(s.zoom).toBeGreaterThan(30); expect(s.cover).toBeLessThan(0.5); expect(s.studio).toBe(1);
-    expect(firstRideTimeline(0.17, 2000).dive).toBeGreaterThan(0.9);
+    expect(firstRideTimeline(0.145, 2000).dive).toBeGreaterThan(0.9);
     expect(firstRideTimeline(0.33, 2000).dive).toBe(0);
   });
   it('o track percorre exatamente a largura medida, sem passar dos extremos', () => {
@@ -90,5 +90,25 @@ describe('primeira corrida: câmera em travelling', () => {
     for (let i = 0; i < PANELS; i++) expect(firstRideTimeline(panelProgress(i), 1000).move).toBeCloseTo(0, 5);
     const mid = (panelProgress(2) + panelProgress(3)) / 2;
     expect(firstRideTimeline(mid, 1000).move).toBeGreaterThan(0.9);
+  });
+});
+
+describe('primeira corrida: título surge na entrada do capítulo', () => {
+  it('começa a revelar antes de fixar e está inteiro ao fixar', () => {
+    expect(firstRideTimeline(0, 1000, false, 42, 0).title).toBe(0);
+    const mid = firstRideTimeline(0, 1000, false, 42, 0.6).title;
+    expect(mid).toBeGreaterThan(0.2); expect(mid).toBeLessThan(1);
+    expect(firstRideTimeline(0, 1000, false, 42, 1).title).toBe(1);
+  });
+});
+
+describe('copy dos painéis', () => {
+  it('revela com a chegada do painel e volta ao rolar para trás', async () => {
+    const { copyIn } = await import('@/components/first-ride/timeline');
+    expect(copyIn(2, 0.5, 1.4)).toBe(0);
+    expect(copyIn(2, 0.5, 1.8)).toBeGreaterThan(0.3);
+    expect(copyIn(2, 0.5, 2)).toBe(1);
+    expect(copyIn(0, 0.34, 0)).toBe(0);
+    expect(copyIn(0, 0.41, 0)).toBe(1);
   });
 });

@@ -56,13 +56,17 @@ export function panelProgress(i: number) {
   return GALLERY_FROM + (seg / (PANELS - 1)) * (GALLERY_TO - GALLERY_FROM);
 }
 
-export function firstRideTimeline(raw: number, travel: number, reduced = false, zoomMax = 42): FirstRideState {
+/**
+ * @param enter entrada do palco antes de fixar (0 = topo do capítulo na base da tela, 1 = fixado). O título já
+ *   surge e revela enquanto o capítulo sobe, logo depois da transição do Como usar.
+ */
+export function firstRideTimeline(raw: number, travel: number, reduced = false, zoomMax = 42, enter = 1): FirstRideState {
   const p = clamp(Number.isFinite(raw) ? raw : 0);
   if (reduced) {
     return { p, title: 1, sweep: 1, kicker: 1, portal: 0, zoom: 1, cover: 0, studio: 1, figure: 1, dive: 0, hint: 0, gallery: 1, track: 0, episode: 0, scan: 0, move: 0, x: 0, exit: 0, paper: 0, tone: 'light', phase: 'all' };
   }
-  const portal = ramp(p, 0.135, 0.22);
-  const cover = 1 - ramp(p, 0.195, 0.235);
+  const portal = ramp(p, 0.11, 0.195);
+  const cover = 1 - ramp(p, 0.17, 0.21);
   const g = clamp((p - GALLERY_FROM) / (GALLERY_TO - GALLERY_FROM));
   // cada painel "pousa" no centro (pausa de leitura) e o percurso entre eles é suave — contínuo e reversível
   const seg = g * (PANELS - 1), i = Math.min(PANELS - 2, Math.floor(seg));
@@ -70,17 +74,17 @@ export function firstRideTimeline(raw: number, travel: number, reduced = false, 
   const track = (i + step) / (PANELS - 1);
   return {
     p,
-    title: ramp(p, 0, 0.03),
-    sweep: ramp(p, 0.02, 0.075),
-    kicker: ramp(p, 0.045, 0.08) * (1 - ramp(p, 0.115, 0.133)),
+    title: ramp(enter, 0.3, 0.92),
+    sweep: ramp(enter, 0.5, 1) * 0.55 + ramp(p, 0, 0.04) * 0.45,
+    kicker: ramp(p, 0.004, 0.035) * (1 - ramp(p, 0.09, 0.108)),
     portal,
     // crescimento exponencial: a letra parece vir até a câmera, não "dar zoom".
     zoom: Math.pow(Math.max(2, zoomMax), portal),
     cover,
-    studio: ramp(p, 0.12, 0.2),
-    figure: ramp(p, 0.14, 0.18) * (1 - ramp(p, 0.915, 0.985)),
-    dive: 1 - ramp(p, 0.165, 0.31),
-    hint: ramp(p, 0.25, 0.28) * (1 - ramp(p, 0.33, 0.36)),
+    studio: ramp(p, 0.1, 0.18),
+    figure: ramp(p, 0.115, 0.155) * (1 - ramp(p, 0.915, 0.985)),
+    dive: 1 - ramp(p, 0.14, 0.29),
+    hint: ramp(p, 0.23, 0.26) * (1 - ramp(p, 0.31, 0.34)),
     gallery: ramp(p, 0.33, 0.385) * (1 - ramp(p, 0.9, 0.955)),
     track,
     episode: track * (PANELS - 1),
@@ -90,7 +94,7 @@ export function firstRideTimeline(raw: number, travel: number, reduced = false, 
     exit: ramp(p, 0.895, 1),
     paper: ramp(p, 0.905, 1),
     tone: cover > 0.5 ? 'dark' : 'light',
-    phase: p < 0.135 ? 'title' : p < 0.235 ? 'portal' : p < 0.36 ? 'figure' : p < 0.895 ? 'gallery' : 'exit',
+    phase: p < 0.11 ? 'title' : p < 0.21 ? 'portal' : p < 0.36 ? 'figure' : p < 0.895 ? 'gallery' : 'exit',
   };
 }
 
@@ -114,6 +118,14 @@ export function cardDepth(d: number) {
 export function copyGlow(d: number) {
   const pos = clamp((0.45 - d) / 0.9);
   return { pos, power: Math.sin(Math.PI * pos) };
+}
+
+/**
+ * Revelação da copy do painel i (0..1), presa à câmera: sobe palavra a palavra enquanto o painel chega
+ * e termina quando ele pousa; volta a descer ao rolar para trás. O 1º painel revela com a entrada da galeria.
+ */
+export function copyIn(i: number, p: number, scan: number) {
+  return i === 0 ? ramp(p, 0.345, 0.405) : clamp((scan - i + 0.5) / 0.42);
 }
 
 /** Respiração lenta 0..1 (inspira mais rápido que expira). */

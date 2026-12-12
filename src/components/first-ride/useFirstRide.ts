@@ -2,18 +2,18 @@
 import { useEffect, type RefObject } from 'react';
 import { clamp, mix, ramp, isReduced } from '@/experience/motion';
 import { BUST } from '@/content/firstRide';
-import { breath, cardDepth, copyGlow, firstRideTimeline, panelProgress, type FirstRideState } from './timeline';
+import { breath, cardDepth, copyGlow, copyIn, firstRideTimeline, panelProgress, type FirstRideState } from './timeline';
 
 type Refs = {
   section: RefObject<HTMLElement | null>; runway: RefObject<HTMLDivElement | null>; stage: RefObject<HTMLDivElement | null>;
   cover: RefObject<HTMLDivElement | null>; figure: RefObject<HTMLDivElement | null>; body: RefObject<HTMLDivElement | null>;
-  video: RefObject<HTMLVideoElement | null>;
+  video: RefObject<HTMLVideoElement | null>; dive: RefObject<HTMLImageElement | null>;
   viewport: RefObject<HTMLDivElement | null>; track: RefObject<HTMLOListElement | null>; wire: RefObject<SVGSVGElement | null>;
 };
 
 const FRAMES = BUST.frames, FPS = BUST.fps, LAST = FRAMES - 1;
 /** Quadro do perfil frontal (yaw ≈ 0°) no vídeo: centro do balanço ambiente. */
-const FRONT = 30;
+const FRONT = BUST.dive.frame;
 
 /**
  * Ponto mais "grosso" do último glifo do título (transformada de distância num canvas pequeno):
@@ -72,7 +72,7 @@ function wirePath(points: { x: number; y: number }[]) {
 export function useFirstRide(refs: Refs) {
   useEffect(() => {
     const section = refs.section.current, runway = refs.runway.current, stage = refs.stage.current, cover = refs.cover.current;
-    const figure = refs.figure.current, body = refs.body.current, video = refs.video.current;
+    const figure = refs.figure.current, body = refs.body.current, video = refs.video.current, dive = refs.dive.current;
     const viewport = refs.viewport.current, track = refs.track.current, wire = refs.wire.current;
     if (!section || !runway || !stage || !cover || !figure || !body || !video || !viewport || !track || !wire) return;
     const h2 = cover.querySelector<HTMLElement>('h2')!;
@@ -108,10 +108,11 @@ export function useFirstRide(refs: Refs) {
     let head = { x: 0, y: 0, font: 100 }, zoomed = false;
     let centers: number[] = [];
     // busto: quadro atual (giro) e inclinação (olhar para cima/baixo), ambos com inércia
-    let yaw = FRONT, shown = -1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
-    let pointer = { x: 0.5, y: 0.5, last: -1e9 };
+    let yaw = FRONT, shown = -1, landed = -1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
+    let pointer = { x: 0.5, y: 0.5, inside: false };
     let touch: { id: number; x: number; y: number; mode?: 'x' | 'y' } | null = null;
-    let drag = FRONT, dragLast = -1e9;
+    /** Arrasto horizontal no toque: deslocamento do giro (quadros) que fica onde o dedo deixou. */
+    let drag = 0;
     // paralaxe do cursor (camadas separadas reagem em profundidades diferentes)
     let tilt = { x: 0, y: 0 }, tiltS = { x: 0, y: 0 };
 
@@ -178,6 +179,8 @@ export function useFirstRide(refs: Refs) {
       const r = runway.getBoundingClientRect();
       return clamp(-r.top / Math.max(1, runway.offsetHeight - stage.offsetHeight));
     };
+    /** Entrada do capítulo antes de fixar: 0 com o topo na base da tela, 1 ao fixar. */
+    const entering = () => clamp(1 - runway.getBoundingClientRect().top / Math.max(1, H || innerHeight));
 
     /** Busto: o centro do cérebro no quadro cai no ponto da cena, com escala, respiração e olhar vertical. */
     const placeFigure = (s: FirstRideState, now: number) => {
@@ -204,22 +207,21 @@ export function useFirstRide(refs: Refs) {
     };
 
     /** Quadro-alvo do giro: balanço ambiente vivo + cursor (absoluto) + arrasto + caminhada da galeria. */
-    const targetYaw = (s: FirstRideState, now: number) => {
-      const t = now / 1000;
-      const sway = FRONT + 17 * Math.sin(t * 0.37) + 6 * Math.sin(t * 0.91 + 1.3);
-      let f = mix(sway, mix(6 + s.track * 78, sway, 0.25), s.gallery);
-      const pw = clamp(1 - (now - pointer.last - 2600) / 1400);
-      if (pw > 0) f = mix(f, pointer.x * LAST, pw);
-      const dw = clamp(1 - (now - dragLast - 1800) / 1600);
-      if (dw > 0) f = mix(f, drag, dw);
-      return Math.max(0, Math.min(LAST, f));
+    /**
+     * Giro do rosto: só se mexe quando a pessoa mexe (cursor, arrasto) ou rola a galeria — nada de balanço sozinho.
+     * No mergulho o rosto fica de frente (o quadro bate com o still em alta do cérebro).
+     */
+    const targetYaw = (s: FirstRideState) => {
+      const base = mix(FRONT, FRONT + (s.track - 0.5) * 56, s.gallery);
+      const hand = (pointer.inside ? (pointer.x - 0.5) * LAST * 0.9 : 0) + drag;
+      // dentro da palavra a cabeça fica travada de frente (o still nítido do mergulho é desse quadro)
+      return Math.max(0, Math.min(LAST, base + hand * clamp(1 - s.dive / 0.35)));
     };
-    const targetPitch = (now: number) => {
-      const pw = clamp(1 - (now - pointer.last - 2600) / 1400);
+    const targetPitch = (s: FirstRideState) => {
       // desktop: altura do cursor; toque: a própria rolagem do dedo (sem capturar o scroll)
-      const fromPointer = (pointer.y - 0.45) * 2 * pw;
+      const fromPointer = pointer.inside ? (pointer.y - 0.45) * 2 : 0;
       const fromScroll = Math.max(-1, Math.min(1, scrollV / 2200));
-      return Math.max(-1, Math.min(1, fromPointer + fromScroll)) + 0.12 * Math.sin(now / 1000 * 0.29);
+      return Math.max(-1, Math.min(1, fromPointer + fromScroll)) * (1 - s.dive);
     };
 
     const draw = (now: number) => {
@@ -228,7 +230,7 @@ export function useFirstRide(refs: Refs) {
       const m = mode();
       const reduced = m === 'reduced';
       const p = progress();
-      const s = firstRideTimeline(p, travel, reduced, zoomMax);
+      const s = firstRideTimeline(p, travel, reduced, zoomMax, entering());
       section.dataset.phase = s.phase;
       if (section.dataset.tone !== s.tone) section.dataset.tone = s.tone;
       const st = section.style;
@@ -264,12 +266,17 @@ export function useFirstRide(refs: Refs) {
       tiltS.x += (tilt.x - tiltS.x) * ease; tiltS.y += (tilt.y - tiltS.y) * ease;
       const live = m === 'cinematic' && s.figure > 0.001;
       if (live) {
-        yaw += (targetYaw(s, now) - yaw) * ease;
-        pitch += (targetPitch(now) - pitch) * (1 - Math.exp(-dt * 4));
+        yaw += (targetYaw(s) - yaw) * ease;
+        pitch += (targetPitch(s) - pitch) * (1 - Math.exp(-dt * 4));
         const f = Math.round(yaw);
         if (f !== shown && video.readyState >= 1 && !video.seeking) { video.currentTime = (f + 0.5) / FPS; shown = f; }
       }
       placeFigure(s, now);
+      // mergulho: o vídeo é ampliado até ~3.7×; por cima, o still 2× do mesmo quadro (cérebro nativo) e dissolve na saída
+      if (dive) {
+        const a = landed === FRONT && shown === FRONT && section.dataset.media === 'ready' ? ramp(s.dive, 0.38, 0.62) : 0, key = a.toFixed(3);
+        if (dive.dataset.a !== key) { dive.dataset.a = key; dive.style.opacity = key; dive.style.visibility = a > 0 ? 'visible' : 'hidden'; }
+      }
 
       // galeria: track medido + profundidade por painel; camadas (fundo, visual, texto) com paralaxes próprias
       // câmera: gira para o lado da viagem e abre o quadro no meio do deslocamento; pousa reta em cada painel
@@ -287,6 +294,7 @@ export function useFirstRide(refs: Refs) {
         c.style.setProperty('--reveal', (k.reveal * (s.p < 0.7 ? s.gallery : 1)).toFixed(3));
         c.style.setProperty('--glow-pos', glow.pos.toFixed(3));
         c.style.setProperty('--glow', (glow.power * s.gallery).toFixed(3));
+        c.style.setProperty('--copy', copyIn(i, s.p, s.scan).toFixed(3));
         c.style.transform = `translate3d(0,${((1 - s.gallery) * 60 + k.lift).toFixed(1)}px,0) perspective(1600px) rotateY(${k.rotate.toFixed(2)}deg) scale(${k.scale.toFixed(4)})`;
         c.style.opacity = (k.alpha * s.gallery).toFixed(3);
         const current = i === ep && s.gallery > 0.5;
@@ -327,17 +335,17 @@ export function useFirstRide(refs: Refs) {
       const nx = clamp((e.clientX - r.left) / r.width), ny = clamp((e.clientY - r.top) / r.height);
       if (e.pointerType === 'mouse') {
         tilt = { x: nx * 2 - 1, y: ny * 2 - 1 };
-        pointer = { x: nx, y: ny, last: performance.now() };
+        pointer = { x: nx, y: ny, inside: true };
         queue(); return;
       }
       if (!touch || touch.id !== e.pointerId) return;
       const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
-      if (!touch.mode) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; touch.mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; if (touch.mode === 'x') drag = yaw; }
-      if (touch.mode === 'x') { drag = Math.max(0, Math.min(LAST, drag + dx / Math.max(1, r.width) * LAST * 1.25)); dragLast = performance.now(); touch.x = e.clientX; touch.y = e.clientY; queue(); }
+      if (!touch.mode) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; touch.mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; }
+      if (touch.mode === 'x') { drag = Math.max(-LAST * 0.5, Math.min(LAST * 0.5, drag + dx / Math.max(1, r.width) * LAST * 1.25)); touch.x = e.clientX; touch.y = e.clientY; queue(); }
     };
     const onDown = (e: PointerEvent) => { prime(); if (e.pointerType !== 'mouse') touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
     const onUp = () => { touch = null; };
-    const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.last = performance.now() - 1500; tilt = { x: 0, y: 0 }; touch = null; queue(); };
+    const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.inside = false; tilt = { x: 0, y: 0 }; touch = null; queue(); };
     const onScroll = () => {
       const now = performance.now(), y = scrollY;
       const dt = Math.max(8, now - (lastScrollT || now - 16));
@@ -378,6 +386,8 @@ export function useFirstRide(refs: Refs) {
     stage.addEventListener('pointermove', onMove, { passive: true }); stage.addEventListener('pointerdown', onDown, { passive: true });
     stage.addEventListener('pointerup', onUp); stage.addEventListener('pointercancel', onUp); stage.addEventListener('pointerleave', onLeave);
     track.addEventListener('focusin', onFocus);
+    const onSeeked = () => { landed = shown; queue(); };
+    video.addEventListener('seeked', onSeeked);
     stage.addEventListener('touchstart', onTouch, { passive: true }); stage.addEventListener('touchmove', onTouch, { passive: true });
     stage.addEventListener('touchend', onTouchEnd); stage.addEventListener('touchcancel', onTouchEnd);
     addEventListener('touchstart', prime, { passive: true, once: true }); addEventListener('click', prime, { passive: true, once: true });
@@ -392,7 +402,7 @@ export function useFirstRide(refs: Refs) {
       removeEventListener('scroll', onScroll); removeEventListener('resize', measure); removeEventListener('pageshow', measure);
       stage.removeEventListener('pointermove', onMove); stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointerup', onUp); stage.removeEventListener('pointercancel', onUp); stage.removeEventListener('pointerleave', onLeave);
-      track.removeEventListener('focusin', onFocus);
+      track.removeEventListener('focusin', onFocus); video.removeEventListener('seeked', onSeeked);
       stage.removeEventListener('touchstart', onTouch); stage.removeEventListener('touchmove', onTouch);
       stage.removeEventListener('touchend', onTouchEnd); stage.removeEventListener('touchcancel', onTouchEnd); clearTimeout(cool);
       removeEventListener('touchstart', prime); removeEventListener('click', prime);

@@ -1,5 +1,5 @@
 'use client';
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { guideHref } from '@/content/guides';
 import { useM, fmt } from '@/i18n';
 import { LINKS, PRODUCT } from '@/content/jet';
@@ -18,7 +18,7 @@ export default function Rules() {
   const refs = {
     section: useRef<HTMLElement>(null), runway: useRef<HTMLDivElement>(null), stage: useRef<HTMLDivElement>(null),
     cover: useRef<HTMLDivElement>(null), figure: useRef<HTMLDivElement>(null), body: useRef<HTMLDivElement>(null),
-    video: useRef<HTMLVideoElement>(null),
+    video: useRef<HTMLVideoElement>(null), dive: useRef<HTMLImageElement>(null),
     viewport: useRef<HTMLDivElement>(null), track: useRef<HTMLOListElement>(null), wire: useRef<SVGSVGElement>(null),
   };
   useFirstRide(refs);
@@ -34,6 +34,9 @@ export default function Rules() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="gj-fr__poster" src={BUST.poster} alt="" decoding="async" />
               <video ref={refs.video} className="gj-fr__video" muted playsInline preload="none" disablePictureInPicture disableRemotePlayback tabIndex={-1} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img ref={refs.dive} className="gj-fr__dive" src={BUST.dive.src} alt="" decoding="async" fetchPriority="low" width={3040} height={2240}
+                style={{ left: `${BUST.dive.x * 100}%`, top: `${BUST.dive.y * 100}%`, width: `${BUST.dive.w * 100}%`, height: `${BUST.dive.h * 100}%` }} />
             </div>
           </div>
 
@@ -45,6 +48,7 @@ export default function Rules() {
                 const img = v ? ruleSrc(v.file) : null;
                 const parts = v ? RULE_PARTS[v.file] : undefined;
                 const val = fmt(r.v, { kmh: PRODUCT.limitKmh });
+                const words = val.split(/\s+/).filter(Boolean);
                 return (
                   <li key={r.k} className="gj-fr__ep" data-ep={v?.id ?? i}>
                     <span className="gj-fr__ghost" aria-hidden="true">{r.k}</span>
@@ -63,7 +67,11 @@ export default function Rules() {
                     </figure>}
                     <div className="gj-fr__copy">
                       <h3>{r.k}</h3>
-                      <p className="gj-fr__value" data-text={val}><span>{val}</span></p>
+                      <p className="gj-fr__value" data-text={val} style={{ ['--wn' as string]: words.length }}>
+                        {words.map((w, j) => (
+                          <Fragment key={j}>{j > 0 && ' '}<span className="gj-fr__w" style={{ ['--wi' as string]: j }}><span className="gj-fr__wi">{w}</span></span></Fragment>
+                        ))}
+                      </p>
                       <p className="gj-fr__desc">{r.d}</p>
                     </div>
                   </li>
