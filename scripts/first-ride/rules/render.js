@@ -19,7 +19,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { toCreasedNormals, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const Q = new URLSearchParams(location.search);
 const SCENE = Number(Q.get('scene') ?? 1);
@@ -173,6 +173,57 @@ function darkRimMaterial(color, power = 2.2, intensity = 0.6) {
     ...PREMUL_BLEND, side: THREE.DoubleSide,
   });
 }
+/**
+ * Tinted glass body (premultiplied "over"): pale cyan-blue where the surface faces the camera, denser deep blue
+ * towards grazing angles (how thick glass reads on a light background), optional soft inner glow rising from the
+ * object's base (object-space y). Pair with glassSpec() for the reflections.
+ */
+function glassBody(o = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uFace: { value: raw(o.face ?? 0x9fd2ff) }, uEdge: { value: raw(o.edge ?? 0x163a8c) }, uGlow: { value: raw(o.glow ?? 0x63c9ff) },
+      uA0: { value: o.a0 ?? 0.2 }, uA1: { value: o.a1 ?? 0.85 }, uPow: { value: o.pow ?? 1.6 },
+      uGlowK: { value: o.glowK ?? 0.0 }, uGlowY: { value: V2(...(o.glowY ?? [0, 1])) }, uTop: { value: o.top ?? 0.0 }, uTopY: { value: V2(...(o.topY ?? [0, 1])) },
+    },
+    vertexShader: /* glsl */`
+      varying vec3 vN; varying vec3 vV; varying vec3 vObj;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vObj = position;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uFace; uniform vec3 uEdge; uniform vec3 uGlow; uniform float uA0; uniform float uA1; uniform float uPow;
+      uniform float uGlowK; uniform vec2 uGlowY; uniform float uTop; uniform vec2 uTopY;
+      varying vec3 vN; varying vec3 vV; varying vec3 vObj;
+      void main(){
+        float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPow);
+        vec3 c = mix(uFace, uEdge, smoothstep(0.0, 0.85, f));
+        float a = mix(uA0, uA1, f);
+        // lighter towards the top (sky), a soft cyan glow rising from the base
+        float ty = smoothstep(uTopY.x, uTopY.y, vObj.y);
+        c = mix(c, vec3(0.93, 0.97, 1.0), ty * uTop * (1.0 - f));
+        float gy = 1.0 - smoothstep(uGlowY.x, uGlowY.y, vObj.y);
+        vec3 pre = c * a + uGlow * gy * uGlowK * (1.0 - 0.5 * f);
+        a = clamp(a + gy * uGlowK * 0.35, 0.0, 1.0);
+        gl_FragColor = vec4(pre, a);
+      }`,
+    ...PREMUL_BLEND, side: o.side ?? THREE.FrontSide,
+  });
+}
+/** reflections only (additive): a black clearcoated physical surface, so only the environment's softboxes show */
+function glassSpec(o = {}) {
+  return new THREE.MeshPhysicalMaterial({
+    color: 0x000000, metalness: 0, roughness: o.rough ?? 0.04, clearcoat: 1, clearcoatRoughness: o.ccRough ?? 0.02,
+    envMapIntensity: o.envI ?? 1.6, iridescence: o.irid ?? 0.5, iridescenceIOR: 1.4, iridescenceThicknessMinimum: 300, iridescenceThicknessMaximum: 720,
+    specularIntensity: 1, ...LIGHT_BLEND, side: o.side ?? THREE.FrontSide,
+  });
+}
+/** seeded PRNG (deterministic particles) */
+function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
 /** glossy dark-navy lacquer with thin-film (iridescent) accents — matches the reference bust */
 function lacquer(o = {}) {
   return new THREE.MeshPhysicalMaterial({
@@ -284,7 +335,19 @@ function makeJet({ kick = 0, envI = 1.0, lean = 'auto' } = {}) {
 // fading reflection of the subject. Contact shadows are separate navy-tinted decals.
 function makeFloor(o = {}) {
   const radius = o.radius ?? 3;
-  const mat = new THREE.ShaderMaterial({
+  const mat = floorMaterial(o);
+  const ext = radius * 2 * Math.max(...(o.stretch ?? [1, 1])) + 2;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(ext, ext), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(o.center?.[0] ?? 0, 0, o.center?.[1] ?? 0);
+  m.userData.maskHide = true; m.userData.isFloor = true;
+  m.renderOrder = -100;
+  return m;
+}
+/** the blurred mirror-reflection shader (samples the reflection pass in screen space); any mesh lying in y = 0 can use it */
+function floorMaterial(o = {}) {
+  const radius = o.radius ?? 3;
+  return new THREE.ShaderMaterial({
     uniforms: {
       uCenter: { value: V2(...(o.center ?? [0, 0])) }, uRadius: { value: radius }, uStretch: { value: V2(...(o.stretch ?? [1, 1])) },
       uRefl: { value: null }, uRes: { value: V2(RW, RH) }, uReflK: { value: o.reflK ?? 0.3 }, uHasRefl: { value: 0 },
@@ -325,13 +388,6 @@ function makeFloor(o = {}) {
       }`,
     ...PREMUL_BLEND,
   });
-  const ext = radius * 2 * Math.max(...(o.stretch ?? [1, 1])) + 2;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(ext, ext), mat);
-  m.rotation.x = -Math.PI / 2;
-  m.position.set(o.center?.[0] ?? 0, 0, o.center?.[1] ?? 0);
-  m.userData.maskHide = true; m.userData.isFloor = true;
-  m.renderOrder = -100;
-  return m;
 }
 
 // ---------------------------------------------------------------- lights (soft studio + cyan/violet thin-film accents)
@@ -407,178 +463,352 @@ function softShadow(fl, x, z, rotY, sx, sz, k = 1) {
   return g;
 }
 
-// 1 — 18+ : only the glyphs. Dark navy lacquer-glass, smooth rounded bevels, one thin thin-film edge line,
-//           clean reflections; soft contact shadow and a faint floor reflection. Nothing else.
+// 1 — 18+ : tinted-glass glyphs (like the hero's glass brain): pale cyan faces, denser blue towards the edges,
+//           a soft inner glow rising from the base, clean studio reflections and one thin luminous thin-film line
+//           along each front bevel crest. They float at a gentle 3/4 over a very thin glass plate whose side wall is a
+//           hairline of cyan light, with a soft cyan light trace on the plate right under them. Nothing else.
 S[1] = () => {
   const main = new THREE.Scene(); const fl = new THREE.Scene();
-  addLights(main, { key: 1.2, keyPos: [-5, 8, 7], rimA: 1.4, rimAPos: [6, 4, -6], rimB: 0.8, rimBPos: [-7, 3, -5], target: [0, 1.2, 0], envI: 1.0, fill: 0.3 });
-  main.environment = makeStudioEnv();
-  const cap = 2.0, D = 0.46, bT = 0.075, bS = 0.045;
+  addLights(main, { key: 1.0, keyPos: [-5, 8, 7], rimA: 1.2, rimAPos: [6, 4, -6], rimB: 0.8, rimBPos: [-7, 3, -5], target: [0, 1.2, 0], envI: 1.0, fill: 0.3 });
+  const env = makeStudioEnv({ keyK: 5.5, rimK: 4.5, violetK: 2.6, topK: 2.8 });
+  main.environment = env;
+  const cap = 2.0, D = Number(Q.get('d') ?? 0.3), bT = Number(Q.get('bt') ?? 0.11), bS = Number(Q.get('bs') ?? 0.075);
   const glyphGeos = textGeometry('18+', cap, { depth: D, bevelT: bT, bevelS: bS, bevelSeg: 12, smooth: 35 * DEG }, true);
   const bb = new THREE.Box3(); glyphGeos.forEach((gg) => bb.union(gg.boundingBox));
-  const mat = new THREE.MeshPhysicalMaterial({
-    color: 0x10245a, metalness: 0.0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.015, envMapIntensity: 1.4,
-    iridescence: 0.7, iridescenceIOR: 1.42, iridescenceThicknessMinimum: 300, iridescenceThicknessMaximum: 760, specularIntensity: 1,
-  });
-  const zEdge = D / 2;
-  mat.onBeforeCompile = (sh) => {
+  const zF = D / 2; // front bevel starts here (caps at zF + bT)
+  // thin luminous line along the bevel crests (front strong, back faint): object-space normal + position
+  const CREST = /* glsl */`
+    float crestF(vec3 on, vec3 p){
+      float front = step(${(zF - 0.002).toFixed(4)}, p.z), back = step(p.z, ${(-zF + 0.002).toFixed(4)});
+      return exp(-pow((abs(on.z) - 0.5) / 0.11, 2.0)) * (front + 0.35 * back);
+    }
+`;
+  const spec = glassSpec({ envI: Number(Q.get('envi') ?? 3.0), irid: 0.6 });
+  spec.onBeforeCompile = (sh) => {
     sh.vertexShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vObjN = normal;');
-    sh.fragmentShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + THIN_FILM_GLSL + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+    sh.fragmentShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + THIN_FILM_GLSL + CREST + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       vec3 on = normalize(vObjN);
-      // one broad, very soft reflection band + one crisp hairline across the front caps
-      float capF = smoothstep(0.96, 0.995, on.z) * step(${zEdge.toFixed(4)}, vObj.z);
+      // one crisp hairline reflection across the front caps
+      float capF = smoothstep(0.96, 0.995, on.z) * step(${(zF + bT - 0.002).toFixed(4)}, vObj.z);
       float s = vObj.x * 0.36 + vObj.y;
-      float band = exp(-pow((s - ${(cap * 0.95).toFixed(3)}) / 0.5, 2.0)) * 0.045 + exp(-pow((s - ${(cap * 1.04).toFixed(3)}) / 0.018, 2.0)) * 0.12;
-      gl_FragColor.rgb += vec3(0.82, 0.9, 1.0) * band * capF;
-      // thin iridescent edge: the crest of the front bevel (normal ~45deg between side and face)
-      float onFront = step(${(zEdge - 0.002).toFixed(4)}, vObj.z);
-      float crest = exp(-pow((on.z - 0.55) / 0.13, 2.0)) * onFront;
-      float vf = 0.55 + 0.45 * pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.5);
-      vec3 tf = thinFilm(vObj.x * 0.16 + vObj.y * 0.22 + on.x * 0.18 + 0.05);
-      gl_FragColor.rgb += tf * crest * vf * 0.85;`);
+      float sb = ${Number(Q.get('sb') ?? 1.45).toFixed(3)};
+      gl_FragColor.rgb += vec3(0.88, 0.95, 1.0) * (exp(-pow((s - sb) / 0.16, 2.0)) * ${Number(Q.get('band') ?? 0.3).toFixed(3)} + exp(-pow((s - sb - 0.3) / 0.018, 2.0)) * 0.55 + exp(-pow((s - sb + 0.62) / 0.03, 2.0)) * 0.12) * capF;
+      vec3 tf = mix(vec3(0.55, 0.9, 1.0), thinFilm(vObj.x * 0.14 + vObj.y * 0.2 + on.x * 0.15 + 0.05), 0.55);
+      gl_FragColor.rgb += tf * crestF(on, vObj) * 1.15;`);
   };
-  mat.customProgramCacheKey = () => 'glyph18';
+  spec.customProgramCacheKey = () => 'glass18-spec';
+  const crestMask = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec3 vObj; varying vec3 vObjN; void main(){ vObj = position; vObjN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec3 vObj; varying vec3 vObjN;\n' + CREST + 'void main(){ gl_FragColor = vec4(vec3(0.3, 0.75, 1.0) * crestF(normalize(vObjN), vObj) * 0.55, 1.0); }',
+  });
+  const faceHex = Number(Q.get('face') ?? 0x6cb2ff), edgeHex = Number(Q.get('edge') ?? 0x0c2870);
+  const bodyF = glassBody({ face: faceHex, edge: edgeHex, glow: 0x63c9ff, a0: Number(Q.get('a0') ?? 0.13), a1: Number(Q.get('a1') ?? 0.97), pow: Number(Q.get('pow') ?? 1.25), glowK: Number(Q.get('glow') ?? 0.42), glowY: [-0.15, 1.5], top: Number(Q.get('top') ?? 0.0), topY: [0.8, 2.2] });
+  const bodyB = glassBody({ face: 0x5f9cf0, edge: 0x0b2366, glow: 0x63c9ff, a0: 0.1, a1: Number(Q.get('ba1') ?? 0.8), pow: 1.2, glowK: 0.12, glowY: [-0.1, 1.0], side: THREE.BackSide });
   const g = new THREE.Group();
   const glyphs = glyphGeos.map((gg) => {
     const gl = new THREE.Group();
-    const rim = new THREE.Mesh(gg, rimMaterial(PALETTE.sky, 3.0, 0.22)); rim.userData.maskHide = true; rim.renderOrder = 5;
-    gl.add(new THREE.Mesh(gg, mat), rim);
+    const back = new THREE.Mesh(gg, bodyB); back.renderOrder = 10; back.userData.maskHide = true;
+    const body = new THREE.Mesh(gg, bodyF); body.renderOrder = 11; body.userData.maskHide = true;
+    const sp = new THREE.Mesh(gg, spec); sp.renderOrder = 12; sp.userData.mask = { color: 0, k: 0 }; sp.userData.maskMat = crestMask;
+    gl.add(back, body, sp);
     g.add(gl);
     return gl;
   });
   if (glyphs.length !== 3) throw new Error(`expected 3 glyph shapes in "18+", got ${glyphs.length}`);
   glyphs.sort((p, q) => p.children[0].geometry.boundingBox.min.x - q.children[0].geometry.boundingBox.min.x);
-  main.userData.parts = [['1', glyphs[0]], ['8', glyphs[1]], ['+', glyphs[2]]];
-  const lift = Number(Q.get('lift') ?? 0.22);
-  const rotY = Number(Q.get('ry') ?? -27) * DEG;
-  g.position.set(0, lift + bS, 0);
+  const lift = Number(Q.get('lift') ?? 0.42);
+  const rotY = Number(Q.get('ry') ?? -24) * DEG;
+  g.position.set(0, lift, 0);
   g.rotation.y = rotY;
   main.add(g);
-  fl.add(makeFloor({ radius: 3.0, center: [0, 0], stretch: [1.5, 0.6], reflK: Number(Q.get('refl') ?? 0.0) }));
-  softShadow(fl, 0, 0, rotY, (bb.max.x - bb.min.x) * 1.0, (bb.max.z - bb.min.z) * 1.6, 0.9);
-  const cam = camera([Number(Q.get('cx') ?? 0.0), Number(Q.get('cy') ?? 2.0), Number(Q.get('cz') ?? 11.8)], [0, Number(Q.get('ty') ?? 1.02), 0], 30);
-  return { main, floor: fl, cam, bloom: 0 };
+  // the plate: a very thin glass slab (top face at y = 0, body below), its side wall a hairline of cyan light
+  const pw = (bb.max.x - bb.min.x) + Number(Q.get('pm') ?? 0.55), pd = Number(Q.get('pd') ?? 1.0), pt = 0.04, pr = Number(Q.get('pr') ?? 0.22);
+  const rr = (w, h, r) => { const s = new THREE.Shape(); const x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
+  const plateShape = rr(pw, pd, pr);
+  const pgeo = new THREE.ExtrudeGeometry(plateShape, { depth: pt - 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 4, curveSegments: 48 });
+  pgeo.rotateX(Math.PI / 2); pgeo.translate(0, -0.006, 0); // top cap at y = 0, body below
+  toCreasedNormals(pgeo, 40 * DEG);
+  const plate = new THREE.Group();
+  const pBody = new THREE.Mesh(pgeo, glassBody({ face: 0xd6ecff, edge: 0x3a6fc4, a0: 0.04, a1: 0.35, pow: 2.5 })); pBody.renderOrder = 2;
+  const pSpec = new THREE.Mesh(pgeo, glassSpec({ envI: 1.4, irid: 0.4 })); pSpec.renderOrder = 3;
+  // the plate's thin side wall is the light trace: a hairline of cyan / thin-film light all round
+  pSpec.material.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vObjN = normal;');
+    sh.fragmentShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + THIN_FILM_GLSL + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      float side = 1.0 - smoothstep(0.35, 0.7, abs(normalize(vObjN).y));
+      vec3 c = mix(vec3(0.45, 0.85, 1.0), thinFilm(vObj.x * ${(0.9 / pw).toFixed(4)} + vObj.z * 0.4 + 0.1), 0.5);
+      gl_FragColor.rgb += c * side * ${Number(Q.get('rim') ?? 1.1).toFixed(3)};`);
+  };
+  pSpec.material.customProgramCacheKey = () => 'plate18-spec';
+  pSpec.userData.mask = { color: 0, k: 0 };
+  pSpec.userData.maskMat = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec3 vObjN; void main(){ vObjN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec3 vObjN; void main(){ float side = 1.0 - smoothstep(0.35, 0.7, abs(normalize(vObjN).y)); gl_FragColor = vec4(vec3(0.3, 0.7, 1.0) * side * 0.5, 1.0); }',
+  });
+  plate.add(pBody, pSpec);
+  plate.rotation.y = rotY;
+  plate.traverse((o) => { o.userData.noReflect = true; }); pBody.userData.maskHide = true;
+  main.add(plate);
+  // light trace: a soft cyan glow on the plate right under the glyphs
+  const trace = place(floorGlow(0x4ca8ff, (bb.max.x - bb.min.x) * 1.1, Number(Q.get('trd') ?? 0.9), Number(Q.get('trace') ?? 1.2)), 0, 0.0012, 0);
+  trace.rotation.z = rotY; trace.renderOrder = 2; fl.add(trace);
+  // soft shadow on the page under the plate
+  softShadow(fl, 0, 0.0, rotY, pw * 0.92, pd * 0.7, 0.55).position.y = -pt - 0.001;
+  main.userData.parts = [['plate', [plate, trace]], ['1', glyphs[0]], ['8', glyphs[1]], ['+', glyphs[2]]];
+  const cam = camera([Number(Q.get('cx') ?? 0.0), Number(Q.get('cy') ?? 3.4), Number(Q.get('cz') ?? 11.2)], [0, Number(Q.get('ty') ?? 1.05), 0], 30);
+  return { main, floor: fl, cam, bloom: Number(Q.get('bloom') ?? 0.5) };
 };
 
-// 2 — CNH not required: one neutral ID-like dark glass card that fades out along its length;
-//     a single thin precise line of light marks the fade front. No particles.
+// 2 — CNH not required: a generic driver's-licence-like card (navy lacquer glass, fine guilloche security pattern,
+//     photo window with a neutral silhouette, a chip-like square, field bars; no text, numbers, flags, coats of arms
+//     or seals) seen at 3/4. Its right part breaks up into a grid of fine cubes that drift away (~180 particles).
 S[2] = () => {
   const main = new THREE.Scene(); const fl = new THREE.Scene();
-  addLights(main, { key: 1.3, keyPos: [-4, 6, 6], rimA: 1.4, rimAPos: [6, 3, -5], rimB: 0.9, target: [0, 1.0, 0], envI: 1.0, fill: 0.35 });
-  main.environment = makeStudioEnv();
-  const cw = 2.5, ch = cw / 1.586, cd = 0.06;
-  const xf = Number(Q.get('xf') ?? 0.5) * cw / 2; // fade front (card-local x)
-  const x0 = xf - Number(Q.get('fw') ?? 1.1);     // fade starts here
-  const uni = { uXf: { value: xf }, uX0: { value: x0 }, uLine: { value: new THREE.Color(0xbfeeff) } };
-  const FADE_GLSL = /* glsl */`
-    uniform float uXf; uniform float uX0; uniform vec3 uLine; varying vec3 vLoc;
-    float cardFade(float x){ // 1 = solid card, 0 = gone
-      float a = mix(1.0, 0.1, smoothstep(uX0, uXf, x));
-      return a * (1.0 - smoothstep(uXf - 0.002, uXf + 0.002, x));
+  addLights(main, { key: 1.4, keyPos: [-4, 6, 6], rimA: 1.6, rimAPos: [6, 3, -5], rimB: 1.0, target: [0, 1.0, 0], envI: 1.0, fill: 0.4 });
+  const env = makeStudioEnv({ keyK: 5.0, rimK: 4.2, violetK: 2.4 });
+  main.environment = env;
+  const cw = 2.4, ch = cw / 1.586, cd = 0.045, cell = Number(Q.get('cell') ?? 0.06);
+  const gx = Math.round(cw / cell), gy = Math.round(ch / cell);
+  const cx = cw / gx, cy = ch / gy; // exact cell size so the grid tiles the card
+  const ox = -cw / 2, oy = -ch / 2;
+  const rnd = mulberry32(Number(Q.get('seed') ?? 2026));
+  const thr = new Float32Array(gy), keep = new Uint8Array(gx * gy);
+  const t0 = Number(Q.get('thr') ?? 0.36);
+  for (let j = 0; j < gy; j++) {
+    const y = oy + (j + 0.5) * cy;
+    thr[j] = t0 + 0.17 * Math.sin(y * 3.6 + 0.9) + 0.07 * Math.sin(y * 9.1 + 2.0);
+  }
+  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+    const x = ox + (i + 0.5) * cx;
+    keep[j * gx + i] = x < thr[j] + (rnd() - 0.5) * cx * Number(Q.get('rag') ?? 7) ? 1 : 0;
+  }
+  // tidy the break-up front: no lone kept cells floating in the gap, no single pin-holes inside the card
+  const kAt = (i, j) => (i < 0 || j < 0 || i >= gx || j >= gy ? -1 : keep[j * gx + i]);
+  const k0 = keep.slice();
+  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => k0[Math.min(gy - 1, Math.max(0, j + dj)) * gx + Math.min(gx - 1, Math.max(0, i + di))]);
+    const n = nb.reduce((a_, b_) => a_ + b_, 0);
+    if (k0[j * gx + i] && n <= 1 && kAt(i - 1, j) !== 1) keep[j * gx + i] = 0;
+    else if (!k0[j * gx + i] && n === 4) keep[j * gx + i] = 1;
+  }
+  const data = new Uint8Array(gx * gy * 4);
+  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+    const k = keep[j * gx + i];
+    // which sides of a kept cell face a removed one (bits: +x, -x, +y, -y), so only those borders catch the light
+    let edge = 0;
+    if (k) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj], bit) => { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < gx && b < gy && !keep[b * gx + a]) edge |= 1 << bit; });
+    data.set([k * 255, edge * 16, 0, 255], (j * gx + i) * 4);
+  }
+  const dmap = new THREE.DataTexture(data, gx, gy); dmap.magFilter = dmap.minFilter = THREE.NearestFilter; dmap.needsUpdate = true;
+  const dis = { uDis: { value: dmap }, uGrid: { value: V2(gx, gy) }, uCell: { value: V2(cx, cy) }, uOrig: { value: V2(ox, oy) }, uEdgeCol: { value: new THREE.Color(0x63c9ff) } };
+  const DIS_HEAD = `varying vec2 vLoc; uniform sampler2D uDis; uniform vec2 uGrid; uniform vec2 uCell; uniform vec2 uOrig; uniform vec3 uEdgeCol;
+    float cellEdge(vec2 p, vec2 cc, vec4 dd){
+      vec2 fr = (p - uOrig) / uCell - cc; float bits = floor(dd.g * 255.0 / 16.0 + 0.5); float e = 0.0; float w = 0.16;
+      if (mod(bits, 2.0) >= 1.0) e = max(e, smoothstep(1.0 - w, 1.0, fr.x));
+      if (mod(floor(bits / 2.0), 2.0) >= 1.0) e = max(e, smoothstep(w, 0.0, fr.x));
+      if (mod(floor(bits / 4.0), 2.0) >= 1.0) e = max(e, smoothstep(1.0 - w, 1.0, fr.y));
+      if (mod(floor(bits / 8.0), 2.0) >= 1.0) e = max(e, smoothstep(w, 0.0, fr.y));
+      return e;
     }
-    float ghost(float x){ return (1.0 - smoothstep(uXf, uXf + 0.85, x)) * step(uXf, x); }
-    float cardLine(float x){ return exp(-pow((x - uXf) / 0.0075, 2.0)); }`;
-  const patchStd = (mat, mode) => {
+`;
+  const DIS_TEST = `vec2 cc = floor((vLoc - uOrig) / uCell); vec4 dd = texture2D(uDis, (cc + 0.5) / uGrid); if (dd.r < 0.5) discard;`;
+  const patch = (mat, key, extra = '') => {
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, uni);
-      sh.vertexShader = 'varying vec3 vLoc; varying vec3 vObjN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLoc = position; vObjN = normal;');
-      sh.fragmentShader = 'varying vec3 vObjN;\n' + FADE_GLSL + THIN_FILM_GLSL + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        ${mode === 'card' ? `
-          // NormalBlending takes straight colour: build the premultiplied result, then divide back
-          float ac = gl_FragColor.a * cardFade(vLoc.x);
-          float ln = cardLine(vLoc.x);
-          // as it fades the dark lacquer turns into pale blue glass (no grey mid-tones), then the line
-          float fz = smoothstep(uX0, uXf, vLoc.x);
-          vec3 col = mix(gl_FragColor.rgb, vec3(0.62, 0.80, 1.0), fz * 0.55);
-          // one clean diagonal reflection band on the front face
-          float s = vLoc.x * 0.3 + vLoc.y;
-          col += vec3(0.85, 0.92, 1.0) * (exp(-pow((s - 0.3) / 0.22, 2.0)) * 0.06 + exp(-pow((s - 0.56) / 0.01, 2.0)) * 0.10) * step(0.0, vLoc.z);
-          // thin iridescent crest along the front rounded edge
-          vec3 on = normalize(vObjN);
-          float crest = exp(-pow((on.z - 0.62) / 0.16, 2.0)) * step(0.0, vLoc.z);
-          col += thinFilm(vLoc.x * 0.22 + vLoc.y * 0.35 + 0.05) * crest * 0.9;
-          vec3 pre = col * ac + uLine * ln * 1.25;
-          float ao = clamp(ac + ln * 0.95 * (1.0 - ac), 0.0, 1.0);
-          gl_FragColor = vec4(pre / max(ao, 1e-4), ao);` : ''}
-        ${mode === 'face' ? 'gl_FragColor.a *= cardFade(vLoc.x);' : ''}
-        ${mode === 'mask' ? 'gl_FragColor = vec4(uLine * cardLine(vLoc.x) * 0.8, 1.0);' : ''}`);
+      Object.assign(sh.uniforms, dis);
+      sh.vertexShader = 'varying vec2 vLoc;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLoc = position.xy;');
+      sh.fragmentShader = DIS_HEAD + THIN_FILM_GLSL + sh.fragmentShader.replace('void main() {', `void main() {\n ${DIS_TEST}`)
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n ${extra}`);
     };
-    mat.customProgramCacheKey = () => 'card-' + mode;
+    mat.customProgramCacheKey = () => 'cnh-' + key;
     return mat;
   };
   const card = new THREE.Group();
-  const cgeo = new RoundedBoxGeometry(cw, ch, cd, 8, 0.028);
-  const cardMat = patchStd(new THREE.MeshPhysicalMaterial({
-    color: 0x11276a, metalness: 0, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.5,
-    iridescence: 0.6, iridescenceIOR: 1.42, iridescenceThicknessMinimum: 300, iridescenceThicknessMaximum: 760, transparent: true, opacity: 0.94,
-  }), 'card');
+  const cgeo = new RoundedBoxGeometry(cw, ch, cd, 6, 0.02);
+  // slab: deep navy lacquer glass; the dissolve front's cells catch a thin cyan light
+  const cardMat = patch(new THREE.MeshPhysicalMaterial({
+    color: 0x0f2462, metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4,
+    iridescence: 0.6, iridescenceIOR: 1.42, iridescenceThicknessMinimum: 300, iridescenceThicknessMaximum: 760,
+  }), 'slab', `
+    gl_FragColor.rgb += uEdgeCol * cellEdge(vLoc, cc, dd) * ${Number(Q.get('edgeK') ?? 0.5).toFixed(3)};`);
   const cardMesh = new THREE.Mesh(cgeo, cardMat); cardMesh.renderOrder = 60;
   cardMesh.userData.mask = { color: 0, k: 0 };
-  cardMesh.userData.maskMat = patchStd(new THREE.MeshBasicMaterial({ color: 0x000000 }), 'mask');
-  // fresnel edge: solid where the card is, a fading ghost outline beyond the line
-  const rimM = rimMaterial(PALETTE.sky, 2.4, 0.55);
-  rimM.uniforms = { ...rimM.uniforms, ...uni };
-  rimM.vertexShader = rimM.vertexShader.replace('varying vec3 vN;', 'varying vec3 vN; varying vec3 vLoc;').replace('vec4 mv =', 'vLoc = position; vec4 mv =');
-  rimM.fragmentShader = FADE_GLSL + rimM.fragmentShader.replace('gl_FragColor = vec4(uColor * (f + uBase) * uInt, 1.0);', 'gl_FragColor = vec4(uColor * (f + uBase) * uInt * (cardFade(vLoc.x) + 1.1 * ghost(vLoc.x)), 1.0);');
+  cardMesh.userData.maskMat = patch(new THREE.MeshBasicMaterial({ color: 0x000000 }), 'slab-mask', 'gl_FragColor.rgb = uEdgeCol * cellEdge(vLoc, cc, dd) * 0.5;');
+  const rimM = rimMaterial(PALETTE.sky, 2.6, 0.45);
+  rimM.uniforms = { ...rimM.uniforms, ...dis };
+  rimM.vertexShader = rimM.vertexShader.replace('varying vec3 vN;', 'varying vec3 vN; varying vec2 vLoc;').replace('vec4 mv =', 'vLoc = position.xy; vec4 mv =');
+  rimM.fragmentShader = DIS_HEAD + rimM.fragmentShader.replace('void main(){', `void main(){ ${DIS_TEST}`);
   const cardRim = new THREE.Mesh(cgeo, rimM); cardRim.renderOrder = 62; cardRim.userData.maskHide = true;
-  card.add(cardMesh, cardRim);
-  // abstract placeholder graphics (no names, numbers, flags or seals): a blank photo square + three bars.
-  // Each element is its own mesh (built directly in card-local coordinates so the fade lines up) = its own part.
-  const zf = cd / 2 + 0.0015;
-  const U = (u) => -cw / 2 + cw * u, Vv = (v) => ch / 2 - ch * v; // canvas-like (u, v) -> card-local
-  const rrShape = (x0, y0, w, h, r) => { const sh = new THREE.Shape(); sh.moveTo(x0 + r, y0); sh.lineTo(x0 + w - r, y0); sh.absarc(x0 + w - r, y0 + r, r, -Math.PI / 2, 0); sh.lineTo(x0 + w, y0 + h - r); sh.absarc(x0 + w - r, y0 + h - r, r, 0, Math.PI / 2); sh.lineTo(x0 + r, y0 + h); sh.absarc(x0 + r, y0 + h - r, r, Math.PI / 2, Math.PI); sh.lineTo(x0, y0 + r); sh.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5); return sh; };
-  const phW = ch * 0.42, phH = ch * 0.52, phX = U(0.075), phY = Vv(0.24) - phH;
-  const photoTex = canvasTex([512, Math.round(512 * phH / phW)], (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, w, h);
-    gr.addColorStop(0, 'rgba(182,236,255,0.22)'); gr.addColorStop(1, 'rgba(143,199,255,0.07)');
-    g.beginPath(); g.roundRect(2, 2, w - 4, h - 4, w * 0.075); g.fillStyle = gr; g.fill();
-    g.lineWidth = 3; g.strokeStyle = 'rgba(182,236,255,0.7)'; g.stroke();
+  // printed face of the slab: fine guilloche security lines, a header band, two machine-readable-zone-like lines
+  const zf = cd / 2 + 0.0012;
+  const TW = 2048, TH = Math.round(2048 / 1.586);
+  const faceTex = canvasTex([TW, TH], (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.lineWidth = 1.6;
+    for (let k = 0; k < 34; k++) { // interleaved sine ribbons
+      const y0 = h * (0.08 + 0.86 * k / 33), A = h * (0.018 + 0.012 * Math.sin(k * 0.7)), ph = k * 0.55;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 6) { const y = y0 + A * Math.sin(x / w * Math.PI * 7 + ph) + A * 0.5 * Math.sin(x / w * Math.PI * 17 - ph * 1.3); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = `rgba(143,199,255,${k % 2 ? 0.1 : 0.15})`; g.stroke();
+    }
+    // a soft rosette (epitrochoid) under the fields, very faint
+    const rcx = w * 0.62, rcy = h * 0.52, R = h * 0.36;
+    for (let ring = 0; ring < 5; ring++) {
+      g.beginPath();
+      const r0 = R * (0.55 + ring * 0.1), r1 = R * 0.12, n = 18 + ring * 2;
+      for (let t = 0; t <= Math.PI * 2 + 1e-3; t += 0.004) { const r = r0 + r1 * Math.sin(n * t); const x = rcx + r * Math.cos(t), y = rcy + r * Math.sin(t); t ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = 'rgba(160,215,255,0.09)'; g.lineWidth = 1.4; g.stroke();
+    }
+    // header band
+    const hg = g.createLinearGradient(0, 0, w, 0);
+    hg.addColorStop(0, 'rgba(76,168,255,0.55)'); hg.addColorStop(0.6, 'rgba(99,201,255,0.25)'); hg.addColorStop(1, 'rgba(99,201,255,0.05)');
+    g.fillStyle = hg; g.beginPath(); g.roundRect(w * 0.05, h * 0.075, w * 0.9, h * 0.028, h * 0.014); g.fill();
+    // two MRZ-like hairlines at the bottom (no characters)
+    g.fillStyle = 'rgba(182,226,255,0.32)';
+    g.beginPath(); g.roundRect(w * 0.05, h * 0.86, w * 0.9, h * 0.011, h * 0.0055); g.fill();
+    g.beginPath(); g.roundRect(w * 0.05, h * 0.9, w * 0.72, h * 0.011, h * 0.0055); g.fill();
+    // a broad soft sheen
+    const sg = g.createLinearGradient(0, 0, w, h);
+    sg.addColorStop(0.0, 'rgba(255,255,255,0.07)'); sg.addColorStop(0.3, 'rgba(255,255,255,0.0)'); sg.addColorStop(0.42, 'rgba(255,255,255,0.05)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.0)');
+    g.fillStyle = sg; g.fillRect(0, 0, w, h);
   });
-  const photoGeo = new THREE.PlaneGeometry(phW, phH); photoGeo.translate(phX + phW / 2, phY + phH / 2, zf);
-  const photo = new THREE.Mesh(photoGeo, patchStd(new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, depthWrite: false, toneMapped: false }), 'face'));
+  const faceGeo = new THREE.PlaneGeometry(cw - 0.03, ch - 0.03); faceGeo.translate(0, 0, zf);
+  const face = new THREE.Mesh(faceGeo, patch(new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, depthWrite: false, toneMapped: false }), 'face'));
+  face.renderOrder = 64; face.userData.maskHide = true;
+  card.add(cardMesh, cardRim, face);
+  const U = (u) => -cw / 2 + cw * u, Vv = (v) => ch / 2 - ch * v; // (u, v) from the top-left -> card-local
+  const rect = (u0, v0, u1, v1, z = zf + 0.0006) => { const gg = new THREE.PlaneGeometry(cw * (u1 - u0), ch * (v1 - v0)); gg.translate((U(u0) + U(u1)) / 2, (Vv(v0) + Vv(v1)) / 2, z); return gg; };
+  // photo window: rounded frame, soft gradient, a neutral generic silhouette
+  const photoTex = canvasTex([600, 800], (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, 'rgba(182,236,255,0.30)'); gr.addColorStop(1, 'rgba(110,170,255,0.12)');
+    g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, w * 0.07); g.fillStyle = gr; g.fill();
+    g.save(); g.clip();
+    g.fillStyle = 'rgba(200,236,255,0.30)';
+    g.beginPath(); g.ellipse(w * 0.5, h * 0.4, w * 0.19, h * 0.155, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(w * 0.5, h * 1.02, w * 0.42, h * 0.37, 0, Math.PI, Math.PI * 2); g.fill();
+    g.restore();
+    g.lineWidth = 5; g.strokeStyle = 'rgba(182,236,255,0.75)'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, w * 0.07); g.stroke();
+  });
+  const photo = new THREE.Mesh(rect(0.05, 0.19, 0.3, 0.81), patch(new THREE.MeshBasicMaterial({ map: photoTex, transparent: true, depthWrite: false, toneMapped: false }), 'photo'));
   photo.renderOrder = 70; photo.userData.maskHide = true;
   card.add(photo);
-  const bars = [];
-  const bx = phX + phW + cw * 0.06;
-  [[0.30, 0.34, 0.034, 0xd6f1ff, 0.92], [0.42, 0.25, 0.024, 0xb6e2ff, 0.55], [0.51, 0.30, 0.024, 0xb6e2ff, 0.55]].forEach(([v, len, th, col, op]) => {
-    const g = new THREE.ShapeGeometry(rrShape(bx, Vv(v) - th, cw * len, th, th / 2), 12); g.translate(0, 0, zf);
-    const m = new THREE.Mesh(g, patchStd(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, toneMapped: false }), 'face'));
-    m.renderOrder = 71; m.userData.maskHide = true;
-    card.add(m); bars.push(m);
+  // chip-like square: a thin raised iridescent silver contact plate (generic, no logo)
+  const chipTex = canvasTex([256, 200], (g, w, h) => {
+    g.fillStyle = '#c9dcf2'; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill();
+    g.strokeStyle = 'rgba(40,70,120,0.55)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(w * 0.36, 0); g.lineTo(w * 0.36, h); g.moveTo(w * 0.64, 0); g.lineTo(w * 0.64, h);
+    g.moveTo(0, h * 0.5); g.lineTo(w * 0.36, h * 0.5); g.moveTo(w * 0.64, h * 0.5); g.lineTo(w, h * 0.5);
+    g.moveTo(0, h * 0.25); g.lineTo(w * 0.36, h * 0.25); g.moveTo(w * 0.64, h * 0.75); g.lineTo(w, h * 0.75); g.stroke();
+    g.beginPath(); g.roundRect(w * 0.36, h * 0.3, w * 0.28, h * 0.4, 12); g.stroke();
   });
-  main.userData.parts = [['slab', [cardMesh, cardRim]], ['photo', photo], ['bar-1', bars[0]], ['bar-2', bars[1]], ['bar-3', bars[2]]];
-  const rotY = Number(Q.get('ry') ?? 38) * DEG;
-  card.position.set(Number(Q.get('px') ?? 0.15), 1.15, 0);
+  const chipW = cw * 0.09, chipH = chipW * 0.78;
+  const chipGeo = new RoundedBoxGeometry(chipW, chipH, 0.008, 3, 0.003); chipGeo.translate(U(0.36) + chipW / 2, Vv(0.22) - chipH / 2, cd / 2 + 0.002);
+  const chip = new THREE.Mesh(chipGeo, patch(new THREE.MeshPhysicalMaterial({ map: chipTex, metalness: 0.25, roughness: 0.28, envMapIntensity: 1.2, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessMinimum: 250, iridescenceThicknessMaximum: 650, clearcoat: 1, clearcoatRoughness: 0.05 }), 'chip'));
+  chip.renderOrder = 66;
+  card.add(chip);
+  // field bars: label stubs (dim) + values (brighter); no characters
+  const fields = new THREE.Group();
+  const rrShape = (x0, y0, w, h, r) => { const sh = new THREE.Shape(); sh.moveTo(x0 + r, y0); sh.lineTo(x0 + w - r, y0); sh.absarc(x0 + w - r, y0 + r, r, -Math.PI / 2, 0); sh.lineTo(x0 + w, y0 + h - r); sh.absarc(x0 + w - r, y0 + h - r, r, 0, Math.PI / 2); sh.lineTo(x0 + r, y0 + h); sh.absarc(x0 + r, y0 + h - r, r, Math.PI / 2, Math.PI); sh.lineTo(x0, y0 + r); sh.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5); return sh; };
+  const bar = (u, v, len, th, col, op) => {
+    const gg = new THREE.ShapeGeometry(rrShape(U(u), Vv(v) - th, cw * len, th, th / 2), 10); gg.translate(0, 0, zf + 0.0008);
+    const m = new THREE.Mesh(gg, patch(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, toneMapped: false }), 'bar' + op));
+    m.renderOrder = 71; m.userData.maskHide = true; fields.add(m);
+  };
+  [[0.44, 0.40], [0.58, 0.31], [0.72, 0.36]].forEach(([v, len], i) => {
+    bar(0.36, v - 0.035, 0.09, 0.016, 0x8fc7ff, 0.5);
+    bar(0.36, v + 0.012, len, i === 0 ? 0.034 : 0.028, 0xd8f2ff, i === 0 ? 0.92 : 0.72);
+  });
+  bar(0.5, 0.215, 0.2, 0.026, 0xd8f2ff, 0.8); bar(0.5, 0.29, 0.13, 0.016, 0x8fc7ff, 0.5); // next to the chip
+  card.add(fields);
+  // particles: fine cubes from the removed cells, drifting right / up / towards the camera
+  const cand = [];
+  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+    if (keep[j * gx + i]) continue;
+    const x = ox + (i + 0.5) * cx, y = oy + (j + 0.5) * cy;
+    const d = Math.max(0, x - thr[j]);
+    const p = 0.75 * Math.exp(-d / 0.18) + 0.1;
+    if (rnd() > p) continue;
+    const drift = d * 0.5 + Math.pow(d, 1.5) * 0.7;
+    const pos = V3(x + drift + (rnd() - 0.5) * 0.04, y + drift * (0.1 + (rnd() - 0.5) * 0.36), drift * (0.15 + rnd() * 0.45));
+    const t = Math.min(1, d / 1.0);
+    cand.push({ d, p: pos, s: Math.min(cx, cy) * (0.66 - 0.4 * t) * (0.8 + rnd() * 0.3), r: (0.2 + d) * 2.2, lit: rnd() < 0.22 + 0.45 * t });
+  }
+  // a few loose motes further out
+  for (let k = 0; k < 26; k++) {
+    const y = oy + rnd() * ch, base = thr[Math.min(gy - 1, Math.floor((y - oy) / cy))];
+    const d = 0.7 + rnd() * 0.6, drift = d * 0.5 + Math.pow(d, 1.5) * 0.6;
+    cand.push({ d, p: V3(base + d * 0.8 + drift * 0.5, y + drift * (0.12 + (rnd() - 0.5) * 0.36), drift * (0.2 + rnd() * 0.4)), s: cx * (0.18 + rnd() * 0.14), r: 3, lit: rnd() < 0.7 });
+  }
+  const maxN = Number(Q.get('maxn') ?? 190);
+  while (cand.length > maxN) cand.splice(Math.floor(rnd() * cand.length), 1);
+  console.log('cubes', cand.length);
+  const cubeBase = new RoundedBoxGeometry(1, 1, 1, 2, 0.14);
+  const darkMat = lacquer({ color: 0x10245e, rough: 0.12, irid: 0.8, envI: 1.5 }); darkMat.envMap = env;
+  const litMat = new THREE.MeshPhysicalMaterial({ color: 0x8fd2ff, emissive: new THREE.Color(0x3aa6ff), emissiveIntensity: 0.9, roughness: 0.2, clearcoat: 1, envMapIntensity: 0.8 });
+  const bands = [0.22, 0.55]; // cluster limits (distance from the break-up front)
+  const clusters = [0, 1, 2].map(() => new THREE.Group());
+  for (let c = 0; c < 3; c++) for (const lit of [false, true]) {
+    const list = cand.filter((q) => (q.d < bands[0] ? 0 : q.d < bands[1] ? 1 : 2) === c && q.lit === lit);
+    if (!list.length) continue;
+    const geos = list.map((q) => {
+      const gg = cubeBase.clone();
+      const m4 = new THREE.Matrix4().compose(q.p, new THREE.Quaternion().setFromEuler(new THREE.Euler(q.r * (rnd() - 0.5), q.r * (rnd() - 0.5), q.r * (rnd() - 0.5))), V3(q.s, q.s, q.s * 0.75));
+      return gg.applyMatrix4(m4);
+    });
+    const mesh = new THREE.Mesh(mergeGeometries(geos), lit ? litMat : darkMat);
+    if (lit) mesh.userData.mask = { color: 0x3aa6ff, k: 0.5 };
+    clusters[c].add(mesh);
+  }
+  clusters.forEach((g) => card.add(g));
+  main.userData.parts = [['slab', [cardMesh, cardRim, face]], ['photo', photo], ['fields', fields], ['chip', chip],
+    ['particles-1', clusters[0]], ['particles-2', clusters[1]], ['particles-3', clusters[2]]];
+  const rotY = Number(Q.get('ry') ?? 30) * DEG;
+  card.position.set(Number(Q.get('px') ?? -0.42), Number(Q.get('py') ?? 1.12), 0);
   card.rotation.order = 'YXZ';
-  card.rotation.set(Number(Q.get('rx') ?? -12) * DEG, rotY, Number(Q.get('rz') ?? 0) * DEG);
+  card.rotation.set(Number(Q.get('rx') ?? -10) * DEG, rotY, Number(Q.get('rz') ?? 3) * DEG);
   card.traverse((o) => { o.userData.noReflect = true; });
   main.add(card);
-  softShadow(fl, card.position.x - 0.35, 0.1, rotY, cw * 0.75, 0.5, 0.75);
-  return { main, floor: fl, cam: camera([Number(Q.get('cx') ?? 0.0), Number(Q.get('cy') ?? 2.0), Number(Q.get('cz') ?? 5.2)], [Number(Q.get('tx') ?? -0.05), 1.0, 0], Number(Q.get('fov') ?? 38)), bloom: 0.35 };
+  softShadow(fl, card.position.x - 0.1, 0.1, rotY, cw * 0.62, 0.45, 0.6);
+  return { main, floor: fl, cam: camera([Number(Q.get('cx') ?? 0.0), Number(Q.get('cy') ?? 1.95), Number(Q.get('cz') ?? 6.6)], [Number(Q.get('tx') ?? 0.0), 1.08, 0], Number(Q.get('fov') ?? 32)), bloom: Number(Q.get('bloom') ?? 0.5) };
 };
 
-// 3 — system limit: a large, crisp glass display reading "20" / "km/h" floats over the JET's stem,
-//     seen from the rider's side; the scooter is only partially framed (handlebar + stem).
+// 3 — system limit, rider's-eye view: the JET's own stem display (the box at the handlebar centre) shows a small
+//     glowing "20 km/h"; from it a few thin light lines project up to a floating dark-glass card that repeats the
+//     reading large (thin iridescent edge, a fine arc gauge). The scooter is partly framed and fades at the bottom.
 S[3] = () => {
   const main = new THREE.Scene(); const fl = new THREE.Scene();
   addLights(main, { key: 2.0, keyPos: [3, 8, 4], rimA: 1.8, rimAPos: [-6, 3, -4], rimB: 1.2, rimBPos: [-5, 2.5, 5], target: [-0.3, 1.0, 0], envI: 1.0 });
   spot(main, [1.5, 4, 2], [-0.2, 1.2, 0], 0xffffff, 12, 0.5, 0.9);
   const jet = makeJet({ kick: 88, lean: 0, envI: 1.1 }); // riding position: stand folded
   main.add(jet);
-  const camPos = V3(Number(Q.get('cx') ?? 0.65), Number(Q.get('cy') ?? 1.7), Number(Q.get('cz') ?? 0.35));
-  const tgt = V3(Number(Q.get('tx') ?? -0.4), Number(Q.get('ty') ?? 1.18), Number(Q.get('tz') ?? 0.0));
-  // display
+  const camPos = V3(Number(Q.get('cx') ?? 0.62), Number(Q.get('cy') ?? 1.68), Number(Q.get('cz') ?? 0.36));
+  const tgt = V3(Number(Q.get('tx') ?? -0.4), Number(Q.get('ty') ?? 1.26), Number(Q.get('tz') ?? 0.0));
+  const glowMat = (hex) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex), toneMapped: false });
+  const rrShape = (w, h, r) => { const s = new THREE.Shape(); const x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
+
+  // ---- the stem display: the rider-facing face of the box on the bar clamp (measured on jet-rig.glb: from
+  //      x -0.134, y 1.141 up to x -0.156, y 1.217, z about +-0.04, normal tilted 16 deg up from +X) gets a dark
+  //      glass screen with the readout
+  const fUp = V3(-0.0218, 0.076, 0).normalize(), fN = V3(fUp.y, -fUp.x, 0), fX = V3().crossVectors(fUp, fN);
+  const disp = new THREE.Group();
+  disp.matrixAutoUpdate = false;
+  disp.matrix.makeBasis(fX, fUp, fN).setPosition(V3(-0.1462, 1.184, 0).addScaledVector(fN, 0.0009));
+  const sw = 0.07, shh = 0.058;
+  const screen = new THREE.Mesh(new THREE.ShapeGeometry(rrShape(sw, shh, 0.007), 12), new THREE.MeshPhysicalMaterial({ color: 0x050b1c, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9 }));
+  const dn = new THREE.Mesh(textGeometry('20', 0.025), glowMat(0x9fe6ff)); dn.position.set(0, -0.004, 0.0006); dn.userData.mask = { color: 0x4cb8ff, k: 0.55 };
+  const du = new THREE.Mesh(textGeometry('km/h', 0.0072), glowMat(0x6fc6ff)); du.position.set(0, -0.0175, 0.0006); du.userData.mask = { color: 0x4cb8ff, k: 0.3 };
+  const dline = new THREE.Mesh(new THREE.PlaneGeometry(sw - 0.026, 0.0013), glowMat(0x63c9ff)); dline.position.set(0, 0.0255 - 0.004, 0.0006); dline.userData.mask = { color: 0x4cb8ff, k: 0.4 };
+  disp.add(screen, dn, du, dline);
+  jet.add(disp);
+
+  // ---- the floating card
   const holo = new THREE.Group();
-  const pw = 0.6, ph = 0.38, pd = 0.016;
-  const RR = 0.05, pb = 0.0035;
-  const pshape = new THREE.Shape();
-  { const x = -pw / 2, y = -ph / 2; pshape.moveTo(x + RR, y); pshape.lineTo(x + pw - RR, y); pshape.absarc(x + pw - RR, y + RR, RR, -Math.PI / 2, 0); pshape.lineTo(x + pw, y + ph - RR); pshape.absarc(x + pw - RR, y + ph - RR, RR, 0, Math.PI / 2); pshape.lineTo(x + RR, y + ph); pshape.absarc(x + RR, y + ph - RR, RR, Math.PI / 2, Math.PI); pshape.lineTo(x, y + RR); pshape.absarc(x + RR, y + RR, RR, Math.PI, Math.PI * 1.5); }
-  const pgeo = new THREE.ExtrudeGeometry(pshape, { depth: pd - 2 * pb, bevelEnabled: true, bevelThickness: pb, bevelSize: pb, bevelSegments: 5, curveSegments: 32 });
+  const pw = 0.6, ph = 0.38, pd = 0.016, RR = 0.05, pb = 0.0035;
+  const pgeo = new THREE.ExtrudeGeometry(rrShape(pw, ph, RR), { depth: pd - 2 * pb, bevelEnabled: true, bevelThickness: pb, bevelSize: pb, bevelSegments: 5, curveSegments: 32 });
   pgeo.translate(0, 0, -(pd - 2 * pb) / 2);
   toCreasedNormals(pgeo, 40 * DEG);
-  // dark tinted glass body
   const glass = new THREE.Mesh(pgeo, new THREE.MeshPhysicalMaterial({
-    color: 0x0b1a40, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.93, envMapIntensity: 0.4, envMap: makeStudioEnv(), envMapRotation: new THREE.Euler(0, Number(Q.get("er") ?? 70) * DEG, 0),
+    color: 0x0b1a40, roughness: 0.05, metalness: 0, transparent: true, opacity: Number(Q.get('op') ?? 0.9), envMapIntensity: 0.4, envMap: makeStudioEnv(), envMapRotation: new THREE.Euler(0, Number(Q.get('er') ?? 70) * DEG, 0),
     clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessMinimum: 300, iridescenceThicknessMaximum: 700,
   }));
   glass.renderOrder = 60;
@@ -588,41 +818,98 @@ S[3] = () => {
       float sdRR(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
       void main() {
         float dEdge = sdRR(vLoc.xy, vec2(${(pw / 2).toFixed(4)}, ${(ph / 2).toFixed(4)}), ${RR.toFixed(4)});`).replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        // inner vertical gradient + thin iridescent edge line
+        // inner gradient (a little lighter low, where the light comes in from the display) + thin iridescent edge
         float yy = vLoc.y / ${ph.toFixed(4)} + 0.5;
-        gl_FragColor.rgb += vec3(0.10, 0.22, 0.45) * 0.10 * yy;
+        gl_FragColor.rgb += vec3(0.10, 0.30, 0.60) * 0.16 * (1.0 - yy) + vec3(0.10, 0.22, 0.45) * 0.06 * yy;
         float e = exp(-pow((dEdge + 0.0035) / 0.0016, 2.0));
         vec3 tf = thinFilm(vLoc.x * 1.1 + vLoc.y * 1.6 + 0.1);
-        gl_FragColor.rgb += tf * e * 0.9;
+        gl_FragColor.rgb += tf * e * 0.95;
         gl_FragColor.a = max(gl_FragColor.a, e * 0.9);
-        // one soft diagonal reflection band
+        // one soft diagonal reflection band + a hairline
         float s = vLoc.x * 0.55 + vLoc.y;
-        gl_FragColor.rgb += vec3(0.85, 0.92, 1.0) * exp(-pow((s - 0.12) / 0.05, 2.0)) * 0.07 * step(0.0, vLoc.z);`);
+        gl_FragColor.rgb += vec3(0.85, 0.92, 1.0) * (exp(-pow((s - 0.12) / 0.05, 2.0)) * 0.06 + exp(-pow((s - 0.2) / 0.003, 2.0)) * 0.12) * step(0.0, vLoc.z);`);
   };
   glass.material.customProgramCacheKey = () => 'speed-glass';
   glass.userData.mask = { color: 0, k: 0 };
-  holo.add(glass);
-  const txtMat = (hex) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex), toneMapped: false });
-  const n20 = new THREE.Mesh(textGeometry('20', 0.205), txtMat(0xf3fbff));
-  n20.position.set(0, -0.062, pd / 2 + 0.0012); n20.userData.mask = { color: 0x4ca8ff, k: 0.38 };
-  const unit = new THREE.Mesh(textGeometry('km/h', 0.042), txtMat(0x9cd8ff));
-  unit.position.set(0, -0.14, pd / 2 + 0.0012); unit.userData.mask = { color: 0x4ca8ff, k: 0.2 };
-  holo.add(n20, unit);
-  holo.position.set(Number(Q.get('hx') ?? -0.3), Number(Q.get('hy') ?? 1.385), 0);
-  holo.scale.setScalar(Number(Q.get('hs') ?? 0.82));
+  // fine arc gauge behind the number: thin track, a lit segment up to the limit, a few ticks
+  const zf = pd / 2 + 0.0008;
+  const gauge = new THREE.Group();
+  const gR = 0.158, gC = V2(0, -0.035), a0 = 200 * DEG, a1 = -20 * DEG, aLim = Number(Q.get('alim') ?? 0.42);
+  const arc = (r0, r1, from, to, mat, z) => { const g = new THREE.RingGeometry(r0, r1, 96, 1, to, from - to); const m = new THREE.Mesh(g, mat); m.position.set(gC.x, gC.y, z); return m; };
+  const track = arc(gR - 0.0015, gR + 0.0015, a0, a1, new THREE.MeshBasicMaterial({ color: 0x6a9fe6, transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false }), zf);
+  const lit = arc(gR - 0.0028, gR + 0.0028, a0, a0 + (a1 - a0) * aLim, glowMat(0x63c9ff), zf + 0.0002); lit.userData.mask = { color: 0x3aa6ff, k: 0.45 };
+  const tip = new THREE.Mesh(new THREE.CircleGeometry(0.0062, 24), glowMat(0xe8fbff)); const at = a0 + (a1 - a0) * aLim;
+  tip.position.set(gC.x + Math.cos(at) * gR, gC.y + Math.sin(at) * gR, zf + 0.0004); tip.userData.mask = { color: 0x63c9ff, k: 0.8 };
+  gauge.add(track, lit, tip);
+  for (let k = 0; k <= 10; k++) {
+    const a = a0 + (a1 - a0) * k / 10, long = k % 5 === 0;
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(long ? 0.014 : 0.008, 0.0018), new THREE.MeshBasicMaterial({ color: k / 10 <= aLim + 1e-3 ? 0x8fd8ff : 0x4f86cf, transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false }));
+    t.position.set(gC.x + Math.cos(a) * (gR - 0.016), gC.y + Math.sin(a) * (gR - 0.016), zf); t.rotation.z = a; gauge.add(t);
+  }
+  gauge.traverse((o) => { if (o.isMesh && !o.userData.mask) o.userData.maskHide = true; });
+  const n20 = new THREE.Mesh(textGeometry('20', 0.15), glowMat(0xf3fbff));
+  n20.position.set(0, -0.075, zf + 0.0006); n20.userData.mask = { color: 0x4ca8ff, k: 0.38 };
+  const unit = new THREE.Mesh(textGeometry('km/h', 0.034), glowMat(0x9cd8ff));
+  unit.position.set(0, -0.135, zf + 0.0006); unit.userData.mask = { color: 0x4ca8ff, k: 0.2 };
+  holo.add(glass, gauge, n20, unit);
+  holo.position.set(Number(Q.get('hx') ?? -0.31), Number(Q.get('hy') ?? 1.43), Number(Q.get('hz') ?? 0));
+  holo.scale.setScalar(Number(Q.get('hs') ?? 0.8));
   holo.lookAt(camPos);
-  holo.rotateX(Number(Q.get('hp') ?? -14) * DEG);
-  holo.rotateY(Number(Q.get('hr') ?? 8) * DEG);
-  holo.traverse((o) => { o.userData.noReflect = true; });
+  holo.rotateX(Number(Q.get('hp') ?? -12) * DEG);
+  holo.rotateY(Number(Q.get('hr') ?? 6) * DEG);
   main.add(holo);
-  main.userData.parts = [['scooter', jet], ['panel', glass], ['20', n20], ['km/h', unit]];
+
+  // ---- projection: thin light lines from the screen's corners to the card's lower corners + a faint beam
+  main.updateMatrixWorld(true);
+  const sc = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => V3(sx * (sw / 2 - 0.006), sy * (shh / 2 - 0.006), 0.002).applyMatrix4(disp.matrixWorld));
+  const cc = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => V3(sx * (pw / 2 - 0.035), sy * (ph / 2 - 0.004), -pd / 2).applyMatrix4(holo.matrixWorld));
+  const lineMat = new THREE.ShaderMaterial({
+    uniforms: { uC: { value: raw(0x63c9ff) }, uK: { value: Number(Q.get('lk') ?? 0.9) } },
+    vertexShader: 'varying float vT; void main(){ vT = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 uC; uniform float uK; varying float vT;
+      void main(){ float a = uK * (0.25 + 0.75 * (1.0 - smoothstep(0.0, 1.0, vT))) * smoothstep(0.0, 0.04, vT) * (1.0 - smoothstep(0.93, 1.0, vT));
+        gl_FragColor = vec4(mix(uC, vec3(0.9, 0.98, 1.0), 0.35) * a, 1.0); }`,
+    ...LIGHT_BLEND,
+  });
+  const lines = new THREE.Group();
+  const rod = (A, B, r) => {
+    const d = B.clone().sub(A), L = d.length();
+    const g = new THREE.CylinderGeometry(r, r, L, 8, 1, true); g.translate(0, L / 2, 0); // uv.y 0 at A
+    const m = new THREE.Mesh(g, lineMat); m.position.copy(A); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
+    m.userData.mask = { color: 0x3aa6ff, k: 0.35 };
+    return m;
+  };
+  // two rays leave the screen's upper corners for the card's lower corners, two fainter ones its lower corners
+  // (they meet the card's lower edge a little further in); a faint beam fills the volume between them
+  const ce = [cc[0], cc[1], V3().lerpVectors(cc[0], cc[1], 0.75), V3().lerpVectors(cc[1], cc[0], 0.75)];
+  // screen corner k -> card point: lower-left -> inner left, lower-right -> inner right, upper-right -> right, upper-left -> left
+  const pairs = [[0, ce[3]], [1, ce[2]], [2, ce[1]], [3, ce[0]]];
+  for (const [k, P] of pairs) lines.add(rod(sc[k], P, k >= 2 ? 0.0011 : 0.0008));
+  const beamGeo = new THREE.BufferGeometry();
+  const bp = [], buv = [];
+  const ends = pairs.map(([, P]) => P);
+  for (let k = 0; k < 4; k++) { const a = sc[k], b = sc[(k + 1) % 4], c = ends[(k + 1) % 4], d = ends[k]; bp.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray()); buv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }
+  beamGeo.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); beamGeo.setAttribute('uv', new THREE.Float32BufferAttribute(buv, 2));
+  const beam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+    uniforms: { uC: { value: raw(0x4ca8ff) }, uK: { value: Number(Q.get('bk') ?? 0.1) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 uC; uniform float uK; varying vec2 vUv;
+      void main(){ float a = uK * (1.0 - 0.7 * vUv.y) * smoothstep(0.0, 0.08, vUv.y); gl_FragColor = vec4(uC * a, 1.0); }`,
+    ...LIGHT_BLEND, side: THREE.DoubleSide,
+  }));
+  beam.userData.maskHide = true; beam.userData.partSoft = true;
+  lines.add(beam);
+  main.add(lines);
+  [holo, lines, disp].forEach((g) => g.traverse((o) => { o.userData.noReflect = true; }));
+  main.userData.parts = [['scooter', jet], ['display', disp], ['projection', lines], ['panel', [glass, gauge]], ['20', n20], ['km/h', unit]];
   fl.add(makeFloor({ radius: 2.2, center: [-0.3, 0], stretch: [1.25, 1.0], reflK: 0.0 }));
   jetShadows(fl, 0, 0, 0, 1);
-  return { main, floor: fl, cam: camera(camPos.toArray(), tgt.toArray(), Number(Q.get('fov') ?? 40)), bloom: 0.45, vignette: { bottom: 0.3 } };
+  return { main, floor: fl, cam: camera(camPos.toArray(), tgt.toArray(), Number(Q.get('fov') ?? 40)), bloom: Number(Q.get('bloom') ?? 0.5), vignette: { bottom: Number(Q.get('vb') ?? 0.22) } };
 };
 
-// 4 — one person per scooter: a sculpted faceless display mannequin (mannequin.py: SDF + marching cubes) standing
-//     beside one JET (kickstand down), left hand resting on the near grip. Same lacquer as the hero bust.
+// 4 — one person per scooter: a refined faceless display mannequin (mannequin.py: SDF + marching cubes, fashion
+//     proportions, same glossy navy lacquer as the hero bust) leaning lightly towards one JET (kickstand down), weight on
+//     the far leg, left hand resting on the near grip, right arm relaxed.
 S[4] = async () => {
   const main = new THREE.Scene(); const fl = new THREE.Scene();
   addLights(main, { key: 1.8, keyPos: [-3, 7, 6], rimA: 2.0, rimAPos: [5, 3.5, -5], rimB: 1.3, rimBPos: [-6, 3, -4], target: [0, 0.8, 0] });
@@ -654,10 +941,12 @@ S[4] = async () => {
   const mc = feet[0].clone().add(feet[1]).multiplyScalar(0.5);
   fl.add(SH(0.75, 0.5, 0.35, mc.x, mc.z));
   main.userData.parts = [['scooter', jet], ['mannequin', man]];
-  return { main, floor: fl, cam: camera([Number(Q.get('cx') ?? -0.25), Number(Q.get('cy') ?? 1.5), Number(Q.get('cz') ?? 4.6)], [Number(Q.get('tx') ?? -0.25), Number(Q.get('ty') ?? 0.86), Number(Q.get('tz') ?? -0.2)], Number(Q.get('fov') ?? 30)), bloom: 0.0 };
+  return { main, floor: fl, cam: camera([Number(Q.get('cx') ?? -0.33), Number(Q.get('cy') ?? 1.45), Number(Q.get('cz') ?? 4.3)], [Number(Q.get('tx') ?? -0.33), Number(Q.get('ty') ?? 0.84), Number(Q.get('tz') ?? -0.2)], Number(Q.get('fov') ?? 30)), bloom: 0.0 };
 };
 
-// 5 — neutral glass (dim, cool, left) | line of light | JET (hero, right)
+// 5 — drinks (left, on a small dark glass plinth: a long-neck beer bottle in amber glass and a short rocks glass of
+//     amber whisky with two ice cubes; amber only in the drinks and the beer glass, a plain label band with no text) | a thin vertical line of cyan light |
+//     the JET (hero, right), parked on its kickstand.
 S[5] = () => {
   const main = new THREE.Scene(); const fl = new THREE.Scene();
   addLights(main, { key: 1.9, keyPos: [3, 7, 6], rimA: 2.8, rimAPos: [5, 3.5, -5], rimB: 1.0, rimBPos: [-6, 3, -4], target: [0.7, 0.7, 0] });
@@ -666,28 +955,125 @@ S[5] = () => {
   const jet = makeJet({ kick: 0, lean: 'auto', envI: 1.2 });
   jet.rotation.order = 'YXZ'; jet.position.set(0.55, 0, 0); jet.rotation.y = yaw;
   main.add(jet);
-  // plinth + tumbler (left, cooler / lower contrast)
-  const px = -1.3, pz = 0.15;
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 96), lacquer({ color: 0x5d6782, rough: 0.38, irid: 0.1, envI: 0.6 }));
-  plinth.position.set(px, 0.21, pz); main.add(plinth);
-  const prof = [[0.0, 0.0], [0.105, 0.0], [0.112, 0.006], [0.122, 0.26], [0.124, 0.272], [0.119, 0.274], [0.113, 0.266], [0.104, 0.034], [0.0, 0.032]];
-  const lathe = new THREE.LatheGeometry(prof.map(([r, y]) => V2(r, y)), 128);
-  const tumbler = new THREE.Group();
-  const tBody = new THREE.Mesh(lathe, new THREE.MeshPhysicalMaterial({ color: 0xdde6f2, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 1.0, side: THREE.DoubleSide }));
-  const tEdge = new THREE.Mesh(lathe, darkRimMaterial(0x34476a, 1.7, 0.75)); tEdge.renderOrder = 3;
-  const tSpec = new THREE.Mesh(lathe, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.03, envMapIntensity: 2.2, ...LIGHT_BLEND, side: THREE.DoubleSide })); tSpec.renderOrder = 4;
-  tEdge.userData.maskHide = tSpec.userData.maskHide = tBody.userData.maskHide = true;
-  tumbler.add(tBody, tEdge, tSpec);
-  tumbler.position.set(px, 0.42, pz); tumbler.scale.setScalar(1.25);
-  main.add(tumbler);
-  // a little clear water (neutral, colourless)
-  const wgeo = new THREE.CylinderGeometry(0.1035, 0.1015, 0.05, 96);
-  const water = new THREE.Group();
-  const wEdge = new THREE.Mesh(wgeo, darkRimMaterial(0x34476a, 2.2, 0.35)); const wTop = new THREE.Mesh(new THREE.CircleGeometry(0.1035, 96), new THREE.MeshPhysicalMaterial({ color: 0xc9d6e8, roughness: 0.02, transparent: true, opacity: 0.25, depthWrite: false, envMapIntensity: 1.5 }));
-  wTop.rotation.x = -Math.PI / 2; wTop.position.y = 0.025;
-  wEdge.userData.maskHide = wTop.userData.maskHide = true;
-  water.add(wEdge, wTop); water.position.set(px, 0.42 + (0.034 + 0.025) * 1.25, pz); water.scale.setScalar(1.25); main.add(water);
-  // separation: a thin vertical line of light
+  const env = makeStudioEnv({ keyK: 6.0, rimK: 4.0, violetK: 1.2, topK: 3.0, fillK: 0.3, bot: 0x161b2a, mid: 0x060810, top: 0x10141f });
+  const px = Number(Q.get('px') ?? -1.32), pz = 0.12;
+  // ---- plinth: a small dark navy glass block with a thin cyan top edge
+  const K = Number(Q.get('dk') ?? 1.4); // drinks group scale (stylised, larger than life so they read at page size)
+  const plH = Number(Q.get('plh') ?? 0.1) * K, plR = 0.3 * K, plW = plR * 2, plD = plR * 2, cr = 0.022 * K;
+  const plProf = [V2(0, 0)];
+  for (let i = 0; i <= 8; i++) { const a_ = -Math.PI / 2 + (i / 8) * Math.PI / 2; plProf.push(V2(plR - cr + Math.cos(a_) * cr, cr + Math.sin(a_) * cr)); }
+  for (let i = 0; i <= 8; i++) { const a_ = (i / 8) * Math.PI / 2; plProf.push(V2(plR - cr + Math.cos(a_) * cr, plH - cr + Math.sin(a_) * cr)); }
+  plProf.push(V2(0, plH));
+  const plGeo = new THREE.LatheGeometry(plProf, 128); plGeo.translate(0, -plH / 2, 0);
+  const plinth = new THREE.Group();
+  const plBody = new THREE.Mesh(plGeo, glassBody({ face: 0x13243b, edge: 0x050b18, a0: 0.9, a1: 0.99, pow: 1.3, top: 0.0 })); plBody.renderOrder = 2;
+  const plSpec = new THREE.Mesh(plGeo, glassSpec({ envI: 1.6, irid: 0.5 })); plSpec.material.envMap = env; plSpec.renderOrder = 3;
+  plSpec.material.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vObjN = normal;');
+    sh.fragmentShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + THIN_FILM_GLSL + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      vec3 on = normalize(vObjN);
+      float edge = exp(-pow((on.y - 0.62) / 0.14, 2.0)) * step(${(plH / 2 - cr).toFixed(4)}, vObj.y);
+      gl_FragColor.rgb += mix(vec3(0.45, 0.85, 1.0), thinFilm(vObj.x * 1.2 + vObj.z * 0.8), 0.4) * edge * 0.75;`);
+  };
+  plSpec.material.customProgramCacheKey = () => 'plinth5';
+  plBody.userData.maskHide = true;
+  plinth.add(plBody, plSpec);
+  plinth.position.set(px, plH / 2, pz); plinth.rotation.y = Number(Q.get('pry') ?? 18) * DEG;
+  main.add(plinth);
+  const top = plH;
+  // ---- liquid material: amber, deeper at the edges, a soft inner glow
+  const amber = (o = {}) => glassBody({ face: o.face ?? 0xf0a640, edge: o.edge ?? 0x7a3608, glow: 0xffc070, a0: o.a0 ?? 0.72, a1: o.a1 ?? 0.97, pow: 1.4, glowK: o.glowK ?? 0.0, glowY: o.glowY ?? [0, 1] });
+  // ---- long-neck beer bottle: translucent amber-brown glass (light shows through), beer up into the neck, a plain
+  //      label band (no text), a navy crown cap with a fluted skirt
+  const S_ = Number(Q.get('bs') ?? 1.0) * K;
+  const bprof = [[0.0, 0.0], [0.06, 0.0], [0.068, 0.006], [0.071, 0.024], [0.071, 0.33], [0.0695, 0.352], [0.065, 0.378], [0.057, 0.405],
+    [0.047, 0.432], [0.038, 0.46], [0.0315, 0.49], [0.0285, 0.52], [0.027, 0.56], [0.0268, 0.598], [0.0292, 0.604], [0.0298, 0.612], [0.0292, 0.618], [0.027, 0.621]];
+  const bGeo = new THREE.LatheGeometry(bprof.map(([r, y]) => V2(r * S_, y * S_)), 96);
+  const bottle = new THREE.Group();
+  const fillY = 0.53; // beer level (in the neck)
+  const iprof = [[0, 0.012]];
+  for (const [r, y] of bprof) if (y > 0.012 && y < fillY) iprof.push([Math.max(r - 0.0045, 0.001), y]);
+  iprof.push([0.0225, fillY], [0, fillY]);
+  const beerGeo = new THREE.LatheGeometry(iprof.map(([r, y]) => V2(r * S_, y * S_)), 64);
+  const beer = new THREE.Mesh(beerGeo, amber({ face: 0xe39a34, edge: 0x5a2306, a0: 0.5, a1: 0.95, glowK: 0.0 })); beer.renderOrder = 4;
+  const bBack = new THREE.Mesh(bGeo, glassBody({ face: 0x8a4a14, edge: 0x2a1204, a0: 0.18, a1: 0.6, pow: 1.4, side: THREE.BackSide })); bBack.renderOrder = 3;
+  const bBody = new THREE.Mesh(bGeo, glassBody({ face: 0xa8581a, edge: 0x260e02, glow: 0xffa848, a0: Number(Q.get('ba0') ?? 0.34), a1: 0.97, pow: 1.15, glowK: Number(Q.get('bglow') ?? 0.16), glowY: [0.05 * S_, 0.45 * S_] })); bBody.renderOrder = 5;
+  const bSpec = new THREE.Mesh(bGeo, glassSpec({ envI: 2.0, irid: 0.2 })); bSpec.material.envMap = env; bSpec.renderOrder = 6;
+  // the classic bottle read: two crisp vertical highlight streaks (view-space normal), one broad soft one
+  bSpec.material.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      vec3 vn = normalize(vNormal);
+      float st = exp(-pow((vn.x + 0.5) / 0.045, 2.0)) * 0.85 + exp(-pow((vn.x - 0.72) / 0.03, 2.0)) * 0.4 + exp(-pow((vn.x + 0.2) / 0.16, 2.0)) * 0.06;
+      gl_FragColor.rgb += vec3(1.0, 0.97, 0.92) * st * smoothstep(0.0, 0.3, vn.z);`);
+  };
+  bSpec.material.customProgramCacheKey = () => 'bottle5';
+  // label band: plain paper white with a navy band and a cyan hairline (no text, no mark)
+  const lc = document.createElement('canvas'); lc.width = 512; lc.height = 128;
+  const lg = lc.getContext('2d');
+  lg.fillStyle = '#eef1f7'; lg.fillRect(0, 0, 512, 128);
+  lg.fillStyle = '#13243b'; lg.fillRect(0, 0, 512, 22); lg.fillRect(0, 106, 512, 22);
+  lg.fillStyle = '#4ca8ff'; lg.fillRect(0, 26, 512, 3); lg.fillRect(0, 99, 512, 3);
+  const lTex = new THREE.CanvasTexture(lc); lTex.colorSpace = THREE.SRGBColorSpace; lTex.anisotropy = 8;
+  const labelR = 0.0718 * S_, labelH = 0.14 * S_;
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(labelR, labelR, labelH, 96, 1, true),
+    new THREE.MeshPhysicalMaterial({ map: lTex, emissiveMap: lTex, emissive: 0xffffff, emissiveIntensity: 0.38, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 1.2 }));
+  label.material.envMap = env; label.position.y = 0.19 * S_;
+  const neckL = new THREE.Mesh(new THREE.CylinderGeometry(0.0282 * S_, 0.0296 * S_, 0.05 * S_, 64, 1, true), lacquer({ color: 0x13243b, rough: 0.3, irid: 0.5, envI: 1.3 }));
+  neckL.material.envMap = env; neckL.position.y = 0.505 * S_;
+  // crown cap: navy lacquer metal, fluted skirt
+  const capGeo = new THREE.CylinderGeometry(0.0292 * S_, 0.0312 * S_, 0.02 * S_, 96, 1);
+  { const pa = capGeo.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), a_ = Math.atan2(z, x), r = Math.hypot(x, z); if (r > 0.01 * S_) { const k = 1 + 0.035 * Math.cos(a_ * 21); pa.setX(i, x * k); pa.setZ(i, z * k); } } capGeo.computeVertexNormals(); }
+  const cap = new THREE.Mesh(capGeo, lacquer({ color: 0x1a2c55, rough: 0.22, irid: 0.4, metal: 0.7, envI: 1.6 }));
+  cap.material.envMap = env; cap.position.y = 0.628 * S_;
+  [beer, bBack, bBody, bSpec].forEach((m) => { m.userData.maskHide = true; });
+  bottle.add(bBack, beer, bBody, label, neckL, bSpec, cap);
+  bottle.position.set(px - 0.11 * K, top, pz - 0.06 * K);
+  main.add(bottle);
+  // ---- rocks glass: thick base, amber whisky, two ice cubes
+  const gS = Number(Q.get('gs') ?? 1.0) * K;
+  const gprof = [[0.0, 0.0], [0.1, 0.0], [0.106, 0.006], [0.112, 0.19], [0.113, 0.197], [0.109, 0.199], [0.105, 0.192], [0.1, 0.046], [0.0, 0.04]];
+  const gGeo = new THREE.LatheGeometry(gprof.map(([r, y]) => V2(r * gS, y * gS)), 128);
+  const glassG = new THREE.Group();
+  const gBody = new THREE.Mesh(gGeo, glassBody({ face: 0xe8f3ff, edge: 0x2c4a78, a0: 0.04, a1: 0.6, pow: 2.2 })); gBody.renderOrder = 12;
+  const gSpec = new THREE.Mesh(gGeo, glassSpec({ envI: 1.4, irid: 0.25 })); gSpec.material.envMap = env; gSpec.renderOrder = 13;
+  gSpec.material.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      vec3 vn = normalize(vNormal);
+      float st = exp(-pow((vn.x + 0.55) / 0.05, 2.0)) * 0.55 + exp(-pow((vn.x - 0.75) / 0.035, 2.0)) * 0.3;
+      gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * st * smoothstep(0.0, 0.3, vn.z);`);
+  };
+  gSpec.material.customProgramCacheKey = () => 'rocks5';
+  const lvl = Number(Q.get('lvl') ?? 0.118);
+  const wGeo = new THREE.CylinderGeometry(0.0985 * gS, 0.0965 * gS, (lvl - 0.046) * gS, 96); wGeo.translate(0, (0.046 + (lvl - 0.046) / 2) * gS, 0);
+  const whisky = new THREE.Mesh(wGeo, amber({ face: 0xe8952c, edge: 0x6a2a05, a0: 0.88, a1: 0.98, glowK: 0.0 })); whisky.renderOrder = 8;
+  const wTop = new THREE.Mesh(new THREE.CircleGeometry(0.0985 * gS, 96), new THREE.MeshPhysicalMaterial({ color: 0x9a5414, roughness: 0.05, transparent: true, opacity: 0.55, depthWrite: false, envMapIntensity: 1.6, clearcoat: 1 }));
+  wTop.material.envMap = env; wTop.rotation.x = -Math.PI / 2; wTop.position.y = lvl * gS; wTop.renderOrder = 9;
+  // a highlight on the liquid: bright meniscus arc on the far rim + a soft glint on the surface (additive light)
+  const glintM = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec2 vUv;
+      void main(){ vec2 p = vUv * 2.0 - 1.0; float r = length(p);
+        float rim = exp(-pow((r - 0.965) / 0.03, 2.0)) * smoothstep(0.1, 0.9, p.y);
+        float gl = exp(-(pow((p.x + 0.25) / 0.3, 2.0) + pow((p.y - 0.42) / 0.12, 2.0)));
+        vec3 c = vec3(1.0, 0.86, 0.6) * rim * 0.9 + vec3(1.0, 0.95, 0.85) * gl * 0.55;
+        gl_FragColor = vec4(c * step(r, 1.0), 1.0); }`,
+    ...LIGHT_BLEND,
+  });
+  const glint = new THREE.Mesh(new THREE.CircleGeometry(0.0985 * gS, 96), glintM);
+  glint.rotation.x = -Math.PI / 2; glint.position.y = lvl * gS + 0.0005; glint.renderOrder = 9.5;
+  const iceGeo = new RoundedBoxGeometry(0.07 * gS, 0.066 * gS, 0.07 * gS, 4, 0.012 * gS);
+  const ice = new THREE.Group();
+  [[-0.028, lvl + 0.012, 0.018, 0.3, 0.5, 0.15], [0.034, lvl + 0.004, -0.022, -0.2, -0.35, 0.25]].forEach(([x, y, z, rx, ry, rz]) => {
+    const g = new THREE.Group();
+    const ib = new THREE.Mesh(iceGeo, glassBody({ face: 0xf4fbff, edge: 0x7c9cc8, a0: 0.45, a1: 0.9, pow: 1.5 })); ib.renderOrder = 10;
+    const is = new THREE.Mesh(iceGeo, glassSpec({ envI: 1.2, irid: 0.15, rough: 0.12 })); is.material.envMap = env; is.renderOrder = 11;
+    ib.userData.maskHide = true; g.add(ib, is); g.position.set(x * gS, y * gS, z * gS); g.rotation.set(rx, ry, rz); ice.add(g);
+  });
+  [gBody, whisky, wTop].forEach((m) => { m.userData.maskHide = true; });
+  glassG.add(whisky, wTop, glint, ice, gBody, gSpec);
+  glassG.position.set(px + 0.1 * K, top, pz + 0.07 * K);
+  main.add(glassG);
+  // ---- separation: a thin vertical line of light
   const lineM = new THREE.ShaderMaterial({
     uniforms: { uC: { value: raw(0x4ca8ff) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -699,17 +1085,20 @@ S[5] = () => {
         gl_FragColor = vec4(c * a, a); }`,
     ...PREMUL_BLEND, side: THREE.DoubleSide,
   });
+  const lx = Number(Q.get('lx') ?? -0.6);
   const line = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 2.0), lineM);
-  line.position.set(-0.62, 1.0, 0.05); line.userData.maskHide = true; line.userData.partSoft = true; // wide halo quad: owns only pixels nothing else claims
+  line.position.set(lx, 1.0, 0.05); line.userData.maskHide = true; line.userData.partSoft = true; // wide halo quad: owns only pixels nothing else claims
   main.add(line);
   const lineCore = new THREE.Mesh(new THREE.PlaneGeometry(0.008, 1.5), new THREE.MeshBasicMaterial({ visible: true, transparent: true, opacity: 0, depthWrite: false }));
-  lineCore.position.set(-0.62, 0.8, 0.05); lineCore.userData.mask = { color: 0x4ca8ff, k: 0.9 }; main.add(lineCore);
-  main.userData.parts = [['plinth', plinth], ['tumbler', [tumbler, water]], ['light-line', [line, lineCore]], ['scooter', jet]];
-  fl.add(place(floorGlow(0x4ca8ff, 0.4, 1.8, 0.55), -0.62, 0.002, 0.05));
+  lineCore.position.set(lx, 0.8, 0.05); lineCore.userData.mask = { color: 0x4ca8ff, k: 0.9 }; main.add(lineCore);
+  main.userData.parts = [['plinth', plinth], ['bottle', bottle], ['glass', glassG], ['light-line', [line, lineCore]], ['scooter', jet]];
+  fl.add(place(floorGlow(0x4ca8ff, 0.4, 1.8, 0.55), lx, 0.002, 0.05));
   fl.add(makeFloor({ radius: 2.4, center: [-0.3, 0], stretch: [1.4, 0.7], reflK: 0.3 }));
   jetShadows(fl, 0.55, 0, yaw, 1);
-  fl.add(SH(0.7, 0.66, 0.5, px, pz), SH(0.5, 0.48, 0.6, px, pz));
-  return { main, floor: fl, cam: camera([-0.15, 1.45, 5.0], [-0.3, 0.6, 0], 30), bloom: 0.8 };
+  const sh = new THREE.Group(); sh.position.set(px, 0, pz); sh.rotation.y = plinth.rotation.y;
+  sh.add(place(contactShadow(plW * 1.45, plD * 1.0, 0.45), 0, 0.001, 0), place(contactShadow(plW * 1.12, plD * 0.75, 0.6), 0, 0.0012, 0));
+  fl.add(sh);
+  return { main, floor: fl, cam: camera([Number(Q.get('cx') ?? -0.2), Number(Q.get('cy') ?? 1.4), Number(Q.get('cz') ?? 4.6)], [Number(Q.get('tx') ?? -0.36), Number(Q.get('ty') ?? 0.58), 0], 30), bloom: 0.8 };
 };
 
 // 6 — parking: glowing zone + floor "E", kickstand down, phone viewfinder in the foreground
