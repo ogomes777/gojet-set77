@@ -35,3 +35,8 @@ html[data-theme=dark] .jf-b .gj-previews__gate{color:#8bcfff}
 @media(max-width:860px){.jf-b .gj-previews__gate{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto 0}.gj-previews__header{left:12px;right:12px;top:max(12px,env(safe-area-inset-top))}.gj-previews__actions button{font-size:10px;padding:7px 9px}.gj-previews__hint{font-size:10px}.gj-previews__viewer{padding:12px}}
 html[data-motion=reduced] .gj-previews,html[data-motion=reduced] .gj-previews__gate svg{animation:none!important}
 @media(prefers-reduced-motion:reduce){.gj-previews,.gj-previews__gate svg{animation:none!important}}
+
+/* The gateway is hit-tested independently of its SVG. The modal is mounted at body level. */
+.gj-previews__gate svg,.gj-previews__gate path{pointer-events:none}
+.gj-previews[open]{position:fixed;z-index:10000;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.jf-b .gj-previews__gate:not(:disabled){opacity:1}}

@@ -1,6 +1,6 @@
 'use client';
 import {guideHref} from '@/content/guides';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useM, fmt, fmtDate, useLang } from '@/i18n';
 import { APP, IDENTITY, LINKS, SUPPORT, waLink, CHECKED_AT, SITE } from '@/content/jet';
 import GoJetLogo from '../GoJetLogo';
@@ -15,6 +15,7 @@ import Previews from './Previews';
 export default function JetFinale() {
   const m = useM(); const lang = useLang();
   const root = useRef<HTMLDivElement>(null);
+  const [previewReady,setPreviewReady]=useState(false);
   useEffect(() => {
     const el = root.current; if (!el) return;
     const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,7 +36,7 @@ export default function JetFinale() {
       set('--foot', smooth(0.58, 0.79, p));
       set('--glow', smooth(0.63, 0.84, p));
       set('--preview-entry', reduced() ? 1 : smooth(.90,.98,p));
-      const gate=el.querySelector<HTMLButtonElement>('[data-previews-gate]');if(gate)gate.disabled=!reduced()&&p<.96;
+      setPreviewReady(reduced() || p>.90);
       // Two joined sweeps keep the highlight alive, and the same progress yields the same frame in reverse.
       set('--contact-glow', reduced() ? 1 : p < .30 ? smooth(.12,.30,p) : 1-smooth(.30,.49,p));
       set('--copy-a', reduced() ? 1 : smooth(0.12, 0.28, p) * (1 - smooth(0.43, 0.54, p)));
@@ -117,7 +118,7 @@ export default function JetFinale() {
             <p className="jf__credits">{m.footer.credits}</p>
             <p className="jf__concept">{fmt(m.meta.concept, { date: fmtDate(CHECKED_AT, lang) })} <a href={SITE} target="_blank" rel="noopener noreferrer">{m.footer.official} ↗</a></p>
           </div>
-          <Previews/>
+          <Previews active={previewReady}/>
         </footer>
       </div>
     </div>

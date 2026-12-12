@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {CITY_GUIDES} from '@/content/city-guides';
 import {CITIES} from '@/content/cities';
 import {useLang} from '@/i18n';
@@ -43,10 +44,18 @@ function World({u,onClose}:{u:Labels;onClose:()=>void}){
   {selected&&<div className="gj-previews__viewer" onClick={back} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();back();}}}><div className="gj-previews__media" onClick={e=>e.stopPropagation()}><button ref={playerClose} type="button" className="gj-previews__back" onClick={back} aria-label={u[8]}>←</button>{selected.kind==='video'?<video key={selected.src} src={selected.src} poster={selected.poster} controls autoPlay muted playsInline/>:<img src={selected.src} alt={selected.alt}/>}<p>{selected.title} <small>{selected.credit}{selected.source&&<> · <a data-external-source href={selected.source} target="_blank" rel="noopener noreferrer">{u[7]} ↗</a></>}</small></p></div></div>}
  </div>;
 }
-export default function Previews(){
- const lang=useLang(),u=UI[lang as keyof typeof UI]||UI.pt;const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),[open,setOpen]=useState(false);
- const close=()=>dialog.current?.close();
- const launch=()=>{if(!dialog.current?.open){dialog.current?.showModal();setOpen(true);}};
- useEffect(()=>{if(!open)return;const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;};},[open]);
- return <><button ref={trigger} type="button" className="gj-previews__gate" data-previews-gate aria-label={u[0]} title={u[0]} aria-haspopup="dialog" aria-controls="gj-previews" onClick={launch} disabled><svg width="18" height="22" viewBox="0 0 24 28" fill="none" aria-hidden="true"><path d="M12 4v18m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button><dialog ref={dialog} id="gj-previews" className="gj-previews" aria-labelledby="gj-previews-title" onClose={()=>{setOpen(false);trigger.current?.focus({preventScroll:true});}}>{open&&<World u={u} onClose={close}/>}</dialog></>;
+export default function Previews({active}:{active:boolean}){
+ const lang=useLang(),u=UI[lang as keyof typeof UI]||UI.pt;
+ const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),[open,setOpen]=useState(false);
+ const close=()=>setOpen(false);
+ useEffect(()=>{
+  if(!open)return;
+  const d=dialog.current;if(!d)return;
+  const html=document.documentElement,old=html.style.overflow,bodyOld=document.body.style.overflow;
+  html.style.overflow='hidden';document.body.style.overflow='hidden';
+  try{if(!d.open)d.showModal();}catch{d.setAttribute('open','');}
+  d.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+  return()=>{html.style.overflow=old;document.body.style.overflow=bodyOld;trigger.current?.focus({preventScroll:true});};
+ },[open]);
+ return <><button ref={trigger} type="button" className="gj-previews__gate" data-previews-gate aria-label={u[0]} title={u[0]} aria-haspopup="dialog" aria-expanded={open} aria-controls="gj-previews" onClick={()=>{if(active)setOpen(true);}} disabled={!active}><svg width="18" height="22" viewBox="0 0 24 28" fill="none" aria-hidden="true"><path d="M12 4v18m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button>{open&&createPortal(<dialog ref={dialog} id="gj-previews" className="gj-previews" aria-labelledby="gj-previews-title" onCancel={e=>{e.preventDefault();close();}} onClose={close}><World u={u} onClose={close}/></dialog>,document.body)}</>;
 }
