@@ -11,7 +11,7 @@ export function CityCountText({text}:{text:string}){
 export function useCityScroll(ref:RefObject<HTMLDialogElement|null>,key:string){
  useEffect(()=>{
   const root=ref.current;if(!root||!root.open)return;
-  const targets=Array.from(root.querySelectorAll<HTMLElement>('[data-story-body] :is(h2,h3,p,li,figure,a,.gj-city-eyebrow,.gj-city-places>div,.gj-city-nearby button,.gj-guide-topics a)')).filter(e=>!e.closest('.gj-city-lightbox'));
+  const targets=Array.from(root.querySelectorAll<HTMLElement>('[data-story-body] :is(h2,h3,p,li,figure,a,.gj-city-eyebrow,.gj-city-places>div,.gj-city-nearby button,.gj-guide-topics a)')).filter(e=>!e.closest('.gj-city-lightbox')&&(!e.closest('[data-city-media]')||e.matches('[data-city-media]')));
   const counts=Array.from(root.querySelectorAll<HTMLElement>('[data-city-count]'));
   targets.forEach(e=>e.setAttribute('data-city-reveal',''));
   let frame=0;
@@ -19,7 +19,14 @@ export function useCityScroll(ref:RefObject<HTMLDialogElement|null>,key:string){
    frame=0;const box=root.getBoundingClientRect(),h=root.clientHeight,reduced=isReduced();
    const p=reduced?0:cityHeroProgress(root.scrollTop,h);const tail=cityTailReveal(root.scrollTop,root.scrollHeight-h,h);
    root.style.setProperty('--city-travel',String(p));root.style.setProperty('--city-hero-alpha',String(reduced?1:1-ramp(p,.25,.85)));
-   targets.forEach(e=>{const v=reduced?1:Math.max(cityReveal(e.getBoundingClientRect().top-box.top,h),tail);e.style.setProperty('--city-reveal',String(v));});
+   targets.forEach(e=>{
+    const rect=e.getBoundingClientRect(),top=rect.top-box.top;
+    // Use each figure's own untransformed layout box. The entry lasts longer
+    // than standard copy, and scroll/touch can reverse it without a timer.
+    const media=e.hasAttribute('data-city-media');
+    const v=reduced?1:media?ramp((h-top)/Math.max(1,h),.035,.48):Math.max(cityReveal(top,h),tail);
+    e.style.setProperty('--city-reveal',String(v));
+   });
    counts.forEach(e=>{const v=e.dataset.cityCount!;const n=Number(v.replace(',','.'));const y=e.closest('[data-city-reveal]')?.getBoundingClientRect().top??e.getBoundingClientRect().top;const f=reduced?1:Math.max(cityReveal(y-box.top,h),tail);const digits=v.split(/[.,]/)[1]?.length??0;e.textContent=(n*f).toFixed(digits).replace('.',v.includes(',')?',':'.');});
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};queue();root.dataset.storyReady='true';

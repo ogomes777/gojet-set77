@@ -30,14 +30,24 @@ export function CityGuideIntro({city}:{city:City}){
 }
 export function CityCollection({city}:{city:City}){
  const lang=useLang(),u=UI[lang],guide=CITY_GUIDES[city.slug],images=guide?.media.filter(m=>m.kind==='image')??[],videos=guide?.media.filter(m=>m.kind==='video')??[];
- const lightbox=useRef<HTMLDialogElement>(null),[active,setActive]=useState(-1);
+ const collection=useRef<HTMLElement>(null),lightbox=useRef<HTMLDialogElement>(null),[active,setActive]=useState(-1);
+ // Keep the native video controls and pause playback when leaving the frame.
+ useEffect(()=>{
+  const el=collection.current,root=el?.closest('dialog');if(!el||!root)return;
+  const films=Array.from(el.querySelectorAll('video'));
+  const io=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)(entry.target as HTMLVideoElement).pause();}},{root,threshold:.1});
+  films.forEach(v=>io.observe(v));
+  const hidden=()=>{if(document.hidden)films.forEach(v=>v.pause());};
+  document.addEventListener('visibilitychange',hidden);
+  return()=>{io.disconnect();document.removeEventListener('visibilitychange',hidden);films.forEach(v=>v.pause());};
+ },[city.slug]);
  useEffect(()=>{setActive(-1);lightbox.current?.close();},[city.slug]);
  useEffect(()=>{const d=lightbox.current;if(!d)return;if(active>=0&&!d.open)d.showModal();else if(active<0&&d.open)d.close();},[active]);
  const step=(n:number)=>setActive(a=>(a+n+images.length)%images.length),photo=images[active];
  if(!images.length&&!videos.length)return null;
- return <section className="gj-city-collection" id="city-collection"><h2>{u[2]}<em>{city.name}.</em></h2>
- <div className="gj-city-gallery">{images.map((m,i)=><figure key={m.src}><button type="button" onClick={()=>setActive(i)} aria-label={`${m.alt} — ${i+1}/${images.length}`}><img src={m.src} alt={m.alt} width={m.width} height={m.height} loading="lazy" decoding="async"/><span aria-hidden="true">↗</span></button><figcaption><span>{String(i+1).padStart(2,'0')} · {city.name}</span><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} ↗</a></figcaption></figure>)}</div>
- {videos.length>0&&<div className="gj-city-films"><h3>{u[3]} · {city.name}</h3>{videos.map(m=><figure key={m.src}><video controls playsInline preload="none" poster={images[0]?.src} width={m.width} height={m.height} aria-label={`${u[3]} · ${city.name}`}><source src={m.src} type="video/mp4"/></video><figcaption><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} · {city.name} ↗</a></figcaption></figure>)}</div>}
+ return <section ref={collection} className="gj-city-collection" id="city-collection"><h2>{u[2]}<em>{city.name}.</em></h2>
+ {videos.length>0&&<div className="gj-city-films"><h3>{u[3]} · {city.name}</h3>{videos.map((m,i)=><figure key={m.src} data-city-media="video"><div className="gj-city-media-frame gj-city-film-frame" style={{aspectRatio:m.width+'/'+m.height,width:'min(100%, '+Math.round(70*m.width/m.height)+'svh)'}}><video controls playsInline preload="none" poster={images[0]?.src} width={m.width} height={m.height} aria-label={m.alt||u[3]+' · '+city.name}><source src={m.src} type="video/mp4"/></video></div><figcaption><span>{String(i+1).padStart(2,'0')} · {city.name}</span><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} ↗</a></figcaption></figure>)}</div>}
+ {images.length>0&&<div className="gj-city-gallery">{images.map((m,i)=><figure key={m.src} data-city-media="image" data-city-side={i%2===0?'left':'right'}><button className="gj-city-media-frame" type="button" onClick={()=>setActive(i)} aria-label={`${m.alt} — ${i+1}/${images.length}`}><img src={m.src} alt={m.alt} width={m.width} height={m.height} loading="lazy" decoding="async"/><span aria-hidden="true">↗</span></button><figcaption><span>{String(i+1+videos.length).padStart(2,'0')} · {city.name}</span><a href={m.source} target="_blank" rel="noopener noreferrer">{m.credit} ↗</a></figcaption></figure>)}</div>}
  <dialog ref={lightbox} className="gj-city-lightbox" onCancel={e=>{e.stopPropagation();setActive(-1);}} onClick={e=>{if(e.target===e.currentTarget)setActive(-1);}} onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}if(e.key==='ArrowRight'){e.preventDefault();step(1);}}} aria-label={city.name}>
  <button className="gj-city-lightbox__close" type="button" onClick={()=>setActive(-1)} aria-label={u[9]}>×</button>{photo&&<figure><img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}/><figcaption>{photo.alt}<br/><a href={photo.source} target="_blank" rel="noopener noreferrer">{u[10]}: {photo.credit} ↗</a></figcaption></figure>}{images.length>1&&<div className="gj-city-lightbox__controls"><button type="button" onClick={()=>step(-1)} aria-label={u[7]}>←</button><span aria-live="polite">{active+1} / {images.length}</span><button type="button" onClick={()=>step(1)} aria-label={u[8]}>→</button></div>}</dialog>
  </section>;

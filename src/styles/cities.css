@@ -127,3 +127,28 @@ html:has(.gj-city-portal[open]){overflow-y:hidden;scrollbar-gutter:stable}
 /* Defocus the real scene as a reliable optical fallback across renderers. */
 html:has(.gj-store-dialog[open]) .gj-city-portal{filter:blur(8px)}
 .gj-city-title:focus,.gj-topic-hero h1:focus{outline:none}
+
+/* Shared city film-first editorial sequence. No extra animation library. */
+.gj-city-films{margin-top:clamp(28px,5svh,56px);display:grid;gap:clamp(28px,6svh,60px)}
+.gj-city-films h3{margin:0}
+.gj-city-film-frame{position:relative;margin-inline:auto;max-width:100%;overflow:hidden;background:var(--city-paper);border-radius:5px}
+.gj-city-films .gj-city-film-frame video{width:100%;height:100%;max-height:none;object-fit:contain;background:#030b12}
+.gj-city-films figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%;margin-top:14px;color:var(--city-muted);font:400 11px/1.5 var(--font-sans)}
+.gj-city-films figcaption a{color:var(--city-muted)}
+.gj-city-films+.gj-city-gallery{margin-top:clamp(54px,10svh,112px)}
+.gj-city-gallery figure[data-city-side=right]{--media-direction:1}
+.gj-city-gallery figure[data-city-side=left]{--media-direction:-1}
+.gj-city-portal[data-story-ready=true] [data-city-media] .gj-city-media-frame{
+ --v:var(--city-reveal,1);
+ opacity:var(--v);filter:none;transform:translate3d(calc(var(--media-direction,0)*(1 - var(--v))*12px),calc((1 - var(--v))*18px),0);
+ clip-path:inset(calc((1 - var(--v))*18%) calc((1 - var(--v))*4%) calc((1 - var(--v))*5%) round calc(3px + (1 - var(--v))*12px));
+}
+.gj-city-portal[data-story-ready=true] [data-city-media=video] .gj-city-media-frame video{opacity:1;filter:none;transform:none;clip-path:none}
+.gj-city-portal[data-story-ready=true] [data-city-media=video] .gj-city-media-frame{clip-path:inset(calc((1 - var(--v))*13%) calc((1 - var(--v))*7%) round calc(3px + (1 - var(--v))*12px))}
+.gj-city-media-frame::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 34%,#b8e3ff48 49%,transparent 64%);opacity:calc((1 - var(--city-reveal,1))*.65);transform:translateX(calc(-100% + var(--city-reveal,1)*200%))}
+.gj-city-portal[data-story-ready=true] [data-city-media] figcaption{opacity:var(--city-reveal,1);transform:translateY(calc((1 - var(--city-reveal,1))*7px))}
+.gj-city-portal[data-story-ready=true] [data-city-media]:focus-within :is(.gj-city-media-frame,figcaption){opacity:1;transform:none;clip-path:none}
+@media(max-width:700px){.gj-city-film-frame{max-width:100%}.gj-city-films+.gj-city-gallery{margin-top:54px}.gj-city-portal[data-story-ready=true] [data-city-media] .gj-city-media-frame{transform:translateY(calc((1 - var(--v))*12px))}}
+html[data-motion=reduced] .gj-city-portal :is(.gj-city-media-frame,[data-city-media] figcaption){opacity:1!important;transform:none!important;clip-path:none!important}
+html[data-motion=reduced] .gj-city-media-frame::after{display:none}
+@media(prefers-reduced-motion:reduce){.gj-city-portal :is(.gj-city-media-frame,[data-city-media] figcaption){opacity:1!important;transform:none!important;clip-path:none!important}.gj-city-media-frame::after{display:none}}
