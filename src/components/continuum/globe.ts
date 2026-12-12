@@ -35,14 +35,22 @@ export const ARCS = CITIES.filter(c => c !== ORIGIN).map((city, index) => {
   const trunk = from === ORIGIN && city.uf !== ORIGIN.uf;
   const start = world(from.lat, from.lon), end = world(city.lat, city.lon);
   const angle = Math.acos(Math.max(-1, Math.min(1, start.reduce((sum, x, i) => sum + x * end[i], 0))));
-  const lift = trunk ? Math.min(.46, .18 + angle * .48) : .115 + (index % 5) * .022;
+  // Taller orbital connections: state trunks rise above local branches.
+  // A distance-dependent lift also separates nearby coastal cities in depth.
+  const lift = trunk ? Math.min(.68, .36 + angle * .65) : Math.min(.46,.24 + angle * .30 + (index % 5) * .032);
   return {from, city, hero: trunk, lift, pts: Array.from({length: 97}, (_, i) => arc(start, end, i / 96, lift))};
 });
 /** Todos os arcos terminam a revelação, independentemente do tamanho do catálogo. */
+const arcWindows = ARCS.map((a,index)=>{
+  const order=index/Math.max(1,ARCS.length-1);
+  const start=a.hero ? .055+order*.15:.24+order*.23;
+  return {start,end:Math.min(.90,start+(a.hero ? .43:.40))};
+});
 export const arcExtent = (progress: number, index: number) => {
-  const reveal = ramp(progress, .06, .74), delay = index / Math.max(1, ARCS.length - 1) * .16;
-  return ramp(reveal, delay, .80 + delay) * 96;
+  const w=arcWindows[index];
+  return w?ramp(progress,w.start,w.end)*96:0;
 };
+const incoming=new Map(ARCS.map((a,i)=>[a.city,i]));
 const grids: Vec[][] = [];
 for (let la = -60; la <= 60; la += 30) grids.push(Array.from({ length: 121 }, (_, i) => world(la, i * 3 - 180)));
 for (let lo = -180; lo < 180; lo += 30) grids.push(Array.from({ length: 61 }, (_, i) => world(i * 3 - 90, lo)));
@@ -127,20 +135,32 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     const n = Math.floor(extent), pts = a.pts.slice(0, n + 1).map(project);
     if (n < N && extent > n) { const A = a.pts[n], B = a.pts[n + 1], f = extent - n; pts.push(project([mix(A[0], B[0], f), mix(A[1], B[1], f), mix(A[2], B[2], f)])); }
     const path = () => { ctx.beginPath(); let pen = false; for (const q of pts) { if (!visible(q)) { pen = false; continue; } if (!pen) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); pen = true; } };
-    const active = s.selected >= 0 ? (CITIES[s.selected] === a.city || CITIES[s.selected] === a.from) : a.hero;
-    const subordinate = !active && !a.hero;
-    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    path(); ctx.strokeStyle = active ? '#3e9dff45' : '#2770b525'; ctx.lineWidth = active ? 6 : 3; ctx.globalAlpha = subordinate ? .78 : 1; ctx.stroke();
-    path(); ctx.strokeStyle = active ? '#c3eaff' : '#82b8e9bb'; ctx.lineWidth = active ? 1.65 : .85; ctx.stroke();
-    if (subordinate) { ctx.restore(); return; }
-    const center = Math.min(extent, N * clamp((s.progress - (.04 + k / ARCS.length * .12)) / .8));
-    ctx.lineCap = 'butt'; ctx.lineWidth = active ? 1.65 : .85;
-    for (let j = 1; j < pts.length; j++) {
-      const A = pts[j - 1], B = pts[j]; if (!visible(A) || !visible(B)) continue;
-      const la = clamp(1 - Math.abs(j - 1 - center) / 15), lb = clamp(1 - Math.abs(j - center) / 15);
-      const aa = la * la * (3 - 2 * la) * (active ? .95 : .55), bb = lb * lb * (3 - 2 * lb) * (active ? .95 : .55); if (Math.max(aa, bb) < 0.008 || Math.hypot(B.x-A.x,B.y-A.y)<.001) continue;
-      const shine = ctx.createLinearGradient(A.x, A.y, B.x, B.y); shine.addColorStop(0, `rgba(240,251,255,${aa})`); shine.addColorStop(1, `rgba(240,251,255,${bb})`);
-      ctx.strokeStyle = shine; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    const selected=s.selected>=0&&(CITIES[s.selected]===a.city||CITIES[s.selected]===a.from);
+    const active=selected||a.hero;
+    const filtered=!!s.filter&&!s.filter.has(CITIES.indexOf(a.city))&&!s.filter.has(CITIES.indexOf(a.from));
+    const strength=filtered ? .22:selected?1:a.hero ? .94:.76;
+    const width=selected?2.65:a.hero?2.1:1.35;
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.globalAlpha=strength;
+    // A wide atmospheric skirt, a saturated optical sheath and a fine
+    // luminous core. Reuse the same canvas path rather than blur each segment.
+    path();ctx.strokeStyle=active?'#398dff29':'#338dff20';ctx.lineWidth=active?10:6;ctx.stroke();
+    ctx.strokeStyle=active?'#429fff9c':'#439bec65';ctx.lineWidth=width+2.5;ctx.stroke();
+    ctx.strokeStyle=active?'#d5f4ff':'#a6daff';ctx.lineWidth=width;ctx.stroke();
+    // A short signal follows the actual revealed tip. Its position depends
+    // exclusively on scroll progress, including while scrubbing backward.
+    if(!filtered){
+      const win=arcWindows[k],travel=ramp(s.progress,win.start,win.end);
+      const pulseAlpha=(1-ramp(s.progress,win.end,Math.min(1,win.end+.13)))*ramp(travel,0,.075);
+      if(pulseAlpha>.005){
+        const tail=Math.max(0,pts.length-(active?17:12));
+        const signal=(from:number,to:number)=>{ctx.beginPath();let pen=false;for(let j=from;j<to;j++){const q=pts[j];if(!visible(q)){pen=false;continue;}if(pen)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);pen=true;}};
+        ctx.globalAlpha=strength*pulseAlpha*.55;signal(tail,pts.length);ctx.strokeStyle='#40b8ff';ctx.lineWidth=width+5;ctx.stroke();
+        ctx.globalAlpha=strength*pulseAlpha;signal(Math.max(tail,pts.length-7),pts.length);ctx.strokeStyle='#effcff';ctx.lineWidth=width+1;ctx.stroke();
+        const tip=pts[pts.length-1];if(tip&&visible(tip)){
+          ctx.globalAlpha=pulseAlpha*strength*.26;ctx.fillStyle='#48aaff';ctx.beginPath();ctx.arc(tip.x,tip.y,active?9:6,0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=pulseAlpha*strength;ctx.fillStyle='#f5fcff';ctx.beginPath();ctx.arc(tip.x,tip.y,active?3.5:2.4,0,Math.PI*2);ctx.fill();
+        }
+      }
     }
     ctx.restore();
   });
@@ -158,6 +178,13 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     if (!faded) { const halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, sel ? 18 : 8); halo.addColorStop(0, sel ? '#9fd2ffd0' : '#8bcaff80'); halo.addColorStop(1, '#8bcaff00'); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(q.x, q.y, sel ? 18 : 8, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = faded ? '#6f8fb0' : sel ? '#ffffff' : '#e4f5ff'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.fill();
     if(hub&&!sel){ctx.strokeStyle='#a8d8ffb0';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(q.x,q.y,5,0,Math.PI*2);ctx.stroke();}
+    const edge=incoming.get(CITIES[q.i]);
+    if(edge!==undefined&&!faded){
+      const arrival=arcWindows[edge].end;
+      const burst=ramp(s.progress,arrival-.035,arrival+.09);
+      const power=ramp(s.progress,arrival-.035,arrival)*(1-ramp(s.progress,arrival+.015,arrival+.09));
+      if(power>.005){ctx.save();ctx.globalAlpha=cityAlpha*power;ctx.strokeStyle='#a2e2ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(q.x,q.y,r+3+burst*13,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#e7f9ff';ctx.beginPath();ctx.arc(q.x,q.y,r+power*1.6,0,Math.PI*2);ctx.fill();ctx.restore();}
+    }
     if (sel) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, Math.PI * 2); ctx.stroke(); }
   }
   c.dataset.cityMarkers=String(out.length); c.dataset.networkCities=String(CITIES.length); c.dataset.networkArcs=String(ARCS.length); c.dataset.drawnArcs=String(drawnArcs); c.dataset.stateMarkers=String(out.filter(q=>hubIndices.has(q.i)).length);
