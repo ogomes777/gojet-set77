@@ -23,6 +23,7 @@ class Rig {
   private scene?: import('three').Scene;
   private camera?: import('three').PerspectiveCamera;
   private root?: import('three').Group; private tilt?: import('three').Group; private yaw?: import('three').Group; private bank?: import('three').Group;
+  private wheelRoot?: import('three').Group; private wheelRotor?: import('three').Object3D; private macroRim?: import('three').DirectionalLight; private macroFill?: import('three').DirectionalLight;
   private wheels: { f?: import('three').Object3D; r?: import('three').Object3D; s?: import('three').Object3D } = {};
   private glow: import('three').MeshStandardMaterial[] = [];
   private length = 1.15; private center = [0, 0.45, 0];
@@ -53,6 +54,8 @@ class Rig {
         scene.environmentIntensity = 0.55;
         const key = new three.DirectionalLight(0xffffff, 1.9); key.position.set(-0.4, 1, 0.8); scene.add(key);
         scene.add(new three.HemisphereLight(0xdfeeff, 0x1a2a40, 0.35));
+        const rim=new three.DirectionalLight(0xbcdfff,1.7);rim.position.set(1.2,.75,-1.4);rim.visible=false;scene.add(rim);this.macroRim=rim;
+        const fill=new three.DirectionalLight(0xffffff,.65);fill.position.set(.8,-.5,1.3);fill.visible=false;scene.add(fill);this.macroFill=fill;
         const camera = new three.PerspectiveCamera(FOV, 1, 1, 100000);
         const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
         const gltf = await loader.loadAsync('/product/jet-rig.glb');
@@ -67,6 +70,10 @@ class Rig {
         const toAttach: [import('three').Group, import('three').Object3D][] = [];
         this.wheels.f = pivot('front', 'wheel_front'); this.wheels.r = pivot('rear', 'wheel_rear'); this.wheels.s = pivot('stand', 'kickstand');
         toAttach.forEach(([g, o]) => g.attach(o));
+        // Clone only the actual front wheel assembly, centered on its measured axle.
+        const wheelRotor = this.wheels.f!.clone(true); wheelRotor.position.set(0,0,0); wheelRotor.rotation.set(0,0,0);
+        const wheelRoot = new three.Group(); wheelRoot.add(wheelRotor); wheelRoot.visible = false; scene.add(wheelRoot);
+        this.wheelRoot=wheelRoot; this.wheelRotor=wheelRotor;
         model.traverse((o) => {
           const mesh = o as import('three').Mesh;
           if (!mesh.isMesh) return;
@@ -145,7 +152,7 @@ class Rig {
     if (this.current !== chosen || this.canvas.parentElement !== chosen.el) { chosen.el.appendChild(this.canvas); this.current = chosen; this.last = ''; }
     const W = chosen.el.clientWidth, H = chosen.el.clientHeight;
     if (W < 2 || H < 2) return;
-    const key = [W, H, pose.x, pose.y, pose.width, pose.heading, pose.pitch, pose.yaw, pose.distance, pose.light, pose.stand, pose.opacity, pose.bank].map((v) => (typeof v === 'number' ? v.toFixed(3) : '')).join('|');
+    const key = [W, H, pose.x, pose.y, pose.width, pose.heading, pose.pitch, pose.yaw, pose.distance, pose.light, pose.stand, pose.opacity, pose.bank, pose.wheelAngle].map((v) => (typeof v === 'number' ? v.toFixed(3) : '')).join('|') + '|' + (pose.part ?? 'whole');
     if (key === this.last) return;
     this.last = key;
     const dpr = Math.min(devicePixelRatio || 1, W * H > 1.6e6 ? 1.5 : 1.75);
@@ -155,6 +162,18 @@ class Rig {
     // câmera em unidades de pixel: no plano z=0, 1 unidade = 1 px CSS
     c.aspect = W / H; c.position.set(W / 2, -H / 2, H / 2 / Math.tan((FOV * Math.PI) / 360)); c.lookAt(W / 2, -H / 2, 0);
     c.near = c.position.z * 0.2; c.far = c.position.z * 3; c.updateProjectionMatrix();
+    const macro=pose.part==='front-wheel';
+    this.root!.visible=!macro; this.wheelRoot!.visible=macro;
+    this.macroRim!.visible=macro;this.macroFill!.visible=macro;
+    this.scene!.environmentIntensity=macro?.85:.55;
+    r.toneMappingExposure=macro?1.07:1;
+    if(macro){
+      this.wheelRoot!.position.set(pose.x,-pose.y,0);
+      this.wheelRoot!.scale.setScalar(pose.width/(2*RADIUS.front));
+      this.wheelRoot!.rotation.set((pose.pitch??0)*Math.PI/180,pose.yaw??0,0,'XYZ');
+      this.wheelRotor!.rotation.z=pose.wheelAngle??0;
+      this.canvas.style.opacity=String(pose.opacity??1);r.render(this.scene!,c);return;
+    }
     const pitch = pose.pitch ?? 68;
     const s = pose.width / this.length;
     this.root!.position.set(pose.x, -pose.y, 0);

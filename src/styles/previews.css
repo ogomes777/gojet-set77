@@ -1,0 +1,77 @@
+
+.jf{--preview-entry:0}
+.jf-b .gj-previews__gate{position:absolute;left:50%;bottom:max(19px,env(safe-area-inset-bottom));transform:translateX(-50%);width:48px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#2366ad;opacity:var(--preview-entry);pointer-events:auto;cursor:pointer;transition:color .25s,filter .25s;z-index:6;touch-action:manipulation}
+.jf-b .gj-previews__gate:disabled{visibility:hidden;pointer-events:none}
+.jf-b .gj-previews__gate svg{animation:gj-preview-float 2.3s ease-in-out infinite}
+.jf-b .gj-previews__gate:is(:hover,:focus-visible,:active){color:#64c9ff;filter:drop-shadow(0 0 6px #48a7ff)}
+.jf-b .gj-previews__gate:focus-visible{outline:1px solid currentColor;border-radius:8px}
+html[data-theme=dark] .jf-b .gj-previews__gate{color:#8bcfff}
+@keyframes gj-preview-float{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.gj-previews{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#050b15;color:#edf7ff;overscroll-behavior:contain;isolation:isolate;pointer-events:auto}
+.gj-previews[open]{display:block;animation:gj-preview-enter .65s cubic-bezier(.19,1,.22,1) both}
+.gj-previews::backdrop{background:#06101e}
+.gj-previews__world,.gj-previews__field{position:absolute;inset:0;overflow:hidden}
+.gj-previews__field canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+.gj-previews__field canvas:active{cursor:grabbing}
+.gj-previews__header{position:absolute;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.gj-previews__header h2{font-size:clamp(22px,3vw,38px);font-weight:650;letter-spacing:-.06em;margin:0;color:#d0eaff;text-shadow:0 0 22px #3b9fff66}
+.gj-previews__actions{display:flex;gap:6px;align-items:center;pointer-events:auto}
+.gj-previews__actions button,.gj-previews__back{min-height:36px;border:1px solid #94c9ff40;border-radius:999px;padding:8px 13px;background:linear-gradient(150deg,#7bc5ff26,#0b1a2bd9);color:#edf7ff;font-size:11px;cursor:pointer;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #c6e6ff30;transition:background .2s,box-shadow .2s}
+.gj-previews__actions button:hover,.gj-previews__back:hover{background:#1a4777;box-shadow:0 0 16px #4ca8ff50}
+.gj-previews__actions button:last-child,.gj-previews__back{width:40px;height:40px;padding:0;font-size:22px;line-height:1}
+.gj-previews__hint{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:5%;right:5%;text-align:center;font-size:11px;color:#d2e8fa;text-shadow:0 1px 6px #000;pointer-events:none;margin:0}
+.gj-previews__loading{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);color:#bde3ff}
+.gj-previews__viewer{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:#030811db;backdrop-filter:blur(12px)}
+.gj-previews__media{position:relative;width:min(90vw,1100px);display:grid;justify-items:center;gap:10px}
+.gj-previews__media :is(video,img){display:block;max-width:100%;max-height:76dvh;width:auto;height:auto;object-fit:contain;border-radius:8px;background:#030810}
+.gj-previews__media p{margin:0;text-align:center;color:#eaf6ff;font-size:18px}
+.gj-previews__media small{display:block;font-size:11px;color:#a8c8e3}
+.gj-previews__media a{color:#a8d9ff}
+.gj-previews__back{position:absolute;top:-12px;left:-8px;z-index:2}
+.gj-previews__fallback{position:absolute;inset:85px 15px 45px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;overflow:auto}
+.gj-previews__fallback button{background:#10243a;border:0;padding:8px;color:#edf7ff;cursor:pointer}
+.gj-previews__fallback img{width:100%;aspect-ratio:16/9;object-fit:cover}
+@keyframes gj-preview-enter{from{opacity:0;transform:translateY(5%);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@media(max-width:860px){.jf-b .gj-previews__gate{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto 0}.gj-previews__header{left:12px;right:12px;top:max(12px,env(safe-area-inset-top))}.gj-previews__actions button{font-size:10px;padding:7px 9px}.gj-previews__hint{font-size:10px}.gj-previews__viewer{padding:12px}}
+html[data-motion=reduced] .gj-previews,html[data-motion=reduced] .gj-previews__gate svg{animation:none!important}
+@media(prefers-reduced-motion:reduce){.gj-previews,.gj-previews__gate svg{animation:none!important}}
+
+/* The gateway is hit-tested independently of its SVG. The modal is mounted at body level. */
+.gj-previews__gate svg,.gj-previews__gate path{pointer-events:none}
+.gj-previews[open]{position:fixed;z-index:10000;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.jf-b .gj-previews__gate:not(:disabled){opacity:1}}
+
+/* Bare, accessible controls. The small glyphs retain a 44px touch target. */
+.gj-previews .gj-previews__actions button,.gj-previews .gj-previews__back{
+ display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;
+ border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
+ color:#edf7ff;opacity:.78;filter:drop-shadow(0 1px 3px #000b);
+ transition:color .2s,opacity .2s,filter .2s,transform .2s;
+}
+.gj-previews .gj-previews__actions button:is(:hover,:active,:focus-visible),.gj-previews .gj-previews__back:is(:hover,:active,:focus-visible){background:none;box-shadow:none;opacity:1;color:#7bcaff;filter:drop-shadow(0 0 7px #359bff);transform:scale(1.08)}
+.gj-previews .gj-previews__actions button:focus-visible,.gj-previews .gj-previews__back:focus-visible{outline:1px solid #7bcaff;outline-offset:-4px}
+.gj-previews__actions{gap:2px}
+.gj-previews__play{display:none}
+[data-ip-motion][data-playing=false] .gj-previews__pause{display:none}
+[data-ip-motion][data-playing=false] .gj-previews__play{display:block}
+.gj-previews .gj-previews__back{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left))}
+.gj-previews__viewer{animation:gj-viewer-arrive .35s ease-out both;backdrop-filter:none;background:#030811f0}
+.gj-previews__media{animation:gj-media-arrive .48s cubic-bezier(.2,.75,.2,1) both}
+@keyframes gj-viewer-arrive{from{opacity:0}to{opacity:1}}
+@keyframes gj-media-arrive{from{opacity:.6;transform:scale(.95)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gj-previews__viewer,.gj-previews__media{animation:none}}
+html[data-motion=reduced] .gj-previews__viewer,html[data-motion=reduced] .gj-previews__media{animation:none}
+
+/* Anchor the back affordance to the actual rendered photo/video, not the viewer width. */
+.gj-previews__media-frame{position:relative;display:block;width:max-content;max-width:100%;min-width:0}
+.gj-previews__media-frame :is(video,img){max-width:min(90vw,1100px);max-height:76dvh}
+.gj-previews .gj-previews__media-frame .gj-previews__back{position:absolute;top:0;left:-44px;z-index:2;filter:drop-shadow(0 1px 3px #000b)}
+.gj-previews .gj-previews__media-frame .gj-previews__back:is(:hover,:active,:focus-visible){filter:drop-shadow(0 0 7px #359bff)}
+@media(max-width:860px){.gj-previews .gj-previews__media-frame .gj-previews__back{left:3px;top:3px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000)}}
+
+/* GOJET optical atmosphere; native save/drag affordances discouraged only on gallery media. */
+.gj-previews{background:#0b1c30}
+.gj-previews__viewer{background:#061322f2}
+.gj-previews :is(canvas,img,video){-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.gj-previews video::-webkit-media-controls-download-button{display:none}
+.gj-previews video::-webkit-media-controls-overflow-button{display:none}

@@ -1,0 +1,2 @@
+# Asset original JET no rodapé
+Recuperado da biblioteca GOJET PATINETE 7: JET_ORIGINAL_FIEL_SKIN_E_MODELO.zip. WebM VP9 alpha e MOV HEVC alpha, 960×960, 4,5 s, oscilação parcial oficial, não 360. URLs originais e SHA256 fixados em scripts/copy-official-footer-asset.mjs. Build tenta copiar localmente e verifica bytes; componente tenta o original remoto se necessário, preserva imagem estática como último recurso. A autorização de uso publicitário do material oficial não foi verificada.

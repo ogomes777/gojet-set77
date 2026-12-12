@@ -135,7 +135,7 @@ test('links externos abrem em nova aba com rel seguro; nenhum resíduo de aviaç
 
 test('sem rolagem horizontal em nenhum ponto', async ({ page }) => {
   await openExperience(page);
-  for (const id of ['top', 'portal', 'rotas-preview', 'produto', 'como-usar', 'regras', 'preco', 'ajuda', 'cidades', 'contato']) {
+  for (const id of ['top', 'portal', 'rotas-preview', 'produto', 'como-usar', 'regras', 'preco', 'ajuda', 'contato']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded().catch(() => {});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
@@ -204,3 +204,46 @@ test('hero: dica visual recorrente nunca libera a experiência', async ({ page }
  test('portal interno da cidade abre sem sair da GOJET', async ({page})=>{await openExperience(page);await page.evaluate(()=>window.dispatchEvent(new CustomEvent('gojet:city',{detail:'anchieta'})));await expect(page.locator('.gj-city-portal:not(.gj-topic-portal)')).toBeVisible();await expect(page.locator('.gj-city-portal:not(.gj-topic-portal) h1')).toContainText('Anchieta');await expect(page).toHaveURL(/#cidade\/anchieta$/);await page.locator('.gj-city-portal:not(.gj-topic-portal) header button').first().click();await expect(page.locator('.gj-city-portal:not(.gj-topic-portal)')).not.toBeVisible();});
 
  test('V10: apresentação central e inspeção sem tooltip pré-aberto', async ({page})=>{await openExperience(page);await scrollTo(page,'produto',.62);await settle(page,1100);await expect(page.locator('#produto')).toHaveAttribute('data-inspect','false');await expect(page.locator('.gj-specs dt').last()).toHaveText('93');await scrollTo(page,'produto',.95);await settle(page,1100);await expect(page.locator('#produto')).toHaveAttribute('data-inspect','true');await expect(page.locator('.gj-hot[aria-pressed=true]')).toHaveCount(0);await scrollTo(page,'produto',.2);await settle(page,1100);await expect(page.locator('#produto')).toHaveAttribute('data-inspect','false');});
+
+test('final: somente FAQ e dados da empresa antes do contato', async ({page})=>{
+ await openExperience(page);
+ await expect(page.locator('.gj-parks,.gj-pk,.gj-channels')).toHaveCount(0);
+ await expect(page.locator('#ajuda .gj-faq-question')).toHaveCount(6);
+ await expect(page.locator('#ajuda .gj-help__company')).toContainText('54.012.434/0001-30');
+ const q=page.locator('.gj-faq-question').first();
+ await q.scrollIntoViewIfNeeded();await q.hover();
+ await expect(q).toHaveAttribute('aria-expanded','true');
+ await page.mouse.move(1,1);await expect(q).toHaveAttribute('aria-expanded','false');
+ await q.focus();await page.keyboard.press('Enter');await expect(q).toHaveAttribute('aria-expanded','true');
+ await page.keyboard.press('Escape');await expect(q).toHaveAttribute('aria-expanded','false');
+ expect(await page.evaluate(()=>!!(document.getElementById('ajuda')!.compareDocumentPosition(document.getElementById('contato')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+});
+
+ test('ticket: recorte serrilhado e contagem reversível do desconto', async ({page})=>{
+ await page.setViewportSize({width:1440,height:900});await openExperience(page);
+ const ticket=page.locator('.gj-ticket__print'),value=page.locator('.gj-ticket__discount-value');
+ await scrollTo(page,'preco',.5);await expect(value).toHaveText('0');
+ await scrollTo(page,'preco',.83);await settle(page,2300);const mid=Number(await value.textContent());expect(mid).toBeGreaterThan(0);expect(mid).toBeLessThan(50);
+ await scrollTo(page,'preco',1);await expect(value).toHaveText('50',{timeout:5000});
+ expect(await ticket.evaluate(el=>getComputedStyle(el).clipPath)).toContain('polygon(');
+ await scrollTo(page,'preco',.83);await settle(page,2300);expect(Math.abs(Number(await value.textContent())-mid)).toBeLessThanOrEqual(1);
+ await scrollTo(page,'preco',.5);await expect(value).toHaveText('0',{timeout:5000});
+ });
+
+ test('contato: marcas reais sem cards, patinete original e sem rua',async({page})=>{await openExperience(page);await expect(page.locator('.jf-a .jf-brand svg')).toHaveCount(3);await expect(page.locator('.jf-a .jf__lede,.jf__wheel,.gj-sky__road')).toHaveCount(0);await expect(page.locator('.jf__macro')).toHaveCount(1);await expect(page.locator('.jf__outline-glow')).toHaveCount(1);await expect(page.locator('.jf__ride')).toHaveCount(0);await expect(page.locator('.jf-a .jf-glow-sweep')).toHaveCount(2);});
+
+test('contato: roda captura arrasto e o glow retorna no mesmo ponto de scroll',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await openExperience(page);
+ await scrollTo(page,'contato',.12);await settle(page,500);
+ const macro=page.locator('.jf__macro'),hit=macro.locator('.jf-macro__hit');
+ await expect(macro).toHaveAttribute('data-interactive','true');
+ const box=await hit.boundingBox();if(!box)throw new Error('wheel target unavailable');
+ const x=box.x+box.width/2,y=box.y+box.height/2;
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+100,y+70,{steps:10});
+ await expect(macro).toHaveAttribute('data-dragging','true');
+ expect(Math.abs(Number(await macro.evaluate(el=>el.style.getPropertyValue('--macro-orbit-y'))))).toBeGreaterThan(.1);
+ await page.mouse.up();await expect(macro).toHaveAttribute('data-dragging','false');
+ const read=()=>page.locator('#contato').evaluate(el=>el.style.getPropertyValue('--contact-glow'));
+ const before=await read();await scrollTo(page,'contato',.6);await settle(page);await expect(macro).toHaveAttribute('data-interactive','false');
+ await scrollTo(page,'contato',.12);await settle(page);expect(await read()).toBe(before);
+});

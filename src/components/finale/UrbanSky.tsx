@@ -19,7 +19,7 @@ const LAYERS = [skyline(1, 60, 60, 190), skyline(9, 54, 30, 140), skyline(17, 46
 export default function UrbanSky() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = ref.current, fin = el?.closest<HTMLElement>('.finale'); if (!el || !fin) return;
+    const el = ref.current, fin = el?.closest<HTMLElement>('.gj-finale-contact'); if (!el || !fin) return;
     let raf = 0;
     const draw = () => {
       raf = 0;
@@ -41,7 +41,6 @@ export default function UrbanSky() {
       {LAYERS.map((d, i) => (
         <svg key={i} className={`gj-sky__city gj-sky__city--${i}`} viewBox="0 0 2200 400" preserveAspectRatio="xMidYMax slice"><path d={d} /></svg>
       ))}
-      <div className="gj-sky__road"><i /></div>
     </div>
   );
 }
