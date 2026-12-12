@@ -850,3 +850,17 @@ html[data-motion=reduced] .gj-howto .gj-guide-link span{animation:none!important
 @media(max-width:900px){.gj-product-qr{right:8px;top:12%;width:min(280px,46vw);padding:18px 12px 14px}}
 @media(max-width:700px){.gj-product-qr{right:50%;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(50%);width:min(350px,calc(100vw - 32px));grid-template-columns:112px minmax(0,1fr);align-items:center;gap:10px;padding:24px 12px 14px;animation:none}.gj-product-qr__code{width:112px}.gj-product-qr__copy{text-align:left}.gj-product-qr__stores{justify-content:flex-start;gap:8px}.gj-product-qr__copy p{font-size:12px}.gj-product-qr__copy small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.gj-product-qr{animation:none}.gj-product-qr__stores a{transition:none}}
+
+.gj-hot .gj-hot__qr-preview{display:block;margin:8px 0;width:88px;height:88px;background:white;border-radius:4px}
+.gj-product__stage:has(.gj-product-detail,.gj-product-qr) .gj-hot__callout{opacity:0!important}
+.gj-product-detail{position:absolute;z-index:6;right:clamp(12px,5vw,100px);top:30%;width:min(285px,29vw);padding:24px 24px 20px;border-radius:20px;border:1px solid color-mix(in srgb,var(--gj-blue) 18%,transparent);background:color-mix(in srgb,var(--gj-paper) 96%,transparent);box-shadow:0 15px 48px #102e5318;color:var(--gj-ink);cursor:default;animation:gjQrReveal .35s ease both}
+.gj-product-detail__art{display:block;width:100%;height:auto;max-height:120px;margin:8px auto 15px;color:var(--gj-ink)}
+.gj-product-detail h3{font-size:19px;letter-spacing:-.035em;font-weight:650;line-height:1.25;margin:0 0 7px}
+.gj-product-detail p{font-size:13px;line-height:1.5;color:var(--gj-ink-soft);margin:0}
+.gj-product-detail__wheel{transform-origin:120px 60px;animation:gjInspectWheel 3s linear infinite}
+@keyframes gjInspectWheel{to{transform:rotate(360deg)}}
+.gj-store-dialog .gj-store-qr{display:block;width:132px;height:132px;margin:0 auto 18px;border-radius:8px;overflow:hidden;background:white;box-shadow:0 6px 24px #2059ac26}
+.gj-store-dialog .gj-store-qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+@media(max-width:700px){.gj-product-detail{right:50%;top:auto;bottom:12px;transform:translateX(50%);width:min(340px,calc(100vw - 32px));padding:16px 20px;animation:none}.gj-product-detail__art{max-height:65px}.gj-hot .gj-hot__qr-preview{width:65px;height:65px}}
+@media(prefers-reduced-motion:reduce){.gj-product-detail,.gj-product-detail__wheel{animation:none}}
+html[data-motion=reduced] .gj-product-detail,html[data-motion=reduced] .gj-product-detail__wheel{animation:none}

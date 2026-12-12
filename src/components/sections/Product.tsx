@@ -36,6 +36,7 @@ export default function Product() {
   const sec = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), spotsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SpotKey | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
+  const [detail, setDetail] = useState<Exclude<SpotKey,'bar'> | null>(null);
   const qrClose = useRef<HTMLButtonElement>(null);
   const qrTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!qrOpen) return; qrClose.current?.focus({preventScroll:true}); const key = (e: KeyboardEvent) => { if(e.key==='Escape'){setQrOpen(false);qrTrigger.current?.focus({preventScroll:true});} }; window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key); }, [qrOpen]);
@@ -61,7 +62,7 @@ export default function Product() {
       el.style.setProperty('--product-copy-exit',String(reduced?1:1-ramp(p,.72,.84)));
       el.style.setProperty('--product-inspect',String(inspection.current));
       el.dataset.inspect=String(inspection.current>.99);
-      if(inspection.current<.99){setActive(null);setQrOpen(false);}
+      if(inspection.current<.99){setActive(null);setQrOpen(false);setDetail(null);}
       el.style.setProperty('--product-title-in',String(title));el.style.setProperty('--product-model-in',String(model));el.style.setProperty('--product-stats-in',String(stats));el.style.setProperty('--product-3d-in',String(view));
       el.style.setProperty('--product-sweep',String(ramp(p,.03,.28)));
       nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*current));if(n.textContent!==v)n.textContent=v;});
@@ -110,7 +111,7 @@ export default function Product() {
     };
     const queue = () => { if (!disposed && !raf) raf = requestAnimationFrame(layout); };
     if (want3d) { unregister = rig.register(el, () => pose.current, 5); void rig.load().then((ok) => { if (!disposed) { setUse3d(ok); queue(); } }); }
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button,a,.gj-product-qr')) return; setActive(null); setQrOpen(false); if(inspection.current<.99)return; drag.current = { x: e.clientX, y: e.clientY, yaw: yaw.current, moved: false, id: e.pointerId }; };
+    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button,a,.gj-product-qr,.gj-product-detail')) return; setActive(null); setQrOpen(false); setDetail(null); if(inspection.current<.99)return; drag.current = { x: e.clientX, y: e.clientY, yaw: yaw.current, moved: false, id: e.pointerId }; };
     const onMove = (e: PointerEvent) => {
       const d = drag.current; if (!d) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -119,7 +120,7 @@ export default function Product() {
     };
     const onUp = () => { if (drag.current?.moved) track('product_rotate'); drag.current = null; delete el.dataset.dragging; };
     el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); yaw.current += e.key === 'ArrowLeft' ? -0.2 : 0.2; queue(); } };
+    const onKey = (e: KeyboardEvent) => { if(e.key==='Escape'){setDetail(null);setActive(null);} if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); yaw.current += e.key === 'ArrowLeft' ? -0.2 : 0.2; queue(); } };
     el.addEventListener('keydown', onKey);
     addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); addEventListener('gojet:rig', queue); addEventListener('gojet:product-frame',queue);
     queue();
@@ -146,10 +147,10 @@ export default function Product() {
           <div className="gj-product__arrival-trail" aria-hidden="true"/>
           <div ref={spotsRef} className="gj-spots">
             {SPOTS.map((s, i) => (
-              <button key={s.k} ref={s.k==='bar'?qrTrigger:undefined} type="button" className="gj-hot" aria-expanded={s.k==='bar'?qrOpen:undefined} aria-controls={s.k==='bar'&&qrOpen?'product-app-qr':undefined} aria-pressed={active === s.k || (s.k==='bar'&&qrOpen)} aria-label={fmt(m.product.spots[s.k].t, vars)}
+              <button key={s.k} ref={s.k==='bar'?qrTrigger:undefined} type="button" className="gj-hot" aria-expanded={s.k==='bar'?qrOpen:detail===s.k} aria-controls={s.k==='bar'&&qrOpen?'product-app-qr':undefined} aria-pressed={detail ? detail===s.k : qrOpen ? s.k==='bar' : active===s.k} aria-label={fmt(m.product.spots[s.k].t, vars)}
                 data-side={s.img[0]>55?"right":"left"} style={use3d ? undefined : { left: `${s.img[0]}%`, top: `${s.img[1]}%` }}
-                onClick={(e) => { if(s.k==='bar'){setQrOpen(v=>!v);setActive(null);track('hotspot',{spot:s.k});return;} setQrOpen(false); if(e.detail===0 || !matchMedia('(hover:hover) and (pointer:fine)').matches)setActive(v=>v===s.k?null:s.k); else setActive(s.k); track('hotspot', { spot: s.k }); }} onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(s.k);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setActive(v=>v===s.k?null:v);}} onFocus={()=>{if(document.activeElement?.matches(':focus-visible'))setActive(s.k);}} onBlur={()=>setActive(v=>v===s.k?null:v)}>
-                <span>{i + 1}</span><span className="gj-hot__callout" aria-hidden="true"><i/><span className="gj-hot__label"><strong>{fmt(m.product.spots[s.k].t,vars)}</strong><small>{fmt(m.product.spots[s.k].d,vars)}</small>{s.k==='bar'&&!qrOpen&&<small className="gj-hot__qr-hint">{m.header.download} ↗</small>}</span></span>
+                onClick={(e) => { if(s.k==='bar'){setDetail(null);setQrOpen(v=>!v);setActive(null);track('hotspot',{spot:s.k});return;} setQrOpen(false);setDetail(v=>v===s.k?null:s.k as Exclude<SpotKey,'bar'>);setActive(null); track('hotspot', { spot: s.k }); }} onPointerEnter={e=>{if(e.pointerType==='mouse'&&!qrOpen&&!detail)setActive(s.k);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setActive(v=>v===s.k?null:v);}} onFocus={()=>{if(document.activeElement?.matches(':focus-visible'))setActive(s.k);}} onBlur={()=>setActive(v=>v===s.k?null:v)}>
+                <span>{i + 1}</span><span className="gj-hot__callout" aria-hidden="true"><i/><span className="gj-hot__label"><strong>{fmt(m.product.spots[s.k].t,vars)}</strong><small>{fmt(m.product.spots[s.k].d,vars)}</small>{s.k==='bar'&&!qrOpen&&<><img className="gj-hot__qr-preview" src="/product/gojet-app-qr.svg" alt="" width={88} height={88}/><small className="gj-hot__qr-hint">{m.header.download} ↗</small></>}</span></span>
               </button>
             ))}
           </div>
@@ -157,6 +158,17 @@ export default function Product() {
             <button ref={qrClose} type="button" className="gj-product-qr__close" aria-label={m.header.close} onClick={()=>{setQrOpen(false);qrTrigger.current?.focus({preventScroll:true});}}>×</button>
             <a href={APP.page} target="_blank" rel="noopener noreferrer" className="gj-product-qr__code" aria-label={m.header.download}><img src="/product/gojet-app-qr.svg" width={180} height={180} alt="QR — Go JET" /></a>
             <div className="gj-product-qr__copy"><strong>{m.header.download}</strong><p>{qrHint[0]}</p><div className="gj-product-qr__stores"><a href={APP.ios} target="_blank" rel="noopener noreferrer">App Store ↗</a><a href={APP.android} target="_blank" rel="noopener noreferrer">Google Play ↗</a></div><small>{qrHint[1]}</small></div>
+          </aside>}
+          {detail && <aside className="gj-product-detail" role="region" aria-label={fmt(m.product.spots[detail].t,vars)} key={detail}>
+            <button className="gj-product-qr__close" type="button" aria-label={m.header.close} onClick={()=>{setDetail(null);setActive(null);}}>×</button>
+            <svg viewBox="0 0 240 120" className="gj-product-detail__art" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {detail==='brake'&&<><path d="M24 43h192M120 43v56" strokeWidth="11"/><path d="M26 56q17 25 76 12" stroke="#4ca8ff" strokeWidth="5"/><path d="m49 81-14-9 15-4" stroke="#4ca8ff"/></>}
+              {detail==='speed'&&<><path d="M60 88a60 60 0 0 1 120 0" opacity=".2" strokeWidth="5"/><path d="M60 88a60 60 0 0 1 101-44" stroke="#4ca8ff" strokeWidth="5"/><text x="120" y="80" fill="currentColor" stroke="none" fontSize="44" textAnchor="middle">{PRODUCT.limitKmh}</text><text x="120" y="101" fill="currentColor" stroke="none" fontSize="12" textAnchor="middle">km/h</text></>}
+              {detail==='deck'&&<><path d="M32 88h176M190 86V23l-20-7h40" strokeWidth="6" stroke="#4ca8ff"/><circle cx="50" cy="99" r="13"/><circle cx="190" cy="99" r="13"/><circle cx="116" cy="20" r="10"/><path d="m116 34 1 27-14 25m14-25 14 25m-15-48 42 9 18-15" strokeWidth="4"/></>}
+              {detail==='stand'&&<><path d="M26 51h188" strokeWidth="11" stroke="#4ca8ff"/><circle cx="44" cy="76" r="23"/><circle cx="196" cy="76" r="23"/><path d="m110 60 25 39h15" strokeWidth="5"/><path d="M100 76q-10 23 13 25m-12-10 12 10-14 3" stroke="#4ca8ff"/></>}
+              {detail==='wheel'&&<><circle cx="120" cy="60" r="47" strokeWidth="9"/><g className="gj-product-detail__wheel"><circle cx="120" cy="60" r="34" stroke="#4ca8ff" strokeWidth="5"/>{Array.from({length:6},(_,i)=><path key={i} d="M120 60V26" transform={'rotate('+i*60+' 120 60)'} stroke="#4ca8ff" strokeWidth="3"/>)}<circle cx="120" cy="60" r="8" fill="#2059ac"/></g></>}
+            </svg>
+            <h3>{fmt(m.product.spots[detail].t,vars)}</h3><p>{fmt(m.product.spots[detail].d,vars)}</p>
           </aside>}
           <p className="sr-only" aria-live="polite">{spot?`${fmt(spot.t,vars)}. ${fmt(spot.d,vars)}.`:""} {m.product.disclaimer}</p>
         </section>
