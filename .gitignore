@@ -9,3 +9,6 @@ playwright-report/
 qa/tmp/
 .DS_Store
 src/app/fonts/
+
+# baixados e conferidos por scripts/copy-official-footer-asset.mjs a cada build
+public/product/jet-official-motion-*
