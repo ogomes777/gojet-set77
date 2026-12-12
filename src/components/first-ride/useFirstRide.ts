@@ -108,7 +108,7 @@ export function useFirstRide(refs: Refs) {
     let head = { x: 0, y: 0, w: 0, font: 100 }, zoomed = false;
     let centers: number[] = [];
     // busto: quadro atual (giro) e inclinação (olhar para cima/baixo), ambos com inércia
-    let yaw = FRONT, shown = -1, landed = -1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
+    let yaw = FRONT, shown = -1, landed = -1, diveA = 0, settle = false, kSize = 1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
     let pointer = { x: 0.5, y: 0.5, inside: false };
     let touch: { id: number; x: number; y: number; mode?: 'x' | 'y' } | null = null;
     /** Arrasto horizontal no toque: deslocamento do giro (quadros) que fica onde o dedo deixou. */
@@ -196,16 +196,23 @@ export function useFirstRide(refs: Refs) {
       let x = mix(W * 0.5, W * ((portrait ? 0.5 : 0.36) - truck), s.gallery);
       let y = mix(H * (portrait ? 0.33 : 0.34), H * (portrait ? 0.27 : 0.36), s.gallery);
       x = mix(x, origin.x, dv); y = mix(y, origin.y, dv);
-      let k = mix(1, portrait ? 1.05 : 1.18, s.gallery) * mix(1, portrait ? 3.2 : 3, dv) * (1 - s.move * 0.05);
+      // impulso: enquanto o ponto cresce, a câmera também avança no cérebro (acelera junto com o ponto); depois recua
+      const push = mix(0.7, 1, s.portal * s.portal);
+      let k = mix(1, portrait ? 1.05 : 1.18, s.gallery) * mix(1, (portrait ? 3.2 : 3) * push, dv) * (1 - s.move * 0.05);
       y -= s.exit * H * 0.55; k *= 1 - s.exit * 0.12;
       x += tiltS.x * W * 0.01; y += tiltS.y * H * 0.008;
-      figure.style.width = `${vw}px`; figure.style.height = `${vh}px`;
-      figure.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px,${(y - by * k).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+      // escala por TAMANHO (não por transform scale): vídeo e still são desenhados na resolução real da tela em todo
+      // quadro; com scale() o navegador ampliava uma rasterização antiga (borrado) e só refazia ao parar a rolagem
+      // fora do mergulho a escala varia pouco (galeria): mantém o tamanho e ajusta o resto por transform, sem relayout
+      if (s.dive > 0.001 || Math.abs(k / kSize - 1) > 0.06) kSize = k;
+      const fw = vw * kSize, fh = vh * kSize, sc = k / kSize;
+      if (figure.dataset.w !== fw.toFixed(1)) { figure.dataset.w = fw.toFixed(1); figure.style.width = `${fw.toFixed(1)}px`; figure.style.height = `${fh.toFixed(1)}px`; }
+      figure.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px,${(y - by * k).toFixed(1)}px,0)${sc !== 1 ? ` scale(${sc.toFixed(4)})` : ''}`;
       figure.style.opacity = (s.figure * mix(1, portrait ? 0.24 : 0.3, s.gallery)).toFixed(3);
       // respiração (ombros sobem, peito expande) + olhar para cima/baixo com pivô no pescoço
       const b = breath(now / 1000);
-      body.style.transformOrigin = `${bx.toFixed(1)}px ${(vh * 0.52).toFixed(1)}px`;
-      body.style.transform = `translate3d(0,${(-b * vh * 0.006 + pitch * vh * 0.012).toFixed(2)}px,0) perspective(${(vh * 2.2).toFixed(0)}px) rotateX(${(-pitch * 9).toFixed(2)}deg) scale(${(1 + b * 0.011).toFixed(4)})`;
+      body.style.transformOrigin = `${(bx * kSize).toFixed(1)}px ${(fh * 0.52).toFixed(1)}px`;
+      body.style.transform = `translate3d(0,${(-b * fh * 0.006 + pitch * fh * 0.012).toFixed(2)}px,0) perspective(${(fh * 2.2).toFixed(0)}px) rotateX(${(-pitch * 9).toFixed(2)}deg) scale(${(1 + b * 0.011).toFixed(4)})`;
     };
 
     /** Quadro-alvo do giro: balanço ambiente vivo + cursor (absoluto) + arrasto + caminhada da galeria. */
@@ -216,15 +223,15 @@ export function useFirstRide(refs: Refs) {
     const targetYaw = (s: FirstRideState) => {
       const base = mix(FRONT, FRONT + (s.track - 0.5) * 56, s.gallery);
       const hand = (pointer.inside ? (pointer.x - 0.5) * LAST * 0.9 : 0) + drag;
-      // dentro da palavra a cabeça fica travada de frente (o still nítido do mergulho é desse quadro)
-      return Math.max(0, Math.min(LAST, base + hand * clamp(1 - s.dive / 0.1)));
+      // dentro do ponto a cabeça fica de frente; assim que a câmera começa a recuar, o cursor/toque já respondem
+      return Math.max(0, Math.min(LAST, base + hand * (1 - ramp(s.dive, 0.5, 0.85))));
     };
     const targetPitch = (s: FirstRideState) => {
       // desktop: altura do cursor; toque: a própria rolagem do dedo (sem capturar o scroll)
       const fromPointer = pointer.inside ? (pointer.y - 0.45) * 2 : 0;
       const fromScroll = Math.max(-1, Math.min(1, scrollV / 2200));
-      // no mergulho e na saída dele nada inclina a cabeça (o arrasto de rolagem não pode girar o cérebro)
-      return Math.max(-1, Math.min(1, fromPointer + fromScroll)) * clamp(1 - s.dive / 0.1);
+      // o cursor inclina junto com o giro; a rolagem só inclina fora do mergulho (o arrasto não pode girar o cérebro)
+      return Math.max(-1, Math.min(1, fromPointer * (1 - ramp(s.dive, 0.5, 0.85)) + fromScroll * clamp(1 - s.dive / 0.1)));
     };
 
     const draw = (now: number) => {
@@ -283,7 +290,10 @@ export function useFirstRide(refs: Refs) {
       placeFigure(s, now);
       // mergulho: o vídeo é ampliado até ~3.7×; por cima, o still 2× do mesmo quadro (cérebro nativo) e dissolve na saída
       if (dive) {
-        const a = landed === FRONT && shown === FRONT && section.dataset.media === 'ready' ? ramp(s.dive, 0.1, 0.32) : 0, key = a.toFixed(3);
+        const target = landed === FRONT && shown === FRONT && section.dataset.media === 'ready' ? ramp(s.dive, 0.08, 0.3) : 0;
+        diveA += (target - diveA) * (1 - Math.exp(-dt * 16)); if (Math.abs(target - diveA) < 0.004) diveA = target;
+        const a = diveA, key = a.toFixed(3);
+        if (a !== target) settle = true;
         if (dive.dataset.a !== key) { dive.dataset.a = key; dive.style.opacity = key; dive.style.visibility = a > 0 ? 'visible' : 'hidden'; }
       }
 
@@ -334,7 +344,7 @@ export function useFirstRide(refs: Refs) {
       wire.style.opacity = s.gallery.toFixed(3);
 
       // laço contínuo só enquanto há algo vivo na tela (busto respirando ou paralaxe assentando)
-      const settling = Math.abs(tilt.x - tiltS.x) + Math.abs(tilt.y - tiltS.y) > 0.002;
+      const settling = settle || Math.abs(tilt.x - tiltS.x) + Math.abs(tilt.y - tiltS.y) > 0.002; settle = false;
       if (inView && !document.hidden && (live || settling)) queue();
     };
     const queue = () => { if (alive && !raf) raf = requestAnimationFrame(draw); };

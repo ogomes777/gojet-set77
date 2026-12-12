@@ -13,8 +13,8 @@
     "h": 186,
     "depth": 0.646,
     "order": 1,
-    "bytes": 22134,
-    "bytes800": 8500
+    "bytes": 17106,
+    "bytes800": 7442
    },
    {
     "id": "1",
@@ -26,8 +26,8 @@
     "h": 430,
     "depth": 1,
     "order": 2,
-    "bytes": 17668,
-    "bytes800": 6928
+    "bytes": 8978,
+    "bytes800": 4596
    },
    {
     "id": "8",
@@ -39,8 +39,8 @@
     "h": 462,
     "depth": 0.4396,
     "order": 3,
-    "bytes": 44574,
-    "bytes800": 17164
+    "bytes": 23100,
+    "bytes800": 10780
    },
    {
     "id": "+",
@@ -52,8 +52,8 @@
     "h": 324,
     "depth": 0,
     "order": 4,
-    "bytes": 21228,
-    "bytes800": 8226
+    "bytes": 10340,
+    "bytes800": 5172
    }
   ],
   "ground": {
@@ -66,8 +66,8 @@
    "h": 720,
    "depth": 1,
    "order": 0,
-   "bytes": 22946,
-   "bytes800": 10376
+   "bytes": 23478,
+   "bytes800": 10674
   }
  },
  "rule-02-license": {
@@ -334,7 +334,7 @@
     "y": 766,
     "w": 430,
     "h": 184,
-    "depth": 0.9902,
+    "depth": 0.9906,
     "order": 1,
     "bytes": 8962,
     "bytes800": 4418
@@ -360,7 +360,7 @@
     "y": 670,
     "w": 176,
     "h": 188,
-    "depth": 0.1929,
+    "depth": 0.2309,
     "order": 3,
     "bytes": 10092,
     "bytes800": 4168
@@ -369,14 +369,14 @@
     "id": "light-line",
     "file": "/first-ride/parts/rule-05-alcohol--light-line.webp",
     "file800": "/first-ride/parts/rule-05-alcohol--light-line-800.webp",
-    "x": 620,
-    "y": 0,
-    "w": 122,
-    "h": 884,
+    "x": 744,
+    "y": 2,
+    "w": 30,
+    "h": 844,
     "depth": 0,
     "order": 4,
-    "bytes": 8772,
-    "bytes800": 3356
+    "bytes": 3570,
+    "bytes800": 1310
    },
    {
     "id": "scooter",
@@ -386,7 +386,7 @@
     "y": 278,
     "w": 504,
     "h": 634,
-    "depth": 0.429,
+    "depth": 0.4559,
     "order": 5,
     "bytes": 20888,
     "bytes800": 9516
@@ -397,13 +397,13 @@
    "file": "/first-ride/parts/rule-05-alcohol--ground.webp",
    "file800": "/first-ride/parts/rule-05-alcohol--ground-800.webp",
    "x": 32,
-   "y": 84,
+   "y": 812,
    "w": 1494,
-   "h": 1096,
+   "h": 368,
    "depth": 1,
    "order": 0,
-   "bytes": 64044,
-   "bytes800": 22514
+   "bytes": 46192,
+   "bytes800": 17322
   }
  },
  "rule-06-parking": {

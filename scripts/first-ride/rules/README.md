@@ -45,16 +45,16 @@ scooter is leaned −3.7° onto it automatically (lean is computed from the foot
 
 | File | Size | Bytes | sha256 | Shows |
 | --- | --- | --- | --- | --- |
-| `rule-01-age.webp` | 1600×1200 | 122512 | `a8d3ff0d1b13cbb76fa647c4902ca3409d9de66d3678c2405432872b22ff128b` | Only "18+": tinted-glass glyphs like the hero's glass brain (pale cyan faces, denser deep blue towards grazing angles, back walls seen through, a soft cyan glow rising from the base, clean softbox reflections, one thin luminous cyan/thin-film line along each front bevel crest), floating at a gentle 3/4 over a very thin glass plate whose side wall is a hairline of cyan light, with a soft cyan light trace on the plate under them; subtle soft shadow. |
-| `rule-01-age-800.webp` | 800×600 | 46750 | `1926c1d98fc0be97ed386fd749b08e9bccfd63d7c2f10a4fc6cc14071887ab04` | same |
+| `rule-01-age.webp` | 1600×1200 | 71434 | `802aa3b2b6a98c37fb1cfd0d90da8c825f59659be112e1dd02524a0e92c5b975` | Only "18+": deep navy glossy glass glyphs in the hero bust's family (near blue-black body, clean studio reflections and one crisp diagonal softbox streak, a faint inner glow from the base, back walls seen through only at the edges), with one thin luminous cyan / thin-film rim line along each front bevel crest, floating at a gentle 3/4 over a very thin dark navy glass plate whose side wall is a hairline of cyan light, with a low cyan light trace on the plate under them; subtle soft shadow. |
+| `rule-01-age-800.webp` | 800×600 | 31560 | `c6361e8f37b89ff59a1f2be3205a76c17e7005f2af5483686d774ec36f5f4d9e` | same |
 | `rule-02-license.webp` | 1600×1200 | 78612 | `606976cb02cc6874b17365abdfd9cd820f4ba0b38827904942bd9e61a22e6d64` | A generic driver's-licence-like card (landscape, navy lacquer glass; fine guilloche security lines, a header band, a photo window with a neutral silhouette, a small iridescent chip-like square, field bars, two machine-zone-like hairlines; no text, numbers, flags, coats of arms or seals) at 3/4. Its right part breaks up along a ragged grid front (thin cyan light on the exposed cell edges) into ~128 fine cubes (navy lacquer and glowing cyan) drifting right, getting smaller and sparser; soft shadow. |
 | `rule-02-license-800.webp` | 800×600 | 33244 | `e224967d3508df52d1b1d57bf1cfd71a40fec269f8ec35f028b7c6cd41ccf634` | same |
 | `rule-03-speed.webp` | 1600×1200 | 68188 | `c27f7bd48e6100bdaf8fadfdce55307455dbb830cdc79ef1b8365bb57a344eb1` | Rider's-eye view from behind/above the handlebar: the JET's own stem display (the box at the bar centre) shows a small glowing "20" / "km/h" on a dark glass screen; four thin light lines and a faint beam project up from it to a floating dark tinted-glass card (thin iridescent edge, a fine arc gauge with the lit segment up to the limit) that reads a large crisp "20" with "km/h"; stem and bar partly framed, fading out at the bottom. |
 | `rule-03-speed-800.webp` | 800×600 | 31474 | `bf87cd2c9c074be36b29f782f5a4eb44074d2eb51cb3155e066c0e875eb5c638` | same |
 | `rule-04-rider.webp` | 1600×1200 | 71194 | `4e1d52196999c1a6638df44a985d2de15da46de4da7c1aa71358e117e7049b3e` | One refined, smooth, faceless full-body display mannequin (real proportions: neck, sloping shoulders, narrow waist, hips, long legs; glossy navy lacquer with iridescent clearcoat, like the hero bust) leaning visibly onto one JET (kickstand down), weight shifted towards it, left hand on the near grip, left knee relaxed, head tilted, right arm hanging free; soft shadows + faint reflection. |
 | `rule-04-rider-800.webp` | 800×600 | 30544 | `2fe918368ca9f1831b1c30f0764c4149b686e579ec5f6a2b1c99ac88bfa50714` | same |
-| `rule-05-alcohol.webp` | 1600×1200 | 119238 | `840cb265dc5858c4b70afe03d084600be7ab594afe80e14faf93130855eb0987` | Left, on a small round dark navy glass plinth with a cyan rim line: a long-neck beer bottle (round shoulders, slim neck, lip ring) in translucent amber-brown glass with light glowing through it, beer up into the neck, a plain white label band with navy bands and a cyan hairline (no text, no mark), a navy neck band and a fluted navy crown cap, crisp vertical highlight streaks; and a short rocks glass of amber whisky with two ice cubes, a bright meniscus arc and a glint on the liquid surface; a thin vertical line of cyan light as the separation; the JET on the right, bright and parked on its kickstand. |
-| `rule-05-alcohol-800.webp` | 800×600 | 44480 | `6ea1f89a5324300a0bb6ae1d88856730de99006e7ad93c0ceec577b84d86cbb3` | same |
+| `rule-05-alcohol.webp` | 1600×1200 | 99170 | `735572b4c6905c789e8a1b38e6ee7b4487949607c42dfe58640ad4073a98fc91` | Left, on a small round dark navy glass plinth with a cyan rim line: a long-neck beer bottle (round shoulders, slim neck, lip ring) in translucent amber-brown glass with light glowing through it, beer up into the neck, a plain white label band with navy bands and a cyan hairline (no text, no mark), a navy neck band and a fluted navy crown cap, crisp vertical highlight streaks; and a short rocks glass of amber whisky with two ice cubes, a bright meniscus arc and a glint on the liquid surface; a quiet, hairline-thin vertical line of cyan light as the separation (exactly midway on screen between the plinth and the scooter, fading out at both ends, no glow at its base); the JET on the right, bright and parked on its kickstand. |
+| `rule-05-alcohol-800.webp` | 800×600 | 38086 | `19c5ae166caac8ebdb8be071e8749c3148d5ff1216cf33529e96a04c5d67777e` | same |
 | `rule-06-parking.webp` | 1600×1200 | 66430 | `daaf37802bed6b1f561e084c461661d622cd5da12188f1815f05173980eb3aa3` | High 3/4 view of a glowing parking rectangle with a painted "E"; JET parked inside, kickstand down and leaning on it; a generic unbranded landscape phone frame in the foreground whose see-through screen shows only viewfinder corner brackets framing the scooter (auto-fitted to its projected bounds). |
 | `rule-06-parking-800.webp` | 800×600 | 29050 | `624b0b6baa37134cd6b6d4e7652fd0598deadfffc827dd42d35a1170623be63a` | same |
 
@@ -69,8 +69,9 @@ Renders are deterministic (same inputs give byte-identical outputs on the same t
   first so the far walls show through) and `glassSpec()` (a black clearcoated physical material blended additively, so only the
   environment reflections, the clearcoat and the thin-film iridescence are added). Luminous crest lines and hairlines are small shader
   patches (`onBeforeCompile`) that also write the glow mask, so bloom stays on them.
-- **Rule 01**: "18+" outlines from `glyphs.json`, extruded with a 12-segment bevel and creased normals; a thin rounded glass plate
-  under them (cyan side wall), and a soft cyan floor-glow trace (`floorMaterial()`, the shared floor shader that `makeFloor()` now uses;
+- **Rule 01**: "18+" outlines from `glyphs.json`, extruded with a 12-segment bevel and creased normals; the same glass technique
+  tuned dark (face `#061128`, edge `#01040c`, head-on alpha 0.94, env reflections 1.7, glow 0.1); a thin rounded dark navy glass plate
+  under them (alpha 0.55–0.9, cyan side wall), and a soft cyan floor-glow trace (`floorMaterial()`, the shared floor shader that `makeFloor()` now uses;
   its output for rule 06 is unchanged).
 - **Rule 02**: the card face is a canvas texture (guilloche, rosette, bands, field bars, photo silhouette); the break-up is a 0.06 grid with
   a ragged sine threshold, tidied of lone cells and single holes. A data texture per cell drives the discard and lights only the cell
@@ -80,7 +81,10 @@ Renders are deterministic (same inputs give byte-identical outputs on the same t
   is parented to the scooter. The floating card (glass + arc gauge, "20", "km/h") faces the camera; four thin fading rods and a soft
   beam frustum (`partSoft`) connect the screen corners to the card.
 - **Rule 04**: `mannequin.glb` with the navy lacquer + rim material; the figure is placed from `mannequin.json` in the JET's root frame.
-- **Rule 05**: drinks are lathe meshes at 1.4× scale on a round lathe plinth: amber-brown `glassBody` bottle (with a warm inner glow
+- **Rule 05**: the separation line is placed by projecting the plinth's and the JET's vertices to the screen and putting the line
+  exactly midway between the plinth's right-most and the scooter's left-most point (at the line's depth); it is a soft premultiplied quad
+  (no bloom mask, no floor glow, no reflection) about 1–2 px wide at 1600, peak alpha ≈ 0.5, fading out at both ends.
+- **Rule 05 drinks**: lathe meshes at 1.4× scale on a round lathe plinth: amber-brown `glassBody` bottle (with a warm inner glow
   from the base, so it reads backlit) around a lathe of the inner profile filled with beer up into the neck, an open cylinder label
   (canvas texture, also used as emissive map so it stays white), a fluted crown cap (cylinder with a 21-lobe radial ripple); a
   FrontSide rocks glass with highlight streaks, an opaque-ish amber whisky column, a top disc with an additive meniscus/glint
@@ -118,20 +122,20 @@ How the split works (`render.js`):
 x, y, w, h are in 1600 px (halve them for the `-800` file). `depth` is 0..1 from the camera distance of the part's centre, normalised across the scene's parts (0 = nearest); ground is order 0, depth 1.
 Ground has holes where parts are (shadows and reflections under parts stay in ground, the part itself does not).
 
-`rule-parts.json`: 10558 bytes, sha256 `12611f04ed421a2cb86d16b971029269c98173cbe3bf1ffcfb6a8142a9dcee86`.
+`rule-parts.json`: 10557 bytes, sha256 `806f73dc043898a7864485cd1165f3204c91cb2d3396d6a757a8e6b11e2773f5`.
 
 | Scene | Layer (order, depth) | Box x,y,w,h @1600 | File | Bytes | sha256 |
 | --- | --- | --- | --- | --- | --- |
-| `rule-01-age` | `ground` (0, 1) | 320,252,1020,720 | `rule-01-age--ground.webp` | 22946 | `f4e1629d985b7672d8921f55e974d8e4f16d762763979721f9a6bf2263d345e5` |
-| `rule-01-age` | `ground` (0, 1) | 320,252,1020,720 | `rule-01-age--ground-800.webp` | 10376 | `03914932b348558ff26fcc2bb9f103c7b7e2364ded3158fc731787f8be6c60b5` |
-| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate.webp` | 22134 | `406ab01f85facc8cbc81742a38040a4f9fbff69ae4e6029d240be41ce9d3c9dc` |
-| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate-800.webp` | 8500 | `69d5adc9572d1d6d66c7c37000df3254865d2a2945740f5a896fab0ae9d14899` |
-| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1.webp` | 17668 | `9d8aaad9684aeb6a0f1e933396dda29b7eaefa72fcfe5ca568adcfd5501d79cf` |
-| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1-800.webp` | 6928 | `6e3242bd4d7050d2855bea5705ab2c574bbc59df9bcda5fa8b3824246aebfbf5` |
-| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8.webp` | 44574 | `32e7cc6ea6cd5974ab58305e859b48b6853cc93b8f04f95c1fb21cbedda195ef` |
-| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8-800.webp` | 17164 | `fb77a2053c9a10caceebb296674137bd6a094402a2fcf83e53266ea5e5e0efad` |
-| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus.webp` | 21228 | `689a99c903f8de1acab168d6ae59d3a11fb05c548ff2680ab682ecbec09a84fc` |
-| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus-800.webp` | 8226 | `da17818e392f62969f5385afbcce6484fdc7c6977e67621da92d63cfc45f5eed` |
+| `rule-01-age` | `ground` (0, 1) | 320,252,1020,720 | `rule-01-age--ground.webp` | 23478 | `70eab8d158f24b13a555bef7a3b9bb18fc3ca317a32748cae3870f3b6290d830` |
+| `rule-01-age` | `ground` (0, 1) | 320,252,1020,720 | `rule-01-age--ground-800.webp` | 10674 | `2f192ce5d9dd98680f0d395320cdccd00454d0f93a5bdbd741c52540ad56f04c` |
+| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate.webp` | 17106 | `c473ff4cbb3baca2073878b06170ac06b76f4980746616092167c23bb5f3790c` |
+| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate-800.webp` | 7442 | `b377e5d218934eaa91f37eb12665c639527326d245fb215d89dc201474150cd6` |
+| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1.webp` | 8978 | `1766ba3a0a4aeae5c5d5a07e3e1c7bdab53ed381eab27c80a2bf47a45469833d` |
+| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1-800.webp` | 4596 | `8325f344ac0fab13b2f420db472b43e43ec182525370111567e6c863178ca3ac` |
+| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8.webp` | 23100 | `bd4f7bfb07a8aa66570d3631049b478d2d837309a7e4c4ff6fe01a2b1bddf6e5` |
+| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8-800.webp` | 10780 | `c1045359536ca23743eaaa8c3f3565d526edfa219af48f4811ed227de75bd2d7` |
+| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus.webp` | 10340 | `b6ebd8d85dc459ae0801ca472149bed7a91b21ba2ca72c4467c789471b2c55ab` |
+| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus-800.webp` | 5172 | `12775d0d405965d4e2b4694db849d2170d31badd0207e7f1f48768f1f45f3676` |
 | `rule-02-license` | `ground` (0, 1) | 352,210,1036,798 | `rule-02-license--ground.webp` | 25040 | `d8846a9346499bc067fa7039b9bed4e145dd344d7db5c6a0ad69c726009ae20e` |
 | `rule-02-license` | `ground` (0, 1) | 352,210,1036,798 | `rule-02-license--ground-800.webp` | 11060 | `22c9992026305310cc62e44ed7a0331ce0bd87e6be6a4f2fec2e757babbaca58` |
 | `rule-02-license` | `slab` (1, 0.3529) | 254,322,762,580 | `rule-02-license--slab.webp` | 48104 | `38b162baabe28aa596e22375101067906a7733a25653aab675e58b6f101fac69` |
@@ -168,18 +172,18 @@ Ground has holes where parts are (shadows and reflections under parts stay in gr
 | `rule-04-rider` | `scooter` (1, 1) | 746,408,374,704 | `rule-04-rider--scooter-800.webp` | 8844 | `8e5ce15cc827ddf4a360dba0b40df1a9da7adb5264ebf9f212334491d60ad79f` |
 | `rule-04-rider` | `mannequin` (2, 0) | 446,118,384,952 | `rule-04-rider--mannequin.webp` | 26152 | `634a6a0ba6ada1101cd07191c1f57fdd946e81632c3f6fab7a5c5a59b6252862` |
 | `rule-04-rider` | `mannequin` (2, 0) | 446,118,384,952 | `rule-04-rider--mannequin-800.webp` | 12970 | `b93c2ab44294f7e4302a4937708f953fdc4f73ac70721685c0d0685a71fc3e69` |
-| `rule-05-alcohol` | `ground` (0, 1) | 32,84,1494,1096 | `rule-05-alcohol--ground.webp` | 64044 | `abac84fee78ea796dd9d7eb833c896fb2f167dde10759ddc43e5d78dfec16f1c` |
-| `rule-05-alcohol` | `ground` (0, 1) | 32,84,1494,1096 | `rule-05-alcohol--ground-800.webp` | 22514 | `2ab2e64380e2b31e930077e0e44e9d6766b1ee2cd822e4a1daf8043e9d0ef015` |
-| `rule-05-alcohol` | `plinth` (1, 0.9902) | 120,766,430,184 | `rule-05-alcohol--plinth.webp` | 8962 | `e45ff8c7c79623c456c82c4ce7f070b5181b595a3874b8122cc0c00e6516b141` |
-| `rule-05-alcohol` | `plinth` (1, 0.9902) | 120,766,430,184 | `rule-05-alcohol--plinth-800.webp` | 4418 | `de078ea9dfa7f21bb96f2c8be98e72c62c9af6de7db1c11ae7969296dccfa1fa` |
+| `rule-05-alcohol` | `ground` (0, 1) | 32,812,1494,368 | `rule-05-alcohol--ground.webp` | 46192 | `8cedabf9e8dd6ad5a37402dd306d948f48c259697dc86f044688218508433f53` |
+| `rule-05-alcohol` | `ground` (0, 1) | 32,812,1494,368 | `rule-05-alcohol--ground-800.webp` | 17322 | `1c8d105f8ee553a43387021eb968404852e885a3abbd402b55e924d089122ed6` |
+| `rule-05-alcohol` | `plinth` (1, 0.9906) | 120,766,430,184 | `rule-05-alcohol--plinth.webp` | 8962 | `e45ff8c7c79623c456c82c4ce7f070b5181b595a3874b8122cc0c00e6516b141` |
+| `rule-05-alcohol` | `plinth` (1, 0.9906) | 120,766,430,184 | `rule-05-alcohol--plinth-800.webp` | 4418 | `de078ea9dfa7f21bb96f2c8be98e72c62c9af6de7db1c11ae7969296dccfa1fa` |
 | `rule-05-alcohol` | `bottle` (2, 1) | 208,372,120,452 | `rule-05-alcohol--bottle.webp` | 11742 | `5dc92e1793292fae2cd9e7344b80bb98b3d48ca7a41fe39021cc44f4231ff755` |
 | `rule-05-alcohol` | `bottle` (2, 1) | 208,372,120,452 | `rule-05-alcohol--bottle-800.webp` | 5304 | `adffe9ed6c692eb446d0aa73c08f0313d77496e6515873357aaf190d7c03c3e9` |
-| `rule-05-alcohol` | `glass` (3, 0.1929) | 302,670,176,188 | `rule-05-alcohol--glass.webp` | 10092 | `3fa3980512b9a23e7c399d74e530ca4674a911ef9e79247eeff26327669e0b8b` |
-| `rule-05-alcohol` | `glass` (3, 0.1929) | 302,670,176,188 | `rule-05-alcohol--glass-800.webp` | 4168 | `3cb06eb397a8e9709c729c1afdf481fb645e9cc308af9a6d4d517ea41faf2e03` |
-| `rule-05-alcohol` | `light-line` (4, 0) | 620,0,122,884 | `rule-05-alcohol--light-line.webp` | 8772 | `ee1151e93b05e12cd7b212a2876559b32d75ba36b43a63a4b79d30d4af1a672c` |
-| `rule-05-alcohol` | `light-line` (4, 0) | 620,0,122,884 | `rule-05-alcohol--light-line-800.webp` | 3356 | `f478b59a2a1a204c4402bc68bbddad2b797000b122ae36aca1d9a1771a40c0eb` |
-| `rule-05-alcohol` | `scooter` (5, 0.429) | 966,278,504,634 | `rule-05-alcohol--scooter.webp` | 20888 | `322db48595e2b7f35b5a8d2086a66ba92671b29195bc1d9f7193e71e23fd75c6` |
-| `rule-05-alcohol` | `scooter` (5, 0.429) | 966,278,504,634 | `rule-05-alcohol--scooter-800.webp` | 9516 | `3d657d8d00980c4cf9bbc53c4d5c01ec5c6c435ee26c2265c3681aeae7186063` |
+| `rule-05-alcohol` | `glass` (3, 0.2309) | 302,670,176,188 | `rule-05-alcohol--glass.webp` | 10092 | `3fa3980512b9a23e7c399d74e530ca4674a911ef9e79247eeff26327669e0b8b` |
+| `rule-05-alcohol` | `glass` (3, 0.2309) | 302,670,176,188 | `rule-05-alcohol--glass-800.webp` | 4168 | `3cb06eb397a8e9709c729c1afdf481fb645e9cc308af9a6d4d517ea41faf2e03` |
+| `rule-05-alcohol` | `light-line` (4, 0) | 744,2,30,844 | `rule-05-alcohol--light-line.webp` | 3570 | `15987cf87ddcc18bc811b5d748a88070c4a5a9f76b69191154dc3013ddc7499a` |
+| `rule-05-alcohol` | `light-line` (4, 0) | 744,2,30,844 | `rule-05-alcohol--light-line-800.webp` | 1310 | `03bf4f6f077402b37130e83ec9b219fcf2796fdb79380b4af75abe2dbeee6b5d` |
+| `rule-05-alcohol` | `scooter` (5, 0.4559) | 966,278,504,634 | `rule-05-alcohol--scooter.webp` | 20888 | `322db48595e2b7f35b5a8d2086a66ba92671b29195bc1d9f7193e71e23fd75c6` |
+| `rule-05-alcohol` | `scooter` (5, 0.4559) | 966,278,504,634 | `rule-05-alcohol--scooter-800.webp` | 9516 | `3d657d8d00980c4cf9bbc53c4d5c01ec5c6c435ee26c2265c3681aeae7186063` |
 | `rule-06-parking` | `ground` (0, 1) | 190,228,1246,758 | `rule-06-parking--ground.webp` | 9170 | `79c8fffaf6d1bcef6c82f78da2815707b16960daf5da5b0d507314a3f46457ef` |
 | `rule-06-parking` | `ground` (0, 1) | 190,228,1246,758 | `rule-06-parking--ground-800.webp` | 3976 | `b350b041d5713f151dcc3f51798894716eed9247a91b8d2c862c8d12383023ab` |
 | `rule-06-parking` | `zone` (1, 0.9818) | 262,528,1102,372 | `rule-06-parking--zone.webp` | 8954 | `56f5f59bc36f128ddfe4d115aa485b7341f088e045e248cfd87ec74ef93db942` |
@@ -195,9 +199,9 @@ Ground has holes where parts are (shadows and reflections under parts stay in gr
 
 | Scene | Σ parts 1600 (≤ 240,000) | Σ parts 800 (≤ 90,000) |
 | --- | --- | --- |
-| `rule-01-age` | 128550 | 51194 |
+| `rule-01-age` | 83002 | 38664 |
 | `rule-02-license` | 105506 | 50508 |
 | `rule-03-speed` | 86276 | 43086 |
 | `rule-04-rider` | 71936 | 31482 |
-| `rule-05-alcohol` | 124500 | 49276 |
+| `rule-05-alcohol` | 101446 | 42038 |
 | `rule-06-parking` | 82548 | 37272 |

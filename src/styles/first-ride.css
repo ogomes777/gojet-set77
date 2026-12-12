@@ -19,7 +19,7 @@
 .gj-fr__rim{width:80vmax;height:80vmax;right:-35vmax;bottom:-50vmax;background:radial-gradient(closest-side,rgba(76,168,255,.2),rgba(76,168,255,0));transform:translate3d(calc(var(--fr-track,0)*-46vw),calc(var(--fr-move,0)*-3vh),0)}
 
 /* busto: posicionado por JS (centro do cérebro → ponto da cena) */
-.gj-fr__figure{position:absolute;left:0;top:0;z-index:1;transform-origin:0 0;opacity:0;pointer-events:none;will-change:transform,opacity;contain:layout paint}
+.gj-fr__figure{position:absolute;left:0;top:0;z-index:1;transform-origin:0 0;opacity:0;width:0;height:0;pointer-events:none;will-change:transform,opacity;contain:layout paint}
 .gj-fr__body{position:absolute;inset:0;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 62%,transparent 97%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 62%,transparent 97%);mask-composite:intersect}
 .gj-fr__poster,.gj-fr__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .gj-fr[data-media=ready] .gj-fr__poster{visibility:hidden}
