@@ -297,3 +297,6 @@ html:not([data-motion=reduced]) .gj-fr__guides .gj-rules__note{font-size:clamp(1
 /* A readable, temporary instruction, outside the face and with no card. */
 .gj-fr__hint{left:auto;right:max(clamp(24px,4vw,66px),env(safe-area-inset-right));top:clamp(84px,12svh,132px);bottom:auto;width:auto;max-width:min(46vw,330px);text-align:right;white-space:normal;transform:translate3d(0,calc((1 - var(--fr-hint,0))*6px),0);font:550 clamp(12px,1.05vw,16px)/1.5 var(--font-sans);letter-spacing:.015em;text-transform:none;color:#173d68;text-shadow:0 0 10px #f5faff,0 1px 2px #ffffffd9}
 @media(max-width:700px){.gj-fr__hint{top:max(76px,calc(env(safe-area-inset-top) + 54px));right:18px;max-width:43vw;font-size:12px}}
+
+/* Match the refined premium italic without touching the brain choreography. */
+html:not(:lang(ja),:lang(zh),:lang(ko)) .gj-fr .gj-fr__head h2 em{font-weight:500;font-optical-sizing:none;font-variation-settings:"opsz" 28;letter-spacing:-.025em}

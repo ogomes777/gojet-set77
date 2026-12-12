@@ -203,3 +203,6 @@ html[data-motion=reduced] .gj-city-box-float>.framer-box-carousel{animation:none
 .gj-city-depth-lightbox .gj-portal-back{display:inline-flex;align-items:center;gap:10px;background:none;border:0;border-radius:0;padding:8px;min-height:44px;color:inherit;font:500 12px var(--font-sans);cursor:pointer;letter-spacing:-.015em}
 .gj-city-depth-lightbox .sfh__theme-dot{background:none;min-height:0;min-width:22px;width:50%;height:100%;padding:0;border:0;box-shadow:none}
 @media(max-width:700px){.gj-city-depth-lightbox .gj-portal-back{font-size:11px;gap:6px;padding:8px 4px}}
+
+/* Refine the existing editorial contrast, preserving city reveal transforms. */
+html:not(:lang(ja),:lang(zh),:lang(ko)) :is(.gj-city-hero-copy h1.gj-city-title em,.gj-city-collection h2 em){font-weight:500;font-optical-sizing:none;font-variation-settings:"opsz" 28;letter-spacing:-.025em}

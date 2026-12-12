@@ -926,3 +926,27 @@ html[data-motion=reduced] .gj-city-enter__shine{animation:none;display:none}
 html:not(:lang(ja),:lang(zh),:lang(ko)) :is(.gj-product__copy h2,.gj-howto__sticky>.gj-section__head h2,.gj-cont__routes h2 .gj-routes-title-auto,.gj-specs dt){font-family:var(--font-impact);font-weight:400;letter-spacing:.005em}
 html:not(:lang(ja),:lang(zh),:lang(ko)) .gj-howto__sticky>.gj-section__head h2 em{font-family:var(--font-impact);font-style:normal;font-weight:400;letter-spacing:.005em}
 /* Preserve the premium product and geography contrasts. */
+
+/* Editorial italics: slightly stronger fine strokes and calmer proportions
+   against Bebas Neue. No changes to reveal timing or copy content. */
+html:not(:lang(ja),:lang(zh),:lang(ko)) :is(.gj-cont__copy h2 em,.gj-product__copy h2 em,.gj-price__copy h2 em){
+ font-weight:500;font-optical-sizing:none;font-variation-settings:"opsz" 28;letter-spacing:-.025em
+}
+html:not(:lang(ja),:lang(zh),:lang(ko)) .gj-product__copy h2 em{font-size:.87em;line-height:.96}
+html:not(:lang(ja),:lang(zh),:lang(ko)) .gj-cont__routes h2 .gj-routes-title-serif{
+ font-size:.78em;font-weight:500;font-optical-sizing:none;font-variation-settings:"opsz" 28;
+ line-height:1.02;letter-spacing:-.025em
+}
+/* Both the actual count and its existing glow duplicate must stay on a
+   single line throughout the count. Prevent 1 -> 2 digits reflowing the title. */
+.gj-cont__routes h2 :is(.gj-routes-title-auto,.gj-routes-title-serif){
+ white-space:nowrap;font-variant-numeric:tabular-nums
+}
+html:lang(en) .gj-cont__routes h2 .gj-routes-title-serif{font-size:.67em}
+html:lang(de) .gj-cont__routes h2 .gj-routes-title-serif{font-size:.51em}
+@media(min-width:701px) and (max-width:1000px){
+ html:not(:lang(ja),:lang(zh),:lang(ko),:lang(de),:lang(en)) .gj-cont__routes h2 .gj-routes-title-serif{font-size:.72em}
+}
+@media(max-width:700px){
+ html:not(:lang(ja),:lang(zh),:lang(ko),:lang(de),:lang(en)) .gj-cont__routes h2 .gj-routes-title-serif{font-size:.75em}
+}
