@@ -20,6 +20,9 @@ import {
     type ValueAnimationOptions,
 } from "framer-motion"
 
+// Motion 12 separates animation keyframes (the animate() target) from transition options.
+type BoxTransition = Omit<ValueAnimationOptions<number>, "keyframes">
+
 /**
  * BoxCarousel — a 3D cube/box carousel. Four cube faces (front, top/bottom/
  * left/right) each show one carousel item; rotating the cube reveals the
@@ -92,7 +95,7 @@ type Props = {
     animation: "autoplay" | "drag"
     /** Rotation transition (framer Transition control). `duration` = move
      *  speed, `delay` = delay before each move starts. */
-    ease?: ValueAnimationOptions<number>
+    ease?: BoxTransition
     /** Drag sensitivity (1–10). Only used when `animation` is "drag". */
     dragSensitivity: number
 
@@ -100,9 +103,9 @@ type Props = {
     /** Emitted when the current item index changes. */
     onIndexChange?: (index: number) => void
     /** Full transition override (wins over `ease`). */
-    transition?: ValueAnimationOptions<number>
+    transition?: BoxTransition
     /** Full snap transition override. */
-    snapTransition?: ValueAnimationOptions<number>
+    snapTransition?: BoxTransition
 
     /** Framer-injected style. */
     style?: React.CSSProperties
@@ -219,7 +222,7 @@ export default function BoxCarousel(props: Props) {
 
     // ---- Resolved transitions ---------------------------------------------
     // The base rotation transition. Reduced-motion → duration 0 (instant).
-    const transition: ValueAnimationOptions<number> = useMemo(
+    const transition: BoxTransition = useMemo(
         () =>
             transitionOverride ??
             (prefersReducedMotion
@@ -233,7 +236,7 @@ export default function BoxCarousel(props: Props) {
 
     // Snap-back spring used when a drag falls short of crossing into the next
     // face. Fixed config; programmatic override still wins.
-    const snapTransition: ValueAnimationOptions<number> = useMemo(
+    const snapTransition: BoxTransition = useMemo(
         () =>
             snapTransitionOverride ?? {
                 type: "spring",
@@ -958,7 +961,7 @@ function MediaPlaceholder({ label }: { label: string }) {
 // Defaults + property controls
 // -----------------------------------------------------------------------------
 
-const COMPONENT_DEFAULTS = {
+const COMPONENT_DEFAULTS: Props = {
     items: DEFAULT_ITEMS,
     imageWidth: 500,
     imageHeight: 300,
