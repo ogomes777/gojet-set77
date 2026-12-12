@@ -87,3 +87,12 @@ test('primeira corrida: modo reduzido mostra tudo sem pin', async ({ page }) => 
   expect(await page.locator('.gj-fr__stage').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
   for (const el of await page.locator('.gj-fr__ep').all()) await expect(el).toHaveCSS('opacity', '1');
 });
+
+test('crystal entrance is reversible and dissolves before the gallery', async ({page}) => {
+  const exposure = async (p:number) => { await at(page,p); return page.locator('#regras').evaluate(el=>{const s=getComputedStyle(el);return {blue:+s.getPropertyValue('--fr-entry-blue'),clear:+s.getPropertyValue('--fr-clear')};}); };
+  const entry=await exposure(.21); const calm=await exposure(.38);
+  expect(entry.blue).toBeGreaterThan(.85);expect(calm.blue).toBeCloseTo(0);expect(calm.clear).toBeCloseTo(1);
+  const back=await exposure(.21);expect(back.blue).toBeCloseTo(entry.blue,1);
+  await expect(page.locator('[data-ep=idade] [data-part=plate]')).toHaveAttribute('data-src',/crystal\.svg$/);
+  await expect(page.locator('[data-ep=velocidade] [data-part=panel]')).toHaveAttribute('data-src',/crystal\.svg$/);
+});

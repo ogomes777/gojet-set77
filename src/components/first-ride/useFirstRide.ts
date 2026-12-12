@@ -208,7 +208,7 @@ export function useFirstRide(refs: Refs) {
       const fw = vw * kSize, fh = vh * kSize, sc = k / kSize;
       if (figure.dataset.w !== fw.toFixed(1)) { figure.dataset.w = fw.toFixed(1); figure.style.width = `${fw.toFixed(1)}px`; figure.style.height = `${fh.toFixed(1)}px`; }
       figure.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px,${(y - by * k).toFixed(1)}px,0)${sc !== 1 ? ` scale(${sc.toFixed(4)})` : ''}`;
-      figure.style.opacity = (s.figure * mix(1, portrait ? 0.24 : 0.3, s.gallery)).toFixed(3);
+      figure.style.opacity = (s.figure * mix(1, portrait ? 0.26 : 0.43, s.gallery)).toFixed(3);
       // respiração (ombros sobem, peito expande) + olhar para cima/baixo com pivô no pescoço
       const b = breath(now / 1000);
       body.style.transformOrigin = `${(bx * kSize).toFixed(1)}px ${(fh * 0.52).toFixed(1)}px`;
@@ -249,6 +249,12 @@ export function useFirstRide(refs: Refs) {
       st.setProperty('--fr-kicker', s.kicker.toFixed(4));
       st.setProperty('--fr-cover', s.cover.toFixed(4));
       st.setProperty('--fr-studio', s.studio.toFixed(4));
+      // Pure scroll envelope: blue entry, controlled exposure, then clear studio.
+      const blue = reduced ? 0 : ramp(p, .155, .208) * (1 - ramp(p, .218, .345));
+      const clear = reduced ? 1 : ramp(p, .215, .355);
+      st.setProperty('--fr-entry-blue', blue.toFixed(4));
+      st.setProperty('--fr-clear', clear.toFixed(4));
+      st.setProperty('--fr-optical-life', (reduced ? 0 : s.gallery * (1 - s.exit)).toFixed(4));
       st.setProperty('--fr-gallery', s.gallery.toFixed(4));
       st.setProperty('--fr-exit', s.exit.toFixed(4));
       st.setProperty('--fr-paper', s.paper.toFixed(4));

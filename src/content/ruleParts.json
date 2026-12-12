@@ -5,16 +5,16 @@
     "parts": [
       {
         "id": "plate",
-        "file": "/first-ride/parts/rule-01-age--plate.webp",
-        "file800": "/first-ride/parts/rule-01-age--plate-800.webp",
-        "x": 354,
-        "y": 718,
-        "w": 944,
-        "h": 186,
-        "depth": 0.646,
+        "file": "/first-ride/parts/rule-01-age--crystal.svg",
+        "file800": "/first-ride/parts/rule-01-age--crystal.svg",
+        "x": 285,
+        "y": 190,
+        "w": 1050,
+        "h": 660,
+        "depth": 0.8,
         "order": 1,
-        "bytes": 14104,
-        "bytes800": 6568
+        "bytes": 0,
+        "bytes800": 0
       },
       {
         "id": "1",
@@ -55,20 +55,7 @@
         "bytes": 9654,
         "bytes800": 4930
       }
-    ],
-    "ground": {
-      "id": "ground",
-      "file": "/first-ride/parts/rule-01-age--ground.webp",
-      "file800": "/first-ride/parts/rule-01-age--ground-800.webp",
-      "x": 320,
-      "y": 264,
-      "w": 1020,
-      "h": 708,
-      "depth": 1,
-      "order": 0,
-      "bytes": 22658,
-      "bytes800": 10342
-    }
+    ]
   },
   "rule-02-license": {
     "w": 1600,
@@ -225,8 +212,8 @@
       },
       {
         "id": "panel",
-        "file": "/first-ride/parts/rule-03-speed--optical.svg",
-        "file800": "/first-ride/parts/rule-03-speed--optical.svg",
+        "file": "/first-ride/parts/rule-03-speed--crystal.svg",
+        "file800": "/first-ride/parts/rule-03-speed--crystal.svg",
         "x": 436,
         "y": 126,
         "w": 808,

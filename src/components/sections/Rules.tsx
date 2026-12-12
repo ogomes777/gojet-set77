@@ -40,6 +40,8 @@ export default function Rules() {
             </div>
           </div>
 
+          <div className="gj-fr__entry-light" aria-hidden="true"><i/><b/></div>
+
           <div ref={refs.viewport} className="gj-fr__viewport">
             <svg ref={refs.wire} className="gj-fr__wire" aria-hidden="true"><path className="gj-fr__wire-line" /><circle className="gj-fr__spark" r="3" /></svg>
             <ol ref={refs.track} className="gj-fr__track" aria-label={`${m.rules.t1} ${m.rules.t2}`}>
