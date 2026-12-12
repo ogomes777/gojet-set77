@@ -152,3 +152,29 @@ html:has(.gj-store-dialog[open]) .gj-city-portal{filter:blur(8px)}
 html[data-motion=reduced] .gj-city-portal :is(.gj-city-media-frame,[data-city-media] figcaption){opacity:1!important;transform:none!important;clip-path:none!important}
 html[data-motion=reduced] .gj-city-media-frame::after{display:none}
 @media(prefers-reduced-motion:reduce){.gj-city-portal :is(.gj-city-media-frame,[data-city-media] figcaption){opacity:1!important;transform:none!important;clip-path:none!important}.gj-city-media-frame::after{display:none}}
+
+/* Originkit box carousel lives only in the selected city lightbox. */
+.gj-city-film-frame .gj-city-film-expand{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 1px 3px #000);transition:transform .2s}
+.gj-city-film-expand:hover{transform:scale(1.12)}
+.gj-city-lightbox.gj-city-box-lightbox{padding:0;overflow:hidden;background:var(--gj-paper)}
+.gj-city-box-viewer{position:relative;width:100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;isolation:isolate;padding:clamp(30px,5svh,60px) 0 max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
+.gj-city-box-stage{position:relative;min-height:0;min-width:0;display:grid;place-items:center;cursor:grab;touch-action:none;overflow:hidden;perspective:1300px}
+.gj-city-box-stage:active,.gj-city-box-stage:active .framer-box-carousel{cursor:grabbing!important}
+.gj-city-box-stage::before{content:'';position:absolute;width:80%;height:70%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--gj-blue) 15%,transparent),transparent 68%);pointer-events:none}
+.gj-city-box-float{position:relative;width:100%;height:100%;transform:perspective(1500px) rotateX(calc(var(--box-y,0)*-4deg)) rotateY(calc(var(--box-x,0)*5deg));transition:transform .24s ease-out}
+.gj-city-box-float>.framer-box-carousel{animation:gj-city-box-hover 6.5s ease-in-out infinite;cursor:grab!important}
+.gj-city-box-float img,.gj-city-box-float video{max-width:none!important;max-height:none!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#0a1521}
+.gj-city-box-float .framer-box-carousel:focus-visible{outline:1px solid var(--gj-blue)!important;outline-offset:-6px}
+@keyframes gj-city-box-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.gj-city-box-lightbox .gj-city-box-close{position:absolute;top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));z-index:10;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:none;box-shadow:none;border-radius:0;color:var(--gj-ink);transition:color .2s,transform .25s,filter .25s}
+.gj-city-box-lightbox .gj-city-box-close:hover{color:var(--gj-blue);transform:rotate(8deg) scale(1.14);filter:drop-shadow(0 0 5px var(--gj-blue))}
+.gj-city-box-lightbox .gj-city-box-close:focus:not(:focus-visible){outline:none}
+.gj-city-box-caption{padding:clamp(12px,3svh,30px) 20px 0;text-align:center;color:var(--gj-ink-soft);font:400 12px/1.45 var(--font-sans);max-width:700px;margin:auto;min-height:90px}
+.gj-city-box-caption p{margin:0 0 4px}
+.gj-city-box-meta{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;font-size:11px}
+.gj-city-box-lightbox .gj-city-box-meta button{display:grid;place-items:center;border:0;background:none;color:var(--gj-blue);min-width:32px;min-height:32px;border-radius:0;padding:0}
+.gj-city-box-viewer[data-paused=true] .gj-city-box-float>.framer-box-carousel{animation-play-state:paused}
+html[data-motion=reduced] .gj-city-box-float{transform:none;transition:none}
+html[data-motion=reduced] .gj-city-box-float>.framer-box-carousel{animation:none}
+@media(prefers-reduced-motion:reduce){.gj-city-box-float{transform:none;transition:none}.gj-city-box-float>.framer-box-carousel{animation:none}.gj-city-box-close{transition:none}}
+@media(max-width:700px){.gj-city-box-viewer{padding-top:46px}.gj-city-box-caption{padding-inline:16px;font-size:11px;min-height:100px}}
