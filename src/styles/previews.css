@@ -85,3 +85,17 @@ html[data-motion=reduced] .gj-previews__viewer,html[data-motion=reduced] .gj-pre
 .gj-previews--inline .gj-previews__actions button[aria-pressed=true]{color:#7bcaff;opacity:1}
 .gj-previews--inline .gj-previews__placeholder{margin:0;position:absolute;top:12%;left:24px;color:#d0eaff;font-size:38px}
 .gj-previews--inline .gj-previews__media-frame :is(video,img){max-height:68svh}
+
+/* Seamless optical transition: same paper at the FAQ edge, same contact sky at entry.
+   The canvas itself is transparent; one CSS gradient paints the full atmosphere. */
+.gj-previews-chapter{border:0;outline:0;background:linear-gradient(180deg,#f3f7fb 0%,#e4eef8 7%,#0c2038 25%,#0c2038 72%,var(--gj-paper) 100%);height:112svh;overflow:clip}
+html[data-theme=dark] .gj-previews-chapter{background:linear-gradient(180deg,#142a45 0%,#0c2038 18%,#0c2038 76%,var(--gj-paper) 100%)}
+.gj-previews.gj-previews--inline{background:transparent;border:0;outline:0;border-radius:0;box-shadow:none;overflow:hidden}
+.gj-previews--inline .gj-previews__field{mask-image:linear-gradient(to bottom,transparent 0%,#000 19%,#000 76%,transparent 100%)}
+.gj-previews--inline .gj-previews__header{top:clamp(78px,13svh,150px);left:var(--gutter);right:auto;z-index:2}
+.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{font:650 clamp(48px,8.5vw,142px)/.95 var(--font-sans);letter-spacing:-.065em;color:#d0eaff;text-shadow:0 2px 22px #163c6580}
+.gj-previews--inline .gj-previews__field canvas{touch-action:pan-y;outline:0}
+.gj-previews--inline .gj-previews__field canvas:focus-visible{outline:1px solid #9bcfff;outline-offset:-3px}
+.gj-previews--inline .gj-previews__viewer{position:absolute}
+.gj-previews--inline .gj-previews__loading{font-size:13px;opacity:.65}
+@media(max-width:860px){.gj-previews-chapter{height:108svh}.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{font-size:clamp(43px,12vw,84px)}}

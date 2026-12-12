@@ -33,10 +33,10 @@ export default function WheelMacro(){
   const release=()=>{if(pointer===null)return;const id=pointer;pointer=null;if(hit.hasPointerCapture(id))hit.releasePointerCapture(id);el.dataset.dragging='false';if(performance.now()-eventTime>100){vy=vp=0;}start();};
   const key=(e:KeyboardEvent)=>{const d=.19;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.preventDefault();vy=vp=0;if(e.key==='Home'){yaw=pitch=0;}else if(e.key==='ArrowLeft')yaw=wrap(yaw-d);else if(e.key==='ArrowRight')yaw=wrap(yaw+d);else if(e.key==='ArrowUp')pitch=wrap(pitch-d);else pitch=wrap(pitch+d);start();};
   function draw(now:number){
-   frame=0;const w=el.clientWidth,h=el.clientHeight,r=section.getBoundingClientRect(),p=clamp((innerHeight-r.top)/Math.max(1,r.height));
-   const red=isReduced(),rise=ramp(p,.02,.29),exit=ramp(p,.40,.56),opacity=rise*(1-exit);
+   frame=0;const w=el.clientWidth,h=el.clientHeight,r=section.getBoundingClientRect(),p=clamp((innerHeight-r.top)/Math.max(1,r.height))*.36;
+   const red=isReduced(),rise=ramp(p,.02,.29),exit=0,opacity=rise;
    const energy=ramp(p,.11,.30)*(1-ramp(p,.43,.56));const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
-   const interactive=!red&&opacity>.25&&p<.49;
+   const interactive=!red&&opacity>.25;
    el.dataset.interactive=String(interactive);hit.tabIndex=interactive?0:-1;
    if(!interactive&&pointer!==null)release();
    if(!red){
@@ -51,7 +51,7 @@ export default function WheelMacro(){
    if(loaded&&allowWebGL()&&!red&&opacity>.002&&w>2&&h>2){
      pose.current={part:'front-wheel',x:w*.5,y:h*.5,width:Math.min(w,h)*.78,pitch:pp,yaw:yp,wheelAngle:angle,opacity:1};rig.kick();
    }else if(pose.current){pose.current=null;rig.kick();}
-   if(visible&&!document.hidden&&!red&&p<.56&&opacity>.001)start();else last=0;
+   if(visible&&!document.hidden&&!red&&opacity>.001)start();else last=0;
   }
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){load();start();}else{release();cancelAnimationFrame(frame);frame=0;last=0;pose.current=null;rig.kick();}},{rootMargin:'10% 0px'});io.observe(section);
   const change=()=>{if(disposed)return;setReady(loaded&&allowWebGL());if(visible){load();start();}};

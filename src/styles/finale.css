@@ -246,3 +246,7 @@ html[data-motion='reduced'] .jf-b .jf__logo-orbit .gj-logo b{animation:none}
 html[data-motion=reduced] :is(.jf--contact,.jf--footer){height:auto}
 html[data-motion=reduced] .jf--contact .jf__stage{min-height:0}
 @media(prefers-reduced-motion:reduce){.jf--contact,.jf--footer{height:auto}.jf--contact .jf__stage,.jf--footer .jf__stage{position:relative;height:auto;min-height:100svh}.jf--contact .jf-a{position:relative;top:auto;transform:none;max-width:none;padding:100px 0 40px;opacity:1}.jf--footer .jf-b{position:relative;inset:auto;min-height:100svh;opacity:1}}
+
+/* The wheel stays on stage until the whole contact chapter naturally scrolls away. */
+.jf--contact .jf__stage{background:linear-gradient(180deg,transparent,rgba(226,239,250,.18) 35%,#f3f7fb 100%)}
+html[data-theme=dark] .jf--contact .jf__stage{background:linear-gradient(180deg,transparent,rgba(12,30,52,.3) 35%,#142a45 100%)}
