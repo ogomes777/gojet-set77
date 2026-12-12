@@ -61,7 +61,7 @@ export default function Rules() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img key={q.id} className="gj-fr__part" alt="" decoding="async" width={q.w} height={q.h}
                             data-part={q === parts.ground ? 'ground' : q.id} data-src={q.file} data-src800={q.file800}
-                            src={optical ? q.file800 : undefined} srcSet={optical && q.file !== q.file800 ? `${q.file800} 800w, ${q.file} 1600w` : undefined} sizes={optical ? `(max-width: 900px) ${Math.ceil(q.w / parts.w * 86)}vw, ${Math.ceil(q.w / parts.w * 50)}vw` : undefined} loading={optical ? 'lazy' : undefined}
+                            src={optical ? q.file800 : undefined} srcSet={optical && q.file !== q.file800 ? `${q.file800} ${Math.round(q.w / 2)}w, ${q.file} ${q.w}w` : undefined} sizes={optical ? `(max-width: 900px) ${Math.ceil(q.w / parts.w * 86)}vw, ${Math.ceil(q.w / parts.w * 50)}vw` : undefined} loading={optical ? 'lazy' : undefined}
                             data-cx={((q.x + q.w / 2) / parts.w).toFixed(4)} data-cy={((q.y + q.h / 2) / parts.h).toFixed(4)} data-depth={q.depth} data-order={q.order}
                             style={{ left: `${(q.x / parts.w) * 100}%`, top: `${(q.y / parts.h) * 100}%`, width: `${(q.w / parts.w) * 100}%` }} />
                         ))}
