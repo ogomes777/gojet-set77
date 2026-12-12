@@ -317,3 +317,17 @@ html[data-motion=reduced] .jf--footer .jf__giant--b{opacity:1;transform:translat
  .jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot,.jf__cols,.jf__foot){opacity:1;translate:none}
  .jf--footer .jf__giant--b{opacity:1;transform:translateX(-50%)}
 }
+
+/* A compact, real scroll runway: the scene remains on screen while the
+   independent reveals advance. The final credit completes at the page end. */
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .jf--footer{--footer-runway:82svh;height:calc(var(--footer-stage-height,100svh) + var(--footer-runway))}
+ html:not([data-motion=reduced]) .jf--footer .jf__stage{position:sticky;top:min(0px,calc(100svh - var(--footer-stage-height,100svh)));height:auto;min-height:100svh;overflow:visible}
+ @media(max-width:860px){html:not([data-motion=reduced]) .jf--footer{--footer-runway:68svh}}
+}
+.jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot){translate:0 calc((1 - var(--beat))*25px)}
+.jf--footer .jf__giant--b{transform:translate3d(-50%,calc((1 - var(--foot-giant,0))*9svh),0)}
+.jf--footer .jf-b .jf__cols{translate:0 calc((1 - var(--beat))*23px)}
+.jf--footer .jf-b .jf__foot{translate:0 calc((1 - var(--beat))*12px)}
+html[data-motion=reduced] .jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot,.jf__cols,.jf__foot){translate:none}
+@media(prefers-reduced-motion:reduce){.jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot,.jf__cols,.jf__foot){translate:none}.jf--footer .jf__giant--b{transform:translateX(-50%)}}

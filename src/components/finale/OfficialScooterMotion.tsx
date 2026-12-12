@@ -29,9 +29,10 @@ export default function OfficialScooterMotion(){
     // The scooter starts only when the FAQ enters the viewport. Its position and
     // partial turn are derived from scroll, never from accumulated scroll deltas.
     const entry=smooth((h*.82-q.top)/(h*.60));
-    const footerProgress=clamp((h-f.top)/Math.max(1,f.height));
+    const footerStart=h*.30,footerEnd=h-f.height;
+    const footerProgress=clamp((footerStart-f.top)/Math.max(1,footerStart-footerEnd));
     // Arrive before the links reveal, using the same footer-relative clock.
-    const approach=smooth((footerProgress-.08)/.48);
+    const approach=smooth((footerProgress-.04)/.50);
     const initialWidth=Math.min(w*(mobile ? .32 : .25),h*.42);
     const finalWidth=Math.min(w*(mobile ? .62 : .50),h*(mobile ? .46 : .80));
     const width=mix(initialWidth,finalWidth,approach);

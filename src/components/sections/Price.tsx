@@ -62,6 +62,14 @@ export default function Price(){
   el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerdown',move,{passive:true});el.addEventListener('pointerleave',leave);el.addEventListener('pointercancel',leave);el.addEventListener('pointerup',leave);
   return()=>{cancelAnimationFrame(frame);el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointercancel',leave);el.removeEventListener('pointerup',leave);reset();};
  },[]);
+ useEffect(()=>{
+  const el=ticket.current;if(!el)return;
+  let visible=false;
+  const sync=()=>{el.dataset.attention=String(visible&&!document.hidden);};
+  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.35;sync();},{threshold:[0,.35]});
+  io.observe(el);document.addEventListener('visibilitychange',sync);
+  return()=>{io.disconnect();document.removeEventListener('visibilitychange',sync);delete el.dataset.attention;};
+ },[]);
  const parts=m.price.from.split('{price}');
  return <section ref={section} id="preco" className="gj-section gj-price gj-price-cinema" data-tone="light" aria-labelledby="preco-title">
   <div ref={stage} className="gj-price__sticky"><div className="gj-price__grid">

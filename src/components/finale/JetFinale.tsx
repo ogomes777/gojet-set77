@@ -23,6 +23,8 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
     let raf = 0, visible = false;
     const a=el.querySelector<HTMLElement>('.jf-a'), b=el.querySelector<HTMLElement>('.jf-b');
     const columns=b?.querySelector<HTMLElement>('.jf__cols'), credits=b?.querySelector<HTMLElement>('.jf__foot');
+    const stage=el.querySelector<HTMLElement>('.jf__stage');
+    const measure=()=>{if(!contact&&stage){const height=Math.ceil(stage.offsetHeight);if(height>0)el.style.setProperty('--footer-stage-height',height+'px');}};
     const tick = (now: number) => {
       raf = 0;
       void now;
@@ -40,11 +42,12 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
       set('--copy-a', reduced() ? 1 : smooth(.08,.24,p));
       if(a) a.style.visibility=Number(el.style.getPropertyValue('--copy-a'))<.02?'hidden':'';
       if(b){
-        // The four beats share the real footer height. At the end of the page
-        // local=1, with no additional empty scroll runway.
-        const q=reduced()?1:local;
-        const lead=smooth(.04,.24,q), giant=smooth(.26,.46,q);
-        const links=smooth(.58,.78,q), legal=smooth(.80,.97,q);
+        // Use actual available document travel, not viewport intersection.
+        // The compact sticky runway gives each beat its own scroll interval.
+        const start=vh*.30, end=vh-r.height;
+        const q=reduced()?1:clamp((start-r.top)/Math.max(1,start-end));
+        const lead=smooth(.01,.22,q), giant=smooth(.27,.44,q);
+        const links=smooth(.58,.77,q), legal=smooth(.82,.99,q);
         set('--foot-lead',lead);set('--foot-giant',giant);set('--foot-links',links);set('--foot-legal',legal);
         set('--scene-light',smooth(.02,.34,q));
         b.style.visibility='';
@@ -57,14 +60,17 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
     const start = () => { if (visible && !document.hidden && !raf) { raf = requestAnimationFrame(tick); } };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else { cancelAnimationFrame(raf); raf = 0; if(b)b.dataset.live='false'; } }, { rootMargin: '10% 0px' });
     io.observe(el);
-    const motionChange = () => tick(performance.now());
+    const motionChange = () => {measure();tick(performance.now());};
     reducedMq.addEventListener('change', motionChange);
     const observer = new MutationObserver(motionChange); observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
     const visibility=()=>{if(document.hidden){if(b)b.dataset.live='false';}else start();};
     document.addEventListener('visibilitychange', visibility);
     addEventListener('scroll', start, { passive: true }); addEventListener('resize', start);
+    measure();
+    const ro=new ResizeObserver(()=>{measure();start();});if(stage&&!contact)ro.observe(stage);
+    const onResize=()=>{measure();start();};addEventListener('resize',onResize);
     tick(performance.now());
-    return () => { observer.disconnect(); reducedMq.removeEventListener('change', motionChange); io.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', visibility); removeEventListener('scroll', start); removeEventListener('resize', start); };
+    return () => { ro.disconnect();removeEventListener('resize',onResize);observer.disconnect(); reducedMq.removeEventListener('change', motionChange); io.disconnect(); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', visibility); removeEventListener('scroll', start); removeEventListener('resize', start); };
   }, [contact]);
 
   useEffect(() => {

@@ -880,3 +880,22 @@ html[data-motion=reduced] .gj-price-cinema{height:auto;padding:90px var(--gutter
 html[data-motion=reduced] .gj-price-cinema .gj-price__sticky{position:relative;height:auto;padding:0}
 html[data-motion=reduced] .gj-price-cinema .gj-ticket{transform:none!important}
 @media(prefers-reduced-motion:reduce){.gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}.gj-price-cinema .gj-price__sticky{position:relative;height:auto;padding:0}.gj-price-cinema .gj-ticket{transform:none!important}}
+
+/* Brief invitation, then a long rest. Individual translate keeps hover
+   transforms and the ticket's original 3D pointer interaction independent. */
+.gj-ticket__copy[data-copy-state=idle]{animation:gj-ticket-nudge 4.8s ease-in-out infinite;animation-play-state:paused}
+.gj-ticket[data-attention=true] .gj-ticket__copy[data-copy-state=idle]:not(:hover,:focus-visible,:active){animation-play-state:running}
+@keyframes gj-ticket-nudge{
+ 0%,72%,90%,100%{translate:0 0}
+ 75%,81%{translate:-1.8px 0}
+ 78%,84%{translate:1.8px 0}
+ 87%{translate:-.6px 0}
+}
+.gj-ticket__verified svg{animation:gj-ticket-verified-breathe 2.7s ease-in-out infinite;animation-play-state:paused;transform-origin:center}
+.gj-ticket[data-attention=true] .gj-ticket__verified:not(:hover,:focus-visible,:active) svg{animation-play-state:running}
+@keyframes gj-ticket-verified-breathe{
+ 0%,100%{transform:scale(1);filter:drop-shadow(0 0 1px #4ca8ff35)}
+ 50%{transform:scale(1.10);filter:drop-shadow(0 0 5px #4ca8ffbb)}
+}
+html[data-motion=reduced] .gj-ticket__copy,html[data-motion=reduced] .gj-ticket__verified svg{animation:none!important;translate:none}
+@media(prefers-reduced-motion:reduce){.gj-ticket__copy,.gj-ticket__verified svg{animation:none!important;translate:none}}
