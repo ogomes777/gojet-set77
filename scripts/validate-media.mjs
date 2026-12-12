@@ -16,14 +16,14 @@ const EXPECT = {
   'public/first-ride/first-ride-bust-2160.mp4': { sha256: 'abc1d2c9eb1bef2ad4cb0ba07e1b77ee72ca838ac773c1746834be4bd7d58f94', w: 2160, h: 2160, fps: '24/1', dur: 3.792 },
   'public/first-ride/first-ride-bust-poster.webp': { sha256: 'f6de2702829479db446cb277e1863abe3287dbedcea80f70e929da4a3a292556', maxBytes: 60 * 1024 },
   'public/first-ride/first-ride-bust.json': { sha256: 'd54eb8c7ba45356d3762f292d4d2721ea4b90275ea009e6fcf435aafbba9ab8b' },
-  'public/first-ride/rule-01-age-800.webp': { sha256: '6c22971f323e009d6e25ba791f95e55e29adf32ff414deae13a37007ed81e921', maxBytes: 80 * 1024 },
-  'public/first-ride/rule-01-age.webp': { sha256: 'f81cba75929373672eee509b95a3acd00254d66b26a44506abf2dd804808f351', maxBytes: 220 * 1024 },
-  'public/first-ride/rule-02-license-800.webp': { sha256: '6be08a77c8ca760d7e4887a647f6d2c44462bf38810e42bf02da4ba92c61e16d', maxBytes: 80 * 1024 },
-  'public/first-ride/rule-02-license.webp': { sha256: 'c8457ebd9d3254b4e1f1d98f99495a0517d024189355bcff80fa32007ad98b64', maxBytes: 220 * 1024 },
-  'public/first-ride/rule-03-speed-800.webp': { sha256: 'c4d2b4a0ba357640e48ee749f74427ac263d835d3a526e07bd0a374ff5aa5062', maxBytes: 80 * 1024 },
-  'public/first-ride/rule-03-speed.webp': { sha256: 'affb0c036c9638f641cced5b1e06655180737bbc7aeb5005807bb2835950a39e', maxBytes: 220 * 1024 },
-  'public/first-ride/rule-04-rider-800.webp': { sha256: 'e30ba805a2f4843dd05329ef11fa0728d45e5244402957cf80251511218525fd', maxBytes: 80 * 1024 },
-  'public/first-ride/rule-04-rider.webp': { sha256: '162af40e435b08b663741d23e704c6b5613a48dd57558260c4c74df7aa408219', maxBytes: 220 * 1024 },
+  'public/first-ride/rule-01-age-800.webp': { sha256: '99f4a517c3b95585f3f59591bcccc431a253c0315db82be648640ed82a5db160', maxBytes: 80 * 1024 },
+  'public/first-ride/rule-01-age.webp': { sha256: '508ac997df3856241d71663212454417dd09ed2e088c7f9a8d5eeda8817d7bf1', maxBytes: 220 * 1024 },
+  'public/first-ride/rule-02-license-800.webp': { sha256: 'b85a458c96b32dd0c3c41894f8cd2b837e44fc4c85344a16dfdf65379bfe9ecb', maxBytes: 80 * 1024 },
+  'public/first-ride/rule-02-license.webp': { sha256: '5953aa8f97c0be2fea02aaa9d3978f619762b9d9b7fe535dab2cebc9ff185976', maxBytes: 220 * 1024 },
+  'public/first-ride/rule-03-speed-800.webp': { sha256: 'f173a01faeb40c89966fdb42cb35e5955c0710406f19e676e6f5b0006a321d15', maxBytes: 80 * 1024 },
+  'public/first-ride/rule-03-speed.webp': { sha256: '3fbebd60efa2deb87f15d02724e55ed32711e9ef99a87cc277d88f0322042100', maxBytes: 220 * 1024 },
+  'public/first-ride/rule-04-rider-800.webp': { sha256: '6b81a3fa23674281b11704c712e089a0d448e3d6631e72c7fa9d201d743e9ab8', maxBytes: 80 * 1024 },
+  'public/first-ride/rule-04-rider.webp': { sha256: '90c7d6147db08d738e9e57fea2fe0b6dca652837de8dc64118b2137b1bbdd3b7', maxBytes: 220 * 1024 },
   'public/first-ride/rule-05-alcohol-800.webp': { sha256: '661601649e07f2ca89c28599747f6e6308814028745d9f0f4a642f8f5ce77a22', maxBytes: 80 * 1024 },
   'public/first-ride/rule-05-alcohol.webp': { sha256: '978254266bcec396e0d63182b93df39f1711885a8634c04e9fe58525f84e38b6', maxBytes: 220 * 1024 },
   'public/first-ride/rule-06-parking-800.webp': { sha256: '624b0b6baa37134cd6b6d4e7652fd0598deadfffc827dd42d35a1170623be63a', maxBytes: 80 * 1024 },
@@ -45,6 +45,23 @@ for (const [file, e] of Object.entries(EXPECT)) {
   }
   console.log(`${errs.length ? 'FALHA' : 'ok   '} ${file} ${(size / 1048576).toFixed(2)} MB${errs.length ? ' — ' + errs.join('; ') : ''}`);
   if (errs.length) fail++;
+}
+// Cenas em peças da Primeira corrida: cada peça listada existe, bate com os bytes do manifesto e a cena cabe no orçamento.
+{
+  const parts = JSON.parse(readFileSync('public/first-ride/parts/rule-parts.json', 'utf8'));
+  for (const [scene, d] of Object.entries(parts)) {
+    let big = 0, small = 0; const errs = [];
+    for (const q of [...d.parts, d.ground].filter(Boolean)) {
+      for (const [url, bytes] of [[q.file, q.bytes], [q.file800, q.bytes800]]) {
+        const f = 'public' + url; let size = -1; try { size = statSync(f).size; } catch {}
+        if (size !== bytes) errs.push(`${url} ${size < 0 ? 'ausente' : size + ' B ≠ ' + bytes}`);
+        if (url === q.file) big += size; else small += size;
+      }
+    }
+    if (big > 240000 || small > 90000) errs.push(`orçamento ${big}/${small} B`);
+    console.log(`${errs.length ? 'FALHA' : 'ok   '} parts/${scene} ${d.parts.length} peças + chão, ${(big / 1024).toFixed(0)}/${(small / 1024).toFixed(0)} KB${errs.length ? ' — ' + errs.join('; ') : ''}`);
+    if (errs.length) fail++;
+  }
 }
 if (!hasProbe) console.log('aviso: ffprobe ausente — FPS/duração não conferidos');
 process.exit(fail ? 1 : 0);

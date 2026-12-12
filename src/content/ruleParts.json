@@ -1,1 +1,415 @@
-{}
+{
+ "rule-01-age": {
+  "w": 1600,
+  "h": 1200,
+  "parts": [
+   {
+    "id": "1",
+    "file": "/first-ride/parts/rule-01-age--1.webp",
+    "file800": "/first-ride/parts/rule-01-age--1-800.webp",
+    "x": 424,
+    "y": 348,
+    "w": 200,
+    "h": 400,
+    "depth": 1,
+    "order": 1,
+    "bytes": 3370,
+    "bytes800": 1850
+   },
+   {
+    "id": "8",
+    "file": "/first-ride/parts/rule-01-age--8.webp",
+    "file800": "/first-ride/parts/rule-01-age--8-800.webp",
+    "x": 618,
+    "y": 336,
+    "w": 312,
+    "h": 436,
+    "depth": 0.4536,
+    "order": 2,
+    "bytes": 12604,
+    "bytes800": 5922
+   },
+   {
+    "id": "+",
+    "file": "/first-ride/parts/rule-01-age--plus.webp",
+    "file800": "/first-ride/parts/rule-01-age--plus-800.webp",
+    "x": 914,
+    "y": 418,
+    "w": 308,
+    "h": 294,
+    "depth": 0,
+    "order": 3,
+    "bytes": 3446,
+    "bytes800": 1838
+   }
+  ],
+  "ground": {
+   "id": "ground",
+   "file": "/first-ride/parts/rule-01-age--ground.webp",
+   "file800": "/first-ride/parts/rule-01-age--ground-800.webp",
+   "x": 372,
+   "y": 740,
+   "w": 932,
+   "h": 114,
+   "depth": 1,
+   "order": 0,
+   "bytes": 8232,
+   "bytes800": 3070
+  }
+ },
+ "rule-02-license": {
+  "w": 1600,
+  "h": 1200,
+  "parts": [
+   {
+    "id": "slab",
+    "file": "/first-ride/parts/rule-02-license--slab.webp",
+    "file800": "/first-ride/parts/rule-02-license--slab-800.webp",
+    "x": 446,
+    "y": 280,
+    "w": 738,
+    "h": 626,
+    "depth": 0.8253,
+    "order": 1,
+    "bytes": 34838,
+    "bytes800": 16076
+   },
+   {
+    "id": "photo",
+    "file": "/first-ride/parts/rule-02-license--photo.webp",
+    "file800": "/first-ride/parts/rule-02-license--photo-800.webp",
+    "x": 534,
+    "y": 414,
+    "w": 258,
+    "h": 338,
+    "depth": 0,
+    "order": 2,
+    "bytes": 5082,
+    "bytes800": 2470
+   },
+   {
+    "id": "bar-1",
+    "file": "/first-ride/parts/rule-02-license--bar-1.webp",
+    "file800": "/first-ride/parts/rule-02-license--bar-1-800.webp",
+    "x": 786,
+    "y": 426,
+    "w": 228,
+    "h": 46,
+    "depth": 1,
+    "order": 3,
+    "bytes": 1772,
+    "bytes800": 1032
+   },
+   {
+    "id": "bar-2",
+    "file": "/first-ride/parts/rule-02-license--bar-2.webp",
+    "file800": "/first-ride/parts/rule-02-license--bar-2-800.webp",
+    "x": 794,
+    "y": 490,
+    "w": 174,
+    "h": 42,
+    "depth": 0.8549,
+    "order": 4,
+    "bytes": 1206,
+    "bytes800": 718
+   },
+   {
+    "id": "bar-3",
+    "file": "/first-ride/parts/rule-02-license--bar-3.webp",
+    "file800": "/first-ride/parts/rule-02-license--bar-3-800.webp",
+    "x": 800,
+    "y": 532,
+    "w": 204,
+    "h": 48,
+    "depth": 0.9259,
+    "order": 5,
+    "bytes": 1364,
+    "bytes800": 832
+   }
+  ],
+  "ground": {
+   "id": "ground",
+   "file": "/first-ride/parts/rule-02-license--ground.webp",
+   "file800": "/first-ride/parts/rule-02-license--ground-800.webp",
+   "x": 390,
+   "y": 256,
+   "w": 706,
+   "h": 790,
+   "depth": 1,
+   "order": 0,
+   "bytes": 13018,
+   "bytes800": 4996
+  }
+ },
+ "rule-03-speed": {
+  "w": 1600,
+  "h": 1200,
+  "parts": [
+   {
+    "id": "scooter",
+    "file": "/first-ride/parts/rule-03-speed--scooter.webp",
+    "file800": "/first-ride/parts/rule-03-speed--scooter-800.webp",
+    "x": 434,
+    "y": 658,
+    "w": 894,
+    "h": 540,
+    "depth": 1,
+    "order": 1,
+    "bytes": 19948,
+    "bytes800": 9354
+   },
+   {
+    "id": "panel",
+    "file": "/first-ride/parts/rule-03-speed--panel.webp",
+    "file800": "/first-ride/parts/rule-03-speed--panel-800.webp",
+    "x": 436,
+    "y": 100,
+    "w": 804,
+    "h": 538,
+    "depth": 0.0978,
+    "order": 2,
+    "bytes": 25322,
+    "bytes800": 13672
+   },
+   {
+    "id": "20",
+    "file": "/first-ride/parts/rule-03-speed--20.webp",
+    "file800": "/first-ride/parts/rule-03-speed--20-800.webp",
+    "x": 626,
+    "y": 168,
+    "w": 442,
+    "h": 298,
+    "depth": 0.1027,
+    "order": 3,
+    "bytes": 9834,
+    "bytes800": 5730
+   },
+   {
+    "id": "km/h",
+    "file": "/first-ride/parts/rule-03-speed--kmh.webp",
+    "file800": "/first-ride/parts/rule-03-speed--kmh-800.webp",
+    "x": 752,
+    "y": 482,
+    "w": 192,
+    "h": 78,
+    "depth": 0,
+    "order": 4,
+    "bytes": 2922,
+    "bytes800": 1694
+   }
+  ],
+  "ground": {
+   "id": "ground",
+   "file": "/first-ride/parts/rule-03-speed--ground.webp",
+   "file800": "/first-ride/parts/rule-03-speed--ground-800.webp",
+   "x": 628,
+   "y": 84,
+   "w": 458,
+   "h": 66,
+   "depth": 1,
+   "order": 0,
+   "bytes": 1678,
+   "bytes800": 914
+  }
+ },
+ "rule-04-rider": {
+  "w": 1600,
+  "h": 1200,
+  "parts": [
+   {
+    "id": "scooter",
+    "file": "/first-ride/parts/rule-04-rider--scooter.webp",
+    "file800": "/first-ride/parts/rule-04-rider--scooter-800.webp",
+    "x": 710,
+    "y": 430,
+    "w": 356,
+    "h": 658,
+    "depth": 0,
+    "order": 1,
+    "bytes": 19558,
+    "bytes800": 8814
+   },
+   {
+    "id": "mannequin",
+    "file": "/first-ride/parts/rule-04-rider--mannequin.webp",
+    "file800": "/first-ride/parts/rule-04-rider--mannequin-800.webp",
+    "x": 552,
+    "y": 174,
+    "w": 254,
+    "h": 822,
+    "depth": 1,
+    "order": 2,
+    "bytes": 19962,
+    "bytes800": 9852
+   }
+  ],
+  "ground": {
+   "id": "ground",
+   "file": "/first-ride/parts/rule-04-rider--ground.webp",
+   "file800": "/first-ride/parts/rule-04-rider--ground-800.webp",
+   "x": 506,
+   "y": 916,
+   "w": 598,
+   "h": 282,
+   "depth": 1,
+   "order": 0,
+   "bytes": 25760,
+   "bytes800": 9742
+  }
+ },
+ "rule-05-alcohol": {
+  "w": 1600,
+  "h": 1200,
+  "parts": [
+   {
+    "id": "plinth",
+    "file": "/first-ride/parts/rule-05-alcohol--plinth.webp",
+    "file800": "/first-ride/parts/rule-05-alcohol--plinth-800.webp",
+    "x": 248,
+    "y": 666,
+    "w": 206,
+    "h": 240,
+    "depth": 1,
+    "order": 1,
+    "bytes": 2734,
+    "bytes800": 1568
+   },
+   {
+    "id": "tumbler",
+    "file": "/first-ride/parts/rule-05-alcohol--tumbler.webp",
+    "file800": "/first-ride/parts/rule-05-alcohol--tumbler-800.webp",
+    "x": 262,
+    "y": 518,
+    "w": 162,
+    "h": 192,
+    "depth": 0.4542,
+    "order": 2,
+    "bytes": 8884,
+    "bytes800": 3566
+   },
+   {
+    "id": "light-line",
+    "file": "/first-ride/parts/rule-05-alcohol--light-line.webp",
+    "file800": "/first-ride/parts/rule-05-alcohol--light-line-800.webp",
+    "x": 596,
+    "y": 0,
+    "w": 116,
+    "h": 870,
+    "depth": 0,
+    "order": 3,
+    "bytes": 8802,
+    "bytes800": 3190
+   },
+   {
+    "id": "scooter",
+    "file": "/first-ride/parts/rule-05-alcohol--scooter.webp",
+    "file800": "/first-ride/parts/rule-05-alcohol--scooter-800.webp",
+    "x": 926,
+    "y": 312,
+    "w": 468,
+    "h": 584,
+    "depth": 0.5471,
+    "order": 4,
+    "bytes": 17926,
+    "bytes800": 8502
+   }
+  ],
+  "ground": {
+   "id": "ground",
+   "file": "/first-ride/parts/rule-05-alcohol--ground.webp",
+   "file800": "/first-ride/parts/rule-05-alcohol--ground-800.webp",
+   "x": 188,
+   "y": 132,
+   "w": 1258,
+   "h": 1006,
+   "depth": 1,
+   "order": 0,
+   "bytes": 49846,
+   "bytes800": 17166
+  }
+ },
+ "rule-06-parking": {
+  "w": 1600,
+  "h": 1200,
+  "parts": [
+   {
+    "id": "zone",
+    "file": "/first-ride/parts/rule-06-parking--zone.webp",
+    "file800": "/first-ride/parts/rule-06-parking--zone-800.webp",
+    "x": 262,
+    "y": 528,
+    "w": 1102,
+    "h": 372,
+    "depth": 0.9818,
+    "order": 1,
+    "bytes": 8954,
+    "bytes800": 4598
+   },
+   {
+    "id": "E",
+    "file": "/first-ride/parts/rule-06-parking--E.webp",
+    "file800": "/first-ride/parts/rule-06-parking--E-800.webp",
+    "x": 498,
+    "y": 604,
+    "w": 166,
+    "h": 156,
+    "depth": 1,
+    "order": 2,
+    "bytes": 2294,
+    "bytes800": 1344
+   },
+   {
+    "id": "scooter",
+    "file": "/first-ride/parts/rule-06-parking--scooter.webp",
+    "file800": "/first-ride/parts/rule-06-parking--scooter-800.webp",
+    "x": 750,
+    "y": 376,
+    "w": 356,
+    "h": 354,
+    "depth": 0.9185,
+    "order": 3,
+    "bytes": 10254,
+    "bytes800": 4776
+   },
+   {
+    "id": "phone",
+    "file": "/first-ride/parts/rule-06-parking--phone.webp",
+    "file800": "/first-ride/parts/rule-06-parking--phone-800.webp",
+    "x": 174,
+    "y": 236,
+    "w": 1264,
+    "h": 624,
+    "depth": 0,
+    "order": 4,
+    "bytes": 48536,
+    "bytes800": 20566
+   },
+   {
+    "id": "brackets",
+    "file": "/first-ride/parts/rule-06-parking--brackets.webp",
+    "file800": "/first-ride/parts/rule-06-parking--brackets-800.webp",
+    "x": 718,
+    "y": 314,
+    "w": 456,
+    "h": 482,
+    "depth": 0.0004,
+    "order": 5,
+    "bytes": 3340,
+    "bytes800": 2012
+   }
+  ],
+  "ground": {
+   "id": "ground",
+   "file": "/first-ride/parts/rule-06-parking--ground.webp",
+   "file800": "/first-ride/parts/rule-06-parking--ground-800.webp",
+   "x": 190,
+   "y": 228,
+   "w": 1246,
+   "h": 758,
+   "depth": 1,
+   "order": 0,
+   "bytes": 9170,
+   "bytes800": 3976
+  }
+ }
+}

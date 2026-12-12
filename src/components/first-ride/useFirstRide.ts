@@ -299,7 +299,8 @@ export function useFirstRide(refs: Refs) {
           const built = A >= 0.999;
           if (sc.built !== built) { sc.built = built; sc.art?.toggleAttribute('data-built', built); if (built) for (const pc of sc.pieces) pc.last = ''; }
           if (!built) for (const pc of sc.pieces) {
-            const a = clamp((A - pc.from) / (pc.ground ? 0.45 : 0.5)), e = 1 - (1 - a) ** 3, r = 1 - e;
+            // acelera e encaixa (ímã): quase nada de tempo meio alinhado ao lado do próprio encaixe
+            const a = clamp((A - pc.from) / (pc.ground ? 0.45 : 0.5)), e = a * a, r = 1 - e;
             const key = pc.ground ? a.toFixed(3) : e.toFixed(4);
             if (key === pc.last) continue;
             pc.last = key;

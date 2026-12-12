@@ -12,3 +12,5 @@ src/app/fonts/
 
 # baixados e conferidos por scripts/copy-official-footer-asset.mjs a cada build
 public/product/jet-official-motion-*
+# gerado por scripts/first-ride/rules/mannequin.py (ver README)
+scripts/first-ride/rules/mannequin.glb
