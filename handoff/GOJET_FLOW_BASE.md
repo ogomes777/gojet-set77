@@ -13,19 +13,20 @@ O jogo da branch `set77/gojet-flow-mvp` foi integrado à landing do commit `367a
 | Entrada | Botão Entre no Flow na inspeção 3D do patinete. /play abre o circuito |
 | Tipografia | Inter e Barlow Condensed no jogo. O acesso segue a tipografia da landing |
 | Patinete | Mesmo /product/jet-rig.glb; rodas giram nos pivôs e descanso fica recolhido |
-| Riders | Lia, Kai e Ravi originais, procedurais, com capacete e detalhes visuais distintos |
+| Riders | Lia, Kai e Ravi com postura articulada. Joelhos, cotovelos e torso acompanham curvas, saltos e aterrissagens |
 | Personalização | Escolha de rider, seis cores de roupa e cinco tons de pele |
-| Corrida | Três faixas, aceleração gradual até 20 km/h, troca interpolada de faixa |
-| Ações | Esquerda/direita, salto, abaixar; colisão, invulnerabilidade breve e perda de ritmo |
+| Corrida | Três faixas mais largas. A velocidade arcade cresce com distância e pontuação até 92 km/h antes do nitro |
+| Ações | Troca de faixa, salto alto e agachamento. Comando de abaixar durante o salto antecipa a descida |
 | Mobile | Gestos por Pointer Events e botões grandes; sem joystick obrigatório |
 | Desktop | WASD, setas, espaço, P/Escape; controles visuais também acionáveis |
-| Cidade | Trechos urbanos repetidos sem esgotar o mapa, prédios instanciados, árvores e placas |
-| Progressão | Novos distritos a cada 250 m; paleta dia/pôr do sol/noite a cada 500 m |
-| Objetos | Moedas, baterias, ímã de oito segundos, barreiras baixas, portais e vans |
-| Pressão | Onda estática abstrata se aproxima nas batidas e recua com bom desempenho |
+| Cidade | Asfalto com textura, árvores, fachadas, vitrines e postes. Ciclo contínuo de amanhecer, dia, pôr do sol e noite com iluminação gradual |
+| Progressão | Nível e ritmo crescem com metros e pontos. O motor mantém uma rota atravessável em cada encontro |
+| Trânsito | Carros baixos, motos e caminhões de frente. Vans seguem no sentido da corrida. Portais pedem agachamento; carros baixos podem ser saltados |
+| Poderes | Nitro acelera e protege. Impulso aéreo abre moedas no céu. Bateria recarrega e concede escudo. Ímã atrai moedas |
+| Pressão | Drone de perseguição fica visível atrás do piloto e se aproxima com colisões. Nitro e manobras limpas ajudam a abrir distância |
 | Pausa | Botão, teclado, perda de foco ou aba oculta; relógio da simulação também para |
 | Perfil | Apelido, aparência, melhor marca, moedas e últimas dez partidas no navegador |
-| Ranking | Banco persistente, classificação global, últimos sete dias e desafio diário |
+| Ranking | Classificações por versão da corrida. A aba Circuito original dá acesso aos recordes antigos e o servidor ainda valida tickets v1 |
 | Desafio diário | Mesma seed para todos; reinício à meia-noite UTC, separado do rolê comum |
 | Resultado | Pontos, metros, moedas, batidas, sequência, conquistas e compartilhamento |
 | Falha de rede | Treino local identificado; resultados locais não se passam por ranking |
@@ -39,7 +40,10 @@ Os riders têm os mesmos atributos e hitbox. Escolher um personagem não dá van
 | Arquivo | Responsabilidade |
 |---|---|
 | src/game/engine.ts | Regras determinísticas, geração, física arcade, colisão, pontuação e replay |
-| src/game/scene.ts | Cidade e personagens Three.js, modelo GLB, câmera, iluminação e descarte |
+| src/game/engine-v1.ts | Simulador congelado para validar tickets emitidos pelo circuito original |
+| src/game/scene.ts | Câmera, personagens Three.js, modelo GLB, rastro, drone e cenário em movimento |
+| src/game/city.ts | Geração visual das ruas e ciclo de iluminação |
+| src/game/traffic.ts | Geometria procedural, materiais e reuso de modelos de trânsito |
 | src/game/riders.ts | Catálogo original e aparência |
 | src/game/profile.ts | Persistência local e histórico |
 | src/game/copy.ts | Textos do jogo; PT/EN completos, núcleo de controles em mais sete idiomas |

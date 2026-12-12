@@ -122,3 +122,48 @@
 @media(max-height:500px) and (orientation:landscape){.flow-hud{inset:74px 18px auto;grid-template-columns:1fr 140px;gap:5px}.flow-hud__score strong{font-size:26px}.flow-district{display:none}.flow-controls{width:300px;left:auto;right:20px;transform:none;bottom:23px}.flow-controls button{height:50px}.flow-tutorial{bottom:26px;left:18px;transform:none;max-width:40%;font-size:9px}.flow-virtual{left:18px;transform:none;bottom:8px}.flow-modal{max-height:none}.flow-cover{display:block}.flow-modal{margin:auto}.flow-lobby{display:grid;grid-template-columns:1fr 340px;gap:20px}.flow-lobby__intro{align-self:start}.flow-lobby h1{font-size:60px}}
 
 .flow-quick-controls{margin:12px 0 0;text-align:center;font-size:8px;color:#647982;line-height:1.6}.flow-quick-controls span{margin-inline:5px;color:#adbebf}
+.flow-speed-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 48%, transparent 52%, #48daf731 86%, #80eff0b3);
+  transition: opacity 220ms ease;
+}
+.flow-game[data-flight="true"] .flow-speed-vignette {
+  opacity: .53;
+  background: radial-gradient(ellipse at 50% 48%, transparent 46%, #b779ef35 84%, #c185f59c);
+}
+.flow-game[data-boost="true"] .flow-speed-vignette { opacity: .72; }
+.flow-game[data-drone-close="true"] .flow-speed-vignette {
+  opacity: .76;
+  background: radial-gradient(ellipse at 50% 48%, transparent 50%, #e54f5738 86%, #ff5d5d99);
+}
+.flow-hud .flow-meter--static label {
+  font-size: clamp(8px, 2.15vw, 10px);
+}
+.flow-powers {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: -11px;
+}
+.flow-powers span {
+  background: #152f42e3;
+  border: 1px solid var(--flow-effect, #ffd48d);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 11px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.flow-powers b { color: var(--flow-effect, #ffd48d); margin-inline-start: 3px; }
+.flow-powers span[data-power="nitro"] { --flow-effect: #75e8ff; }
+.flow-powers span[data-power="flight"] { --flow-effect: #e9adff; }
+.flow-powers span[data-power="guard"] { --flow-effect: #b9f396; }
+@media (prefers-reduced-motion: reduce) {
+  .flow-speed-vignette { transition: none; }
+}

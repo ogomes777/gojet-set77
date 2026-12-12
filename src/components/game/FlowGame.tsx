@@ -1,7 +1,7 @@
 'use client';
 import { useEffect,useRef,useState } from 'react';
 import Link from 'next/link';
-import { FlowEngine,DT,HZ,type Action,type State } from '@/game/engine';
+import { FlowEngine,DT,RULESET,type Action,type State } from '@/game/engine';
 import { RIDERS,OUTFITS,SKINS,type Look } from '@/game/riders';
 import { loadProfile,saveProfile,type Profile } from '@/game/profile';
 import { gameCopy } from '@/game/copy';
@@ -21,15 +21,17 @@ export default function FlowGame(){
   const [phase,setPhase]=useState<Phase>('loading'),phaseRef=useRef<Phase>('loading');
   const [profile,setProfile]=useState<Profile>(initialProfile),profileRef=useRef(profile);
   const [mode,setMode]=useState<Mode>('flow'),[tab,setTab]=useState<'ride'|'rank'>('ride');
-  const [hud,setHud]=useState<State>(()=>({...new FlowEngine(777).state}));
+  const [initialEngine]=useState(()=>new FlowEngine(777));
+  const [hud,setHud]=useState<State>(()=>({...initialEngine.state}));
   const [error,setError]=useState(''),[rankStatus,setRankStatus]=useState<'loading'|'ready'|'offline'>('loading');
   const [entries,setEntries]=useState<Entry[]>([]),[period,setPeriod]=useState<'all'|'week'>('all');
+  const [rankVersion,setRankVersion]=useState(RULESET),rankRequest=useRef(0);
   const [ranked,setRanked]=useState(false),[starting,setStarting]=useState(false);
   const [publish,setPublish]=useState<'idle'|'sending'|'accepted'|'failed'>('idle');
   const [shareText,setShareText]=useState(''),[newBest,setNewBest]=useState(false);
   const [muted,setMuted]=useState(true),[light,setLight]=useState(false),[help,setHelp]=useState(false);
   const sceneHost=useRef<HTMLDivElement>(null),sceneRef=useRef<FlowScene|null>(null);
-  const engine=useRef(new FlowEngine(777)),session=useRef<Session|null>(null);
+  const engine=useRef(initialEngine),session=useRef<Session|null>(null);
   const pointer=useRef<{x:number;y:number;id:number}|null>(null);
   const raf=useRef(0),mutedRef=useRef(true),audio=useRef<AudioContext|null>(null);
   const finishRef=useRef<()=>void>(()=>{}),lookRef=useRef<Look>(profile.look);
@@ -38,23 +40,25 @@ export default function FlowGame(){
   profileRef.current=profile;lookRef.current=profile.look;mutedRef.current=muted;modeRef.current=mode;mRef.current=m;
   const transition=(next:Phase)=>{phaseRef.current=next;setPhase(next);};
   const writeProfile=(next:Profile)=>{profileRef.current=next;lookRef.current=next.look;setProfile(next);saveProfile(next);};
-  const sound=(kind:'coin'|'hit'|'battery'|'magnet')=>{
+  const sound=(kind:string)=>{
     if(mutedRef.current||!audio.current)return;
     const a=audio.current;if(a.state==='suspended')void a.resume();
     const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);
-    const freq=kind==='hit'?95:kind==='coin'?780:1120;
-    o.type=kind==='hit'?'triangle':'sine';o.frequency.setValueAtTime(freq,a.currentTime);
-    o.frequency.exponentialRampToValueAtTime(freq*(kind==='hit'?.5:1.45),a.currentTime+.09);
-    g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);
+    const freq=kind==='hit'?95:kind==='coin'?780:kind==='nitro'?245:kind==='lift'?370:kind==='duck'?140:kind==='jump'?280:1120;
+    o.type=['hit','nitro','duck'].includes(kind)?'triangle':'sine';o.frequency.setValueAtTime(freq,a.currentTime);
+    o.frequency.exponentialRampToValueAtTime(freq*(['hit','duck'].includes(kind)?.51:kind==='nitro'?2.8:1.45),a.currentTime+.09);
+    g.gain.setValueAtTime(kind==='jump'||kind==='duck'?.021:.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);
     o.start();o.stop(a.currentTime+.13);
   };
-  const getRanking=async(selectedMode:Mode=modeRef.current,selectedPeriod=period)=>{
+  const getRanking=async(selectedMode:Mode=modeRef.current,selectedPeriod=period,selectedVersion=rankVersion)=>{
+    const id=++rankRequest.current;
     setRankStatus('loading');
     try{
-      const r=await fetch('/api/game/leaderboard?mode='+selectedMode+'&period='+selectedPeriod,{cache:'no-store'});
+      const r=await fetch('/api/game/leaderboard?mode='+selectedMode+'&period='+selectedPeriod+'&version='+selectedVersion,{cache:'no-store'});
       const data=await r.json();if(!r.ok||!data.available)throw new Error();
+      if(id!==rankRequest.current)return;
       setEntries(data.entries);setRankStatus('ready');
-    }catch{setRankStatus('offline');setEntries([]);}
+    }catch{if(id===rankRequest.current){setRankStatus('offline');setEntries([]);}}
   };
   const submit=async()=>{
     if(!scorePayload.current)return;
@@ -92,7 +96,7 @@ export default function FlowGame(){
             acc+=delta;
             while(acc>=DT){
               engine.current.step();acc-=DT;
-              for(const event of engine.current.events)if(['coin','hit','battery','magnet'].includes(event.type))sound(event.type as 'coin'|'hit'|'battery'|'magnet');
+              for(const event of engine.current.events)if(event.type!=='clear'&&event.type!=='end')sound(event.type);
               if(engine.current.state.over){acc=0;finishRef.current();break;}
             }
             hudTimer+=delta;if(hudTimer>.09){setHud({...engine.current.state});hudTimer=0;}
@@ -111,7 +115,7 @@ export default function FlowGame(){
     return()=>{cancelled=true;cancelAnimationFrame(raf.current);scene?.dispose();sceneRef.current=null;document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',pause);};
   // The renderer is recreated only for an explicit quality change.
   },[light]);
-  useEffect(()=>{void getRanking(mode,period);},[mode,period]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{void getRanking(mode,period,rankVersion);},[mode,period,rankVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{
     const keys:Record<string,Action>={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'jump',w:'jump',W:'jump',' ':'jump',ArrowDown:'duck',s:'duck',S:'duck'};
     const key=(e:KeyboardEvent)=>{
@@ -131,8 +135,9 @@ export default function FlowGame(){
     setError('');setStarting(true);setPublish('idle');setShareText('');scorePayload.current=null;
     if(!muted&&!audio.current){try{audio.current=new AudioContext();}catch{}}
     try{
-      const r=await fetch('/api/game/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode}),signal:AbortSignal.timeout(8000)});
+      const r=await fetch('/api/game/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,version:RULESET}),signal:AbortSignal.timeout(8000)});
       if(!r.ok)throw new Error();const data:Session=await r.json();
+      if(data.version!==RULESET)throw new Error('Game version mismatch');
       session.current=data;engine.current=new FlowEngine(data.seed);setRanked(true);
     }catch{
       session.current=null;
@@ -143,6 +148,14 @@ export default function FlowGame(){
     setHud({...engine.current.state});setStarting(false);setHelp(false);transition('playing');
   };
   const action=(a:Action)=>{if(phaseRef.current==='playing')engine.current.dispatch(a);};
+  const swipe=(e:React.PointerEvent<HTMLDivElement>)=>{
+    const p=pointer.current;
+    if(!p||p.id!==e.pointerId)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<(e.pointerType==='touch'?19:24))return;
+    pointer.current=null;
+    action(Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'jump':'duck');
+  };
   const share=async()=>{
     const s=engine.current.state;
     const text='GOJET FLOW · '+number(s.score)+' pts · '+number(s.distance)+' m · '+s.coins+' moedas. Bora superar meu rolê?';
@@ -155,15 +168,12 @@ export default function FlowGame(){
   const outfit=(look:Look)=>writeProfile({...profileRef.current,look});
   const active=phase==='playing'||phase==='paused';
   const achievements=[hud.distance>=100?m.first:null,hud.coins>=50?m.collector:null,hud.distance>=250&&hud.hits===0?m.clean:null,hud.distance>=1000?m.kilometre:null].filter(Boolean);
-  return <main className="flow-game" data-phase={phase}>
+  return <main className="flow-game" data-phase={phase} data-boost={active&&hud.nitro>0} data-flight={active&&hud.flight>0} data-drone-close={active&&hud.pressure>.79}>
     <div ref={sceneHost} className="flow-game__scene" onPointerDown={e=>{
-      if(phaseRef.current!=='playing')return;
+      if(phaseRef.current!=='playing'||!e.isPrimary)return;
       pointer.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);
-    }} onPointerUp={e=>{
-      const p=pointer.current;pointer.current=null;if(!p||p.id!==e.pointerId)return;
-      const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
-      action(Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'jump':'duck');
-    }} onPointerCancel={()=>{pointer.current=null;}}/>
+    }} onPointerMove={swipe} onPointerUp={e=>{swipe(e);pointer.current=null;}} onPointerCancel={()=>{pointer.current=null;}}/>
+    {active&&<div className="flow-speed-vignette" aria-hidden="true"/>}
     <header className="flow-game__header">
       <Link href="/#entre-no-flow" className="flow-game__brand" aria-label={m.back}>GO<span>JET</span><b>FLOW</b></Link>
       <div className="flow-game__header-actions">
@@ -182,7 +192,12 @@ export default function FlowGame(){
         <div className="flow-meter flow-meter--static" data-danger={hud.pressure>.7}><label>{m.static}<b>{Math.round(hud.pressure*100)}%</b></label><meter min="0" max="1" value={hud.pressure}/></div>
       </div>
       <span className="flow-district">{m.level} {hud.level.toString().padStart(2,'0')}<b>{(hud.speed*3.6).toFixed(0)} <small>km/h</small></b></span>
-      {hud.magnet>0&&<span className="flow-power">{m.magnet} · {Math.ceil(hud.magnet)}s</span>}
+      {(hud.magnet>0||hud.nitro>0||hud.flight>0||hud.guard)&&<div className="flow-powers" aria-label={m.power}>
+        {hud.nitro>0&&<span data-power="nitro">{m.nitro} <b>{Math.ceil(hud.nitro)}s</b></span>}
+        {hud.flight>0&&<span data-power="flight">{m.flight} <b>{Math.ceil(hud.flight)}s</b></span>}
+        {hud.magnet>0&&<span data-power="magnet">{m.magnet} <b>{Math.ceil(hud.magnet)}s</b></span>}
+        {hud.guard&&<span data-power="guard">{m.guard}</span>}
+      </div>}
     </div>}
     {phase==='playing'&&<>
       {hud.distance<32&&<p className="flow-tutorial">{m.tutorial}</p>}
@@ -192,7 +207,7 @@ export default function FlowGame(){
     {(phase==='loading'||phase==='error')&&<section className="flow-cover flow-cover--loading" role="status"><span className="flow-eyebrow">GOJET FLOW</span><h1>{phase==='loading'?m.loading:m.webgl}</h1>{phase==='error'&&<button type="button" className="flow-button" onClick={()=>location.reload()}>{m.reload}</button>}<Link href="/#entre-no-flow">{m.back}</Link></section>}
     {phase==='lobby'&&<section className="flow-lobby">
       <div className="flow-lobby__intro"><span className="flow-eyebrow">GOJET FLOW / 01</span><h1>{m.title}</h1><p>{m.intro}</p>
-        <div className="flow-lobby__stats"><span><small>{m.personal}</small><b>{number(profile.best)}</b></span><span><small>{m.wallet}</small><b>◈ {number(profile.wallet)}</b></span><span><small>{m.runs}</small><b>{profile.runs}</b></span></div>
+        <div className="flow-lobby__stats"><span><small>{m.personal}</small><b>{number(profile.best)}</b>{!!profile.legacyBest&&<small>{m.legacy} · {number(profile.legacyBest)}</small>}</span><span><small>{m.wallet}</small><b>◈ {number(profile.wallet)}</b></span><span><small>{m.runs}</small><b>{profile.runs}</b></span></div>
         <div className="flow-callout"><i aria-hidden="true">↗</i><p>{m.noInstall}<small>{m.localNote}</small></p></div>
         <Link href="/#entre-no-flow" className="flow-back">← {m.back}</Link>
       </div>
@@ -215,6 +230,7 @@ export default function FlowGame(){
           {help&&<div className="flow-help"><p>{m.controls}</p><p>{m.keyboard}</p><p>{m.rules}</p><p>{lang==='pt'?'Cada sessão ranqueada dura até 20 minutos.':'Ranked sessions last up to 20 minutes.'}</p></div>}
           <p className="flow-note flow-note--reward">{m.reward}</p>
         </>:<div className="flow-ranking">
+          <div className="flow-ranking__filter"><button type="button" aria-pressed={rankVersion===RULESET} onClick={()=>setRankVersion(RULESET)}>{m.urban}</button><button type="button" aria-pressed={rankVersion===1} onClick={()=>setRankVersion(1)}>{m.legacy}</button></div>
           <div className="flow-modes"><button type="button" aria-pressed={mode==='flow'} onClick={()=>setMode('flow')}>{m.flow}</button><button type="button" aria-pressed={mode==='daily'} onClick={()=>setMode('daily')}>{m.daily}</button></div>
           {mode==='flow'&&<div className="flow-ranking__filter"><button type="button" aria-pressed={period==='all'} onClick={()=>setPeriod('all')}>{m.all}</button><button type="button" aria-pressed={period==='week'} onClick={()=>setPeriod('week')}>{m.week}</button></div>}
           {rankStatus==='loading'?<p role="status">…</p>:rankStatus==='offline'?<p role="status">{m.unavailable}</p>:entries.length===0?<p>{m.empty}</p>:<table><thead><tr><th>#</th><th>Rider</th><th>{m.score}</th></tr></thead><tbody>{entries.map(e=><tr key={e.rank} data-me={e.me}><td>{String(e.rank).padStart(2,'0')}</td><td>{e.name}{e.me?' · ★':''}<small>{number(e.distance)} m</small></td><td>{number(e.score)}</td></tr>)}</tbody></table>}

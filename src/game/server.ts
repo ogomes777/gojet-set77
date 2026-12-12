@@ -18,7 +18,7 @@ export function unseal<T>(token: string): T {
 export interface Ticket { id: string; player: string; seed: number; mode: 'flow'|'daily'; day: string; issued: number; version: number }
 export const randomSeed = () => randomBytes(4).readUInt32LE(0);
 export const challengeDay = () => new Date().toISOString().slice(0,10);
-export const dailySeed = (day:string) => createHash('sha256').update('GOJET-FLOW-'+RULESET+'-'+day).digest().readUInt32LE(0);
+export const dailySeed = (day:string, version=RULESET) => createHash('sha256').update('GOJET-FLOW-'+version+'-'+day).digest().readUInt32LE(0);
 export function sameOrigin(request:Request) {
   const origin=request.headers.get('origin');
   if(!origin)return false;
