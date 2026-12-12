@@ -63,6 +63,17 @@ export default function Previews(){
   window.addEventListener('keydown',key);
   return()=>window.removeEventListener('keydown',key);
  },[full]);
- useEffect(()=>{const el=section.current;if(!el)return;const io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setNear(true);io.disconnect();}},{rootMargin:'65% 0px'});io.observe(el);return()=>io.disconnect();},[]);
+ useEffect(()=>{
+  const el=section.current;if(!el)return;
+  let raf=0,visible=false;
+  const draw=()=>{raf=0;const r=el.getBoundingClientRect(),h=innerHeight;
+    const q=Math.max(0,Math.min(1,(h*.65-r.top)/Math.max(1,h*.65)));
+    el.style.setProperty('--preview-title-sweep',String(q));
+  };
+  const queue=()=>{if(visible&&!raf)raf=requestAnimationFrame(draw);};
+  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){setNear(true);queue();}else{cancelAnimationFrame(raf);raf=0;}},{rootMargin:'65% 0px'});
+  io.observe(el);window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);draw();
+  return()=>{io.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);};
+ },[]);
  return <section ref={section} id="previews" className="gj-previews-chapter" data-tone="light" aria-label={u[6]}><div ref={stage} className="gj-previews gj-previews--inline" data-full={full?'true':'false'}>{near?<World u={u}/>:<h2 className="gj-previews__placeholder">Previews</h2>}{full&&<a href="#ajuda" className="gj-previews__next" aria-label={nextLabel} title={nextLabel} onClick={e=>{e.preventDefault();advance();}}><svg viewBox="0 0 24 28" width="24" height="28" fill="none" aria-hidden="true"><path d="M12 4v18m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></a>}<button type="button" className="gj-previews__full" aria-label={full?closeFullLabel:fullLabel} title={full?closeFullLabel:fullLabel} aria-pressed={full} onClick={()=>void toggleFull()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d={full?'M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4':'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5'} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></section>;
 }

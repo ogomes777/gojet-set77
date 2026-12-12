@@ -297,3 +297,23 @@ html[data-theme=dark] .jf-b .jf-glow-loop{background-image:linear-gradient(100de
  .jf--footer .jf-b .jf__title{font-size:clamp(1.52rem,7.15vw,2.26rem)}
  .jf--footer .jf-b .jf__cols{margin-top:clamp(38px,7svh,68px)}
 }
+
+/* Four reversible beats, without reintroducing a long pinned footer. */
+.jf--footer .jf-b{opacity:1;transform:none}
+.jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot){--beat:var(--foot-lead,0);opacity:var(--beat);translate:0 calc((1 - var(--beat))*16px)}
+.jf--footer .jf__giant--b{opacity:var(--foot-giant,0);transform:translate3d(-50%,calc((1 - var(--foot-giant,0))*7svh),0)}
+.jf--footer .jf-b .jf__cols{--beat:var(--foot-links,0);opacity:var(--beat);translate:0 calc((1 - var(--beat))*12px)}
+.jf--footer .jf-b .jf__foot{--beat:var(--foot-legal,0);opacity:var(--beat);translate:0 calc((1 - var(--beat))*9px)}
+.jf--footer .jf-b :is(.jf__cols,.jf__foot):focus-within{opacity:1;translate:none}
+/* Optical key light: no opaque stage fill, no gradient discontinuity.
+   The elliptical halo reaches zero before the vertical section edges. */
+.gj-finale-contact .jf__stage::before{inset:0;opacity:var(--scene-light,0);mask-image:none;background:radial-gradient(ellipse 49% 45% at 67% 49%,#fff9 0%,#b5d6fa5e 24%,#a9c9ee24 57%,transparent 100%)}
+html[data-theme=dark] .gj-finale-contact .jf__stage::before{background:radial-gradient(ellipse 49% 45% at 67% 49%,#d5eaff38 0%,#78b8fa25 26%,#367ccf12 60%,transparent 100%)}
+.gj-finale-footer .jf__stage::before{opacity:var(--scene-light,0)}
+html[data-motion=reduced] .jf--footer{--foot-lead:1;--foot-giant:1;--foot-links:1;--foot-legal:1}
+html[data-motion=reduced] .jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot,.jf__cols,.jf__foot){opacity:1;translate:none}
+html[data-motion=reduced] .jf--footer .jf__giant--b{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){
+ .jf--footer .jf-b :is(.jf__eyebrow,.jf__title--foot,.jf__cols,.jf__foot){opacity:1;translate:none}
+ .jf--footer .jf__giant--b{opacity:1;transform:translateX(-50%)}
+}

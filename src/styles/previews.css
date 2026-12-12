@@ -146,3 +146,17 @@ html[data-preview-full=true] body{overflow:hidden}
 @media(max-width:860px){.gj-previews-chapter,html[data-theme=dark] .gj-previews-chapter{height:185svh}}
 html[data-motion=reduced] .gj-previews-chapter,html[data-theme=dark][data-motion=reduced] .gj-previews-chapter{height:100svh}
 @media(prefers-reduced-motion:reduce){.gj-previews-chapter,html[data-theme=dark] .gj-previews-chapter{height:100svh}}
+
+/* The title keeps its subtle blue base; a narrow specular highlight follows
+   native scroll. Immersive mode has its own quiet, self-contained sweep. */
+.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{
+ --preview-ink:color-mix(in srgb,var(--gj-blue) 72%,transparent);
+ background-image:linear-gradient(105deg,var(--preview-ink) 0 39%,#4ca8ff 46%,#bfe7ff 50%,#478ed4 54%,var(--preview-ink) 62% 100%);
+ background-size:260% 100%;background-position:calc(140% - var(--preview-title-sweep,0)*140%) center;
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+html[data-theme=dark] .gj-previews--inline .gj-previews__header h2,html[data-theme=dark] .gj-previews--inline .gj-previews__placeholder{--preview-ink:#78b5efbb}
+.gj-previews--inline[data-full=true] .gj-previews__header h2{animation:gj-preview-title-sweep 4.8s linear infinite}
+@keyframes gj-preview-title-sweep{from{background-position:140% center}to{background-position:0% center}}
+html[data-motion=reduced] .gj-previews--inline :is(.gj-previews__header h2,.gj-previews__placeholder){animation:none;background:none;-webkit-text-fill-color:currentColor}
+@media(prefers-reduced-motion:reduce){.gj-previews--inline :is(.gj-previews__header h2,.gj-previews__placeholder){animation:none;background:none;-webkit-text-fill-color:currentColor}}

@@ -22,11 +22,12 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
     const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
     let raf = 0, visible = false;
     const a=el.querySelector<HTMLElement>('.jf-a'), b=el.querySelector<HTMLElement>('.jf-b');
+    const columns=b?.querySelector<HTMLElement>('.jf__cols'), credits=b?.querySelector<HTMLElement>('.jf__foot');
     const tick = (now: number) => {
       raf = 0;
       void now;
       const vh = innerHeight, r = el.getBoundingClientRect();
-      const local=clamp((vh-r.top)/(contact?r.height:Math.max(1,vh*.9)));
+      const local=clamp((vh-r.top)/Math.max(1,r.height));
       const p=reduced() ? (contact ? .33 : .82) : contact ? local*.36 : .44+local*.56;
       const set = (k: string, v: number) => { const s = v.toFixed(4); if (el.style.getPropertyValue(k) !== s) el.style.setProperty(k, s); };
       set('--rise', smooth(0.02, 0.29, p));
@@ -38,7 +39,19 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
       set('--contact-glow', reduced() ? 1 : smooth(.10,.30,p));
       set('--copy-a', reduced() ? 1 : smooth(.08,.24,p));
       if(a) a.style.visibility=Number(el.style.getPropertyValue('--copy-a'))<.02?'hidden':'';
-      if(b){b.style.visibility=reduced()?'':Number(el.style.getPropertyValue('--foot'))<.02?'hidden':'';b.dataset.live=String(visible&&!document.hidden&&!reduced()&&p>.61);}
+      if(b){
+        // The four beats share the real footer height. At the end of the page
+        // local=1, with no additional empty scroll runway.
+        const q=reduced()?1:local;
+        const lead=smooth(.04,.24,q), giant=smooth(.26,.46,q);
+        const links=smooth(.58,.78,q), legal=smooth(.80,.97,q);
+        set('--foot-lead',lead);set('--foot-giant',giant);set('--foot-links',links);set('--foot-legal',legal);
+        set('--scene-light',smooth(.02,.34,q));
+        b.style.visibility='';
+        b.dataset.live=String(visible&&!document.hidden&&!reduced()&&lead>.2);
+        if(columns)columns.inert=links<.02&&!columns.contains(document.activeElement);
+        if(credits)credits.inert=legal<.02&&!credits.contains(document.activeElement);
+      }else set('--scene-light',reduced()?1:smooth(.04,.29,p));
 
     };
     const start = () => { if (visible && !document.hidden && !raf) { raf = requestAnimationFrame(tick); } };
