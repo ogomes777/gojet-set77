@@ -811,3 +811,23 @@ html[data-motion=reduced] .gj-ticket__verified{transition:none;transform:none!im
 @media(max-width:560px){.gj-guide-dialog{padding:13px 16px;max-height:calc(100dvh - 20px)}.gj-guide-dialog header{margin-bottom:4px}.gj-guide-dialog ol{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;gap:6px;font-size:12px;line-height:1.35}}
 html[data-motion=reduced] .gj-howto .gj-guide-link,html[data-motion=reduced] .gj-howto .gj-guide-link span{animation:none;transition:none;transform:none}
 @media(prefers-reduced-motion:reduce){.gj-howto .gj-guide-link,.gj-howto .gj-guide-link span{animation:none!important;transition:none!important;transform:none!important}}
+
+
+/* Shared optical axis for the progress rail and the living guide trigger. */
+.gj-howto__story{--howto-rail:clamp(112px,12vw,190px);align-items:center}
+.gj-howto .gj-howto__story .gj-steps{ text-align:center }
+.gj-howto .gj-howto__story .gj-step p{margin-inline:auto;max-width:38ch}
+.gj-howto .gj-howto__story .gj-step__progress{width:var(--howto-rail);max-width:100%;margin:18px auto 0}
+.gj-howto .gj-howto__story .gj-section__more{align-self:center;text-align:center}
+.gj-howto .gj-guide-link{width:var(--howto-rail);max-width:100%}
+.gj-howto .gj-guide-link span{width:78%;height:2px;opacity:1;background:linear-gradient(90deg,transparent,#247be2 26%,#63c9ff 50%,#247be2 74%,transparent);animation:gj-guide-breathe 2.5s ease-in-out infinite}
+.gj-howto .gj-guide-link span::after{opacity:calc(.22 + var(--guide-life,0)*.78);background:linear-gradient(90deg,transparent,#247be2 24%,#b7ecff 50%,#247be2 76%,transparent)}
+.gj-howto .gj-guide-link:is(:hover,:focus-visible) span{animation:gj-guide-breathe 1.25s ease-in-out infinite}
+.gj-howto .gj-guide-link:is(:hover,:focus-visible,:active) span::after{opacity:1}
+@keyframes gj-guide-breathe{0%,100%{transform:translateY(0) scaleX(.96);filter:drop-shadow(0 0 2px #247be255);opacity:.72}50%{transform:translateY(-2px) scaleX(1.04);filter:drop-shadow(0 0 6px #4ca8ffb0);opacity:1}}
+@media(min-width:901px){
+ .gj-howto__layout{grid-template-columns:minmax(0,1fr) minmax(0,min(75%,1400px,calc(70svh * 16 / 9),calc(100% - 245px)));column-gap:clamp(20px,2.5vw,44px)}
+}
+@media(max-width:900px){.gj-howto .gj-video{width:min(100%,calc(52svh * 16 / 9))}}
+html[data-motion=reduced] .gj-howto .gj-guide-link span{animation:none!important;opacity:1}
+@media(prefers-reduced-motion:reduce){.gj-howto .gj-guide-link span{animation:none!important;opacity:1}}
