@@ -1,5 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { gameCopy } from '@/game/copy';
+import '@/styles/product-flow.css';
 import { useM, useLang, fmt } from '@/i18n';
 import { clamp, mix, ramp, isReduced, allowWebGL } from '@/experience/motion';
 import { rig } from '@/experience/scooter/rig';
@@ -22,6 +25,7 @@ const SPOTS: { k: SpotKey; a: [number, number, number]; img: [number, number] }[
 /** Anatomia do produto: o MESMO rig 3D, agora em inspeção (arrastar gira; hotspots reais projetados do modelo). */
 export default function Product() {
   const m = useM(), lang = useLang();
+  const flow = gameCopy(lang);
   const qrHint = {
     pt: ['Aponte a câmera para instalar o Go JET.', 'Para alugar, escaneie o QR físico no guidão pelo app.'],
     en: ['Point your camera here to install Go JET.', 'To rent, scan the physical handlebar QR in the app.'],
@@ -131,6 +135,7 @@ export default function Product() {
   const spot = active ? m.product.spots[active] : null;
   return (
     <section ref={sec} id="produto" className="gj-section gj-product" data-tone="light" aria-labelledby="produto-title">
+      <span id="entre-no-flow" className="gj-product-flow-anchor" aria-hidden="true" />
       <div className="gj-product__sticky"><div className="gj-product__grid">
         <div className="gj-product__copy">
           <h2 id="produto-title" data-focus-target tabIndex={-1}><Words>{m.product.t1}</Words> <em><Words offset={2}>{m.product.t2}</Words></em></h2>
@@ -172,6 +177,13 @@ export default function Product() {
           </aside>}
           <p className="sr-only" aria-live="polite">{spot?`${fmt(spot.t,vars)}. ${fmt(spot.d,vars)}.`:""} {m.product.disclaimer}</p>
         </section>
+        <Link href="/play" prefetch={false} className="gj-product-flow">
+          <span className="gj-product-flow__label">
+            <strong>{lang === 'pt' ? 'Entre no Flow' : flow.title}</strong>
+            <small>{flow.flow}</small>
+          </span>
+          <span className="gj-product-flow__icon" aria-hidden="true">▶</span>
+        </Link>
       </div></div>
     </section>
   );
