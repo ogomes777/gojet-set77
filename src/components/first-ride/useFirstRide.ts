@@ -105,7 +105,7 @@ export function useFirstRide(refs: Refs) {
     let W = 0, H = 0, travel = 0, wireLen = 0, zoomMax = 42, cardW = 1;
     let origin = { x: 0, y: 0, r: 8 };
     /** Caixa do título com escala 1 (relativa ao palco): o portal escala a FONTE, não um bitmap, para ficar nítido. */
-    let head = { x: 0, y: 0, font: 100 }, zoomed = false;
+    let head = { x: 0, y: 0, w: 0, font: 100 }, zoomed = false;
     let centers: number[] = [];
     // busto: quadro atual (giro) e inclinação (olhar para cima/baixo), ambos com inércia
     let yaw = FRONT, shown = -1, landed = -1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
@@ -116,7 +116,7 @@ export function useFirstRide(refs: Refs) {
     // paralaxe do cursor (camadas separadas reagem em profundidades diferentes)
     let tilt = { x: 0, y: 0 }, tiltS = { x: 0, y: 0 };
 
-    const unzoom = () => { zoomed = false; for (const k of ['position', 'left', 'top', 'fontSize', 'whiteSpace', 'width', 'margin', 'transform'] as const) h2.style[k] = ''; };
+    const unzoom = () => { zoomed = false; for (const k of ['position', 'left', 'top', 'fontSize', 'width', 'maxWidth', 'margin', 'transform', 'transformOrigin'] as const) h2.style[k] = ''; };
     const mode = () => (isReduced() ? 'reduced' : root.dataset.motion === 'lite' ? 'lite' : 'cinematic');
 
     const load = () => {
@@ -167,10 +167,12 @@ export function useFirstRide(refs: Refs) {
       line.style.strokeDasharray = `${wireLen} ${wireLen}`;
       unzoom(); h2.style.transform = 'none';
       const sr = stage.getBoundingClientRect(), hr = h2.getBoundingClientRect();
-      head = { x: hr.left - sr.left, y: hr.top - sr.top, font: parseFloat(getComputedStyle(h2).fontSize) || 100 };
+      head = { x: hr.left - sr.left, y: hr.top - sr.top, w: hr.width, font: parseFloat(getComputedStyle(h2).fontSize) || 100 };
       origin = portalOrigin(h2, sr);
-      // o traço precisa crescer até cobrir o palco (limitado para a fonte não estourar)
-      zoomMax = Math.max(24, Math.min(90, Math.hypot(W, H) / Math.max(2, origin.r * 2) * 0.62));
+      // o ponto final cresce até cobrir o palco INTEIRO (canto mais distante): a noite sai pela borda do ponto,
+      // sem véu nem opacidade intermediária sobre o cérebro
+      const far = Math.max(Math.hypot(origin.x, origin.y), Math.hypot(W - origin.x, origin.y), Math.hypot(origin.x, H - origin.y), Math.hypot(W - origin.x, H - origin.y));
+      zoomMax = Math.max(24, Math.min(600, (far / Math.max(2, origin.r)) * 1.08));
       h2.style.transform = '';
       queue();
     };
@@ -194,7 +196,7 @@ export function useFirstRide(refs: Refs) {
       let x = mix(W * 0.5, W * ((portrait ? 0.5 : 0.36) - truck), s.gallery);
       let y = mix(H * (portrait ? 0.33 : 0.34), H * (portrait ? 0.27 : 0.36), s.gallery);
       x = mix(x, origin.x, dv); y = mix(y, origin.y, dv);
-      let k = mix(1, portrait ? 1.05 : 1.18, s.gallery) * mix(1, portrait ? 4.2 : 3.7, dv) * (1 - s.move * 0.05);
+      let k = mix(1, portrait ? 1.05 : 1.18, s.gallery) * mix(1, portrait ? 3.2 : 3, dv) * (1 - s.move * 0.05);
       y -= s.exit * H * 0.55; k *= 1 - s.exit * 0.12;
       x += tiltS.x * W * 0.01; y += tiltS.y * H * 0.008;
       figure.style.width = `${vw}px`; figure.style.height = `${vh}px`;
@@ -215,13 +217,14 @@ export function useFirstRide(refs: Refs) {
       const base = mix(FRONT, FRONT + (s.track - 0.5) * 56, s.gallery);
       const hand = (pointer.inside ? (pointer.x - 0.5) * LAST * 0.9 : 0) + drag;
       // dentro da palavra a cabeça fica travada de frente (o still nítido do mergulho é desse quadro)
-      return Math.max(0, Math.min(LAST, base + hand * clamp(1 - s.dive / 0.35)));
+      return Math.max(0, Math.min(LAST, base + hand * clamp(1 - s.dive / 0.1)));
     };
     const targetPitch = (s: FirstRideState) => {
       // desktop: altura do cursor; toque: a própria rolagem do dedo (sem capturar o scroll)
       const fromPointer = pointer.inside ? (pointer.y - 0.45) * 2 : 0;
       const fromScroll = Math.max(-1, Math.min(1, scrollV / 2200));
-      return Math.max(-1, Math.min(1, fromPointer + fromScroll)) * (1 - s.dive);
+      // no mergulho e na saída dele nada inclina a cabeça (o arrasto de rolagem não pode girar o cérebro)
+      return Math.max(-1, Math.min(1, fromPointer + fromScroll)) * clamp(1 - s.dive / 0.1);
     };
 
     const draw = (now: number) => {
@@ -255,8 +258,14 @@ export function useFirstRide(refs: Refs) {
       // portal: a capa (noite + letras vazadas) cresce a partir de dentro do ponto final
       if (s.zoom > 1.0005) {
         const z = s.zoom; zoomed = true;
-        Object.assign(h2.style, { position: 'absolute', margin: '0', whiteSpace: 'nowrap', width: 'max-content', transform: 'none',
-          fontSize: `${head.font * z}px`, left: `${origin.x - (origin.x - head.x) * z}px`, top: `${origin.y - (origin.y - head.y) * z}px` });
+        // a fonte cresce nítida até ~8000 px (o navegador limita o tamanho de fonte); dali em diante só o disco do ponto
+        // está na tela e o resto da escala vai por transform, ancorado no mesmo ponto
+        const zf = Math.min(z, 8000 / Math.max(1, head.font)), left = origin.x - (origin.x - head.x) * zf, top = origin.y - (origin.y - head.y) * zf;
+        // mesma caixa do repouso escalada (mesmas quebras de linha): o ponto final não sai da origem em nenhum quadro
+        Object.assign(h2.style, { position: 'absolute', margin: '0', width: `${head.w * zf}px`, maxWidth: 'none',
+          transformOrigin: `${(origin.x - left).toFixed(1)}px ${(origin.y - top).toFixed(1)}px`,
+          transform: z > zf ? `scale(${(z / zf).toFixed(4)})` : 'none',
+          fontSize: `${head.font * zf}px`, left: `${left}px`, top: `${top}px` });
       } else if (zoomed) unzoom();
       cover.style.visibility = s.cover <= 0.001 ? 'hidden' : '';
 
@@ -274,7 +283,7 @@ export function useFirstRide(refs: Refs) {
       placeFigure(s, now);
       // mergulho: o vídeo é ampliado até ~3.7×; por cima, o still 2× do mesmo quadro (cérebro nativo) e dissolve na saída
       if (dive) {
-        const a = landed === FRONT && shown === FRONT && section.dataset.media === 'ready' ? ramp(s.dive, 0.38, 0.62) : 0, key = a.toFixed(3);
+        const a = landed === FRONT && shown === FRONT && section.dataset.media === 'ready' ? ramp(s.dive, 0.1, 0.32) : 0, key = a.toFixed(3);
         if (dive.dataset.a !== key) { dive.dataset.a = key; dive.style.opacity = key; dive.style.visibility = a > 0 ? 'visible' : 'hidden'; }
       }
 
@@ -386,8 +395,13 @@ export function useFirstRide(refs: Refs) {
     stage.addEventListener('pointermove', onMove, { passive: true }); stage.addEventListener('pointerdown', onDown, { passive: true });
     stage.addEventListener('pointerup', onUp); stage.addEventListener('pointercancel', onUp); stage.addEventListener('pointerleave', onLeave);
     track.addEventListener('focusin', onFocus);
+    // quadro realmente apresentado na tela (não só pedido): o still do mergulho só aparece sobre o quadro de frente
+    type RVFC = HTMLVideoElement & { requestVideoFrameCallback?: (cb: (t: number, md: { mediaTime: number }) => void) => number; cancelVideoFrameCallback?: (id: number) => void };
+    const rv = video as RVFC;
+    let rvfc = 0;
+    const onFrame = (_t: number, md: { mediaTime: number }) => { landed = Math.round(md.mediaTime * FPS); queue(); rvfc = rv.requestVideoFrameCallback!(onFrame); };
     const onSeeked = () => { landed = shown; queue(); };
-    video.addEventListener('seeked', onSeeked);
+    if (rv.requestVideoFrameCallback) rvfc = rv.requestVideoFrameCallback(onFrame); else video.addEventListener('seeked', onSeeked);
     stage.addEventListener('touchstart', onTouch, { passive: true }); stage.addEventListener('touchmove', onTouch, { passive: true });
     stage.addEventListener('touchend', onTouchEnd); stage.addEventListener('touchcancel', onTouchEnd);
     addEventListener('touchstart', prime, { passive: true, once: true }); addEventListener('click', prime, { passive: true, once: true });
@@ -402,7 +416,7 @@ export function useFirstRide(refs: Refs) {
       removeEventListener('scroll', onScroll); removeEventListener('resize', measure); removeEventListener('pageshow', measure);
       stage.removeEventListener('pointermove', onMove); stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointerup', onUp); stage.removeEventListener('pointercancel', onUp); stage.removeEventListener('pointerleave', onLeave);
-      track.removeEventListener('focusin', onFocus); video.removeEventListener('seeked', onSeeked);
+      track.removeEventListener('focusin', onFocus); video.removeEventListener('seeked', onSeeked); if (rvfc) rv.cancelVideoFrameCallback?.(rvfc);
       stage.removeEventListener('touchstart', onTouch); stage.removeEventListener('touchmove', onTouch);
       stage.removeEventListener('touchend', onTouchEnd); stage.removeEventListener('touchcancel', onTouchEnd); clearTimeout(cool);
       removeEventListener('touchstart', prime); removeEventListener('click', prime);

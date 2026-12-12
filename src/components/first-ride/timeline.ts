@@ -66,7 +66,8 @@ export function firstRideTimeline(raw: number, travel: number, reduced = false, 
     return { p, title: 1, sweep: 1, kicker: 1, portal: 0, zoom: 1, cover: 0, studio: 1, figure: 1, dive: 0, hint: 0, gallery: 1, track: 0, episode: 0, scan: 0, move: 0, x: 0, exit: 0, paper: 0, tone: 'light', phase: 'all' };
   }
   const portal = ramp(p, 0.11, 0.195);
-  const cover = 1 - ramp(p, 0.17, 0.21);
+  // o ponto já cobre o palco inteiro em .195: a capa sai sem véu (fade curto só para não estalar)
+  const cover = 1 - ramp(p, 0.194, 0.2);
   const g = clamp((p - GALLERY_FROM) / (GALLERY_TO - GALLERY_FROM));
   // cada painel "pousa" no centro (pausa de leitura) e o percurso entre eles é suave — contínuo e reversível
   const seg = g * (PANELS - 1), i = Math.min(PANELS - 2, Math.floor(seg));
@@ -83,8 +84,9 @@ export function firstRideTimeline(raw: number, travel: number, reduced = false, 
     cover,
     studio: ramp(p, 0.1, 0.18),
     figure: ramp(p, 0.115, 0.155) * (1 - ramp(p, 0.915, 0.985)),
-    dive: 1 - ramp(p, 0.14, 0.29),
-    hint: ramp(p, 0.23, 0.26) * (1 - ramp(p, 0.31, 0.34)),
+    // a câmera só recua depois que a noite saiu: o cérebro fica centrado no ponto durante todo o portal
+    dive: 1 - ramp(p, 0.2, 0.3),
+    hint: ramp(p, 0.27, 0.29) * (1 - ramp(p, 0.315, 0.34)),
     gallery: ramp(p, 0.33, 0.385) * (1 - ramp(p, 0.9, 0.955)),
     track,
     episode: track * (PANELS - 1),
