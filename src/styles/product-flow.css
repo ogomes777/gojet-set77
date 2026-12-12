@@ -21,22 +21,22 @@
   max-width: calc(100% - 16px);
   min-height: 62px;
   padding: 10px 12px 10px 17px;
-  border: 1px solid color-mix(in srgb, var(--gj-blue) 26%, transparent);
+  border: 1px solid color-mix(in srgb, #62b5ff 65%, var(--gj-paper));
   border-radius: 18px;
-  background: color-mix(in srgb, var(--gj-paper) 88%, transparent);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 10px 30px #091c3624, inset 0 1px 0 #ffffff35;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--gj-paper) 66%, #ffffff30), color-mix(in srgb, var(--gj-paper) 82%, #4ca8ff20));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 10px 30px #091c361a, inset 0 1px 1px #ffffffad, inset 0 -1px 1px #4ca8ff40, 0 0 12px #4ca8ff38, 0 0 26px #4ca8ff1a;
   color: var(--gj-ink);
   text-decoration: none;
-  opacity: 0;
+  opacity: var(--product-controls, 0);
   visibility: hidden;
-  transition: opacity 220ms ease, box-shadow 220ms ease;
+  pointer-events: none;
+  transition: box-shadow 260ms ease, border-color 260ms ease;
 }
 
-.gj-product[data-inspect="true"] .gj-product-flow {
-  opacity: 1;
-  visibility: visible;
-}
+.gj-product[data-controls-visible="true"] .gj-product-flow { visibility: visible; }
+.gj-product[data-inspect="true"] .gj-product-flow { pointer-events: auto; }
 
 .gj-product__grid:has(.gj-product-qr, .gj-product-detail) .gj-product-flow {
   opacity: 0;
@@ -67,8 +67,9 @@
   flex: 0 0 34px;
   place-items: center;
   border-radius: 50%;
-  background: var(--gj-blue);
-  color: var(--gj-paper);
+  background: linear-gradient(150deg, #559bf0, #2059ac 72%);
+  color: #fff;
+  box-shadow: inset 0 1px 2px #ffffff66, 0 0 12px #4ca8ff45;
   font-size: 12px;
 }
 
@@ -79,7 +80,8 @@
 
 @media (hover: hover) {
   .gj-product-flow:hover {
-    box-shadow: 0 14px 34px #091c3640, inset 0 1px 0 #ffffff50;
+    border-color: #7ac8ff;
+    box-shadow: 0 14px 34px #091c3628, inset 0 1px 1px #ffffffb0, 0 0 16px #4ca8ff70, 0 0 32px #4ca8ff32;
   }
 }
 
@@ -104,3 +106,12 @@ html[data-motion="reduced"] .gj-product-flow-anchor {
     display: block;
   }
 }
+
+/* A restrained illuminated glass edge in both themes, without resizing the CTA. */
+html[data-theme="dark"] .gj-product-flow {
+  background: linear-gradient(145deg, #263e5bba, #0b1b30d9);
+  box-shadow: 0 10px 28px #0005, inset 0 1px 1px #b6ecff50, 0 0 15px #4ca8ff40;
+}
+.gj-product-flow:active,.gj-product-flow:focus-visible { border-color:#91d5ff; box-shadow:0 0 20px #4ca8ff70,inset 0 1px 1px #b6ecff88; }
+@media(prefers-reduced-motion:reduce){.gj-product-flow{transition:none}}
+html[data-motion="reduced"] .gj-product-flow{transition:none}

@@ -593,8 +593,9 @@ html[data-motion=reduced] .gj-city-portal[open]{animation:none}
 .gj-product[data-inspect=true] .gj-product__stage{pointer-events:auto;cursor:grab}
 .gj-product__stage::after{opacity:calc(var(--product-inspect,0)*.22);left:32%;right:32%;bottom:10%}
 .gj-product__arrival-trail{position:absolute;z-index:0;left:var(--arrival-x,80%);top:var(--arrival-y,73%);width:clamp(45px,15vw,220px);height:2px;transform:translate(-5%,60px);opacity:var(--arrival-trail,0);background:linear-gradient(90deg,#4ca8ff,transparent);filter:drop-shadow(0 0 5px #4ca8ff);pointer-events:none}
-.gj-product .gj-spots{opacity:var(--product-inspect,0);visibility:hidden}
-.gj-product[data-inspect=true] .gj-spots{visibility:visible}
+.gj-product .gj-spots{opacity:var(--product-controls,0);visibility:hidden}
+.gj-product[data-controls-visible=true] .gj-spots{visibility:visible}
+.gj-product:not([data-inspect=true]) .gj-spots .gj-hot{pointer-events:none}
 .gj-product .gj-hot::before{animation:none}
 .gj-product .gj-hot[data-back=true]{opacity:.55}
 .gj-product .gj-hot[aria-pressed=true]{opacity:1}

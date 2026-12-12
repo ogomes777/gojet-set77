@@ -247,3 +247,21 @@ test('contato: roda captura arrasto e o glow retorna no mesmo ponto de scroll',a
  const before=await read();await scrollTo(page,'contato',.6);await settle(page);await expect(macro).toHaveAttribute('data-interactive','false');
  await scrollTo(page,'contato',.12);await settle(page);expect(await read()).toBe(before);
 });
+
+test('product controls fade continuously and reversibly before parking', async ({page})=>{
+  await openExperience(page);
+  const read=()=>page.locator('#produto').evaluate(el=>{
+    const pins=getComputedStyle(el.querySelector('.gj-spots')!);
+    const flow=getComputedStyle(el.querySelector('.gj-product-flow')!);
+    return {pins:Number(pins.opacity),flow:Number(flow.opacity),visible:pins.visibility,flowVisible:flow.visibility};
+  });
+  await scrollTo(page,'produto',.95);await settle(page);const full=await read();
+  expect(full.pins).toBeCloseTo(1,2);expect(full.flow).toBeCloseTo(1,2);
+  await scrollTo(page,'produto',.90);await settle(page);const back=await read();
+  expect(back.pins).toBeGreaterThan(.1);expect(back.pins).toBeLessThan(.9);
+  expect(back.flow).toBeCloseTo(back.pins,2);expect(back.visible).toBe('visible');expect(back.flowVisible).toBe('visible');
+  await scrollTo(page,'produto',.85);await settle(page);const gone=await read();
+  expect(gone.pins).toBeCloseTo(0,2);expect(gone.flow).toBeCloseTo(0,2);
+  await scrollTo(page,'produto',.90);await settle(page);const forward=await read();
+  expect(forward.pins).toBeCloseTo(back.pins,2);expect(forward.flow).toBeCloseTo(back.flow,2);
+});

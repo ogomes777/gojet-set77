@@ -45,7 +45,7 @@ export default function Product() {
   const qrTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!qrOpen) return; qrClose.current?.focus({preventScroll:true}); const key = (e: KeyboardEvent) => { if(e.key==='Escape'){setQrOpen(false);qrTrigger.current?.focus({preventScroll:true});} }; window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key); }, [qrOpen]);
   const [use3d, setUse3d] = useState(false);
-  const numbers=useRef<HTMLDListElement>(null);
+  const numbers=useRef<HTMLDListElement>(null), flowLink=useRef<HTMLAnchorElement>(null);
   // A dedicated sticky product stage starts AFTER the continuum handoff.
   // The count is visible throughout its own scroll interval, in either direction.
   const progress=useRef(0), inspection=useRef(0), travel=useRef(0);
@@ -65,7 +65,12 @@ export default function Product() {
       progress.current=view; travel.current=reduced?1:ramp(p,.68,.87); inspection.current=reduced?1:ramp(p,.87,.91);
       el.style.setProperty('--product-copy-exit',String(reduced?1:1-ramp(p,.72,.84)));
       el.style.setProperty('--product-inspect',String(inspection.current));
+      // Visual reveal is independent of the parked/interactive threshold.
+      const controls=reduced?1:ramp(p,.87,.93);
+      el.style.setProperty('--product-controls',String(controls));
+      el.dataset.controlsVisible=String(controls>.001);
       el.dataset.inspect=String(inspection.current>.99);
+      if(flowLink.current)flowLink.current.inert=inspection.current<.99;
       if(inspection.current<.99){setActive(null);setQrOpen(false);setDetail(null);}
       el.style.setProperty('--product-title-in',String(title));el.style.setProperty('--product-model-in',String(model));el.style.setProperty('--product-stats-in',String(stats));el.style.setProperty('--product-3d-in',String(view));
       el.style.setProperty('--product-sweep',String(ramp(p,.03,.28)));
@@ -177,7 +182,7 @@ export default function Product() {
           </aside>}
           <p className="sr-only" aria-live="polite">{spot?`${fmt(spot.t,vars)}. ${fmt(spot.d,vars)}.`:""} {m.product.disclaimer}</p>
         </section>
-        <Link href="/play" prefetch={false} className="gj-product-flow">
+        <Link ref={flowLink} href="/play" prefetch={false} className="gj-product-flow">
           <span className="gj-product-flow__label">
             <strong>{lang === 'pt' ? 'Entre no Flow' : flow.title}</strong>
             <small>{flow.flow}</small>
