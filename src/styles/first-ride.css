@@ -197,3 +197,18 @@ html[data-motion=reduced] .gj-fr__ep>*,html[data-motion=reduced] .gj-fr__links{t
 /* Saída do HowTo para a noite da Primeira corrida: o vídeo continua opaco e sobe; o texto acompanha o fundo (sem véu). */
 .gj-howto .gj-step h3,.gj-howto .gj-guide-link{color:color-mix(in srgb,var(--gj-ink) calc((1 - var(--howto-night,0))*100%),var(--gj-on-dark))}
 .gj-howto .gj-step p{color:color-mix(in srgb,var(--gj-ink-soft) calc((1 - var(--howto-night,0))*100%),#a9bdd4)}
+
+/* Optical finish: keep the separated original parts after assembly for the two hero objects.
+   The flat originals remain in the project; other episodes use the original renderer unchanged. */
+.gj-fr__art[data-optical] .gj-fr__flat{display:none}
+.gj-fr__art[data-optical] .gj-fr__parts{display:block}
+.gj-fr__art[data-optical][data-built] .gj-fr__part,
+html:not([data-motion=cinematic]) .gj-fr__art[data-optical] .gj-fr__part{opacity:1!important;transform:none!important}
+.gj-fr__art[data-optical] .gj-fr__parts{transform-style:preserve-3d}
+.gj-fr__ep[data-ep=velocidade] .gj-fr__part[data-part=panel]{mix-blend-mode:normal}
+.gj-fr__ep[data-ep=velocidade] .gj-fr__part:is([data-part="20"],[data-part="km/h"]){filter:drop-shadow(0 1px 4px #0b2b5e66) drop-shadow(0 0 8px #b9ebff66)}
+.gj-fr__ep[data-ep=idade] .gj-fr__part:is([data-part="1"],[data-part="8"],[data-part="+"]){filter:saturate(1.14) contrast(1.12) drop-shadow(0 6px 9px #194b8940) drop-shadow(0 -2px 3px #d5f1ff99)}
+.gj-fr__ep[data-ep=idade] .gj-fr__part[data-part=plate]{filter:contrast(1.08) saturate(1.12) drop-shadow(0 7px 10px #205aa225)}
+.gj-fr__art[data-optical][data-built] .gj-fr__parts{transform:perspective(1100px) rotateX(calc(var(--ty)*-3deg)) rotateY(calc(var(--tx)*5deg))}
+@media(prefers-reduced-motion:reduce){.gj-fr__art[data-optical] .gj-fr__part{opacity:1!important;transform:none!important}.gj-fr__art[data-optical] .gj-fr__parts{transform:none!important}}
+html[data-motion=reduced] .gj-fr__art[data-optical] .gj-fr__parts{transform:none!important}

@@ -47,12 +47,13 @@ export default function Rules() {
                 const v = RULE_VISUALS[i];
                 const img = v ? ruleSrc(v.file) : null;
                 const parts = v ? RULE_PARTS[v.file] : undefined;
+                const optical = v?.id === 'idade' || v?.id === 'velocidade';
                 const val = fmt(r.v, { kmh: PRODUCT.limitKmh });
                 const words = val.split(/\s+/).filter(Boolean);
                 return (
                   <li key={r.k} className="gj-fr__ep" data-ep={v?.id ?? i}>
                     <span className="gj-fr__ghost" aria-hidden="true">{r.k}</span>
-                    {img && <figure className="gj-fr__art" aria-hidden="true" data-layer="art" data-parts={parts ? '' : undefined}>
+                    {img && <figure className="gj-fr__art" aria-hidden="true" data-layer="art" data-optical={optical ? '' : undefined} data-parts={parts ? '' : undefined}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="gj-fr__flat" src={img.src} srcSet={img.srcSet} sizes="(max-width: 700px) 86vw, 50vw" alt="" loading="lazy" decoding="async" width={1600} height={1200} />
                       {parts && <div className="gj-fr__parts">
@@ -60,6 +61,7 @@ export default function Rules() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img key={q.id} className="gj-fr__part" alt="" decoding="async" width={q.w} height={q.h}
                             data-part={q === parts.ground ? 'ground' : q.id} data-src={q.file} data-src800={q.file800}
+                            src={optical ? q.file800 : undefined} srcSet={optical && q.file !== q.file800 ? `${q.file800} 800w, ${q.file} 1600w` : undefined} sizes={optical ? `(max-width: 900px) ${Math.ceil(q.w / parts.w * 86)}vw, ${Math.ceil(q.w / parts.w * 50)}vw` : undefined} loading={optical ? 'lazy' : undefined}
                             data-cx={((q.x + q.w / 2) / parts.w).toFixed(4)} data-cy={((q.y + q.h / 2) / parts.h).toFixed(4)} data-depth={q.depth} data-order={q.order}
                             style={{ left: `${(q.x / parts.w) * 100}%`, top: `${(q.y / parts.h) * 100}%`, width: `${(q.w / parts.w) * 100}%` }} />
                         ))}

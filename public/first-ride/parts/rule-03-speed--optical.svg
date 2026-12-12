@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 808 532">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7fc8ff" stop-opacity=".67"/><stop offset=".19" stop-color="#173f79" stop-opacity=".82"/><stop offset=".53" stop-color="#0c2c60" stop-opacity=".75"/><stop offset=".82" stop-color="#285f9d" stop-opacity=".65"/><stop offset="1" stop-color="#91dcff" stop-opacity=".59"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f5fcff"/><stop offset=".25" stop-color="#7abaff"/><stop offset=".53" stop-color="#163968"/><stop offset=".8" stop-color="#397fc4"/><stop offset="1" stop-color="#b6e9ff"/></linearGradient>
+ <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c6efff" stop-opacity=".82"/><stop offset=".42" stop-color="#23518a" stop-opacity=".22"/><stop offset="1" stop-color="#6bb6ff" stop-opacity=".6"/></linearGradient>
+ <linearGradient id="reflection" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff" stop-opacity=".39"/><stop offset=".46" stop-color="#b4eaff" stop-opacity=".05"/><stop offset="1" stop-color="#dff7ff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gauge" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#489bff"/><stop offset="1" stop-color="#e1faff"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#66b6ff" stop-opacity=".3"/><stop offset="1" stop-color="#4aa5ff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="11"/></filter>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+ <clipPath id="clip"><rect x="18" y="13" width="772" height="498" rx="58"/></clipPath>
+</defs>
+<g transform="translate(404 266) rotate(1.5) translate(-404 -266)">
+ <rect x="27" y="35" width="754" height="478" rx="58" fill="#174476" opacity=".33" filter="url(#shadow)"/>
+ <rect x="18" y="23" width="772" height="494" rx="57" fill="#17375d" fill-opacity=".58" stroke="url(#edge)" stroke-width="3"/>
+ <rect x="18" y="13" width="772" height="498" rx="58" fill="url(#body)" stroke="url(#edge)" stroke-width="5"/>
+ <g clip-path="url(#clip)">
+  <ellipse cx="652" cy="84" rx="340" ry="212" fill="url(#light)"/>
+  <path d="M-65 45 125-70 884 304 884 370Z" fill="url(#reflection)"/>
+  <path d="M-20 355 178 520 668 520 310 441Z" fill="#a2dcff" opacity=".07"/>
+ </g>
+ <rect x="25" y="20" width="758" height="484" rx="52" fill="none" stroke="url(#bevel)" stroke-width="2"/>
+ <path d="M34 100V72Q34 29 81 29H706" fill="none" stroke="#e4f7ff" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+ <path d="M72 489H727Q771 489 774 441" fill="none" stroke="#80c9ff" stroke-width="2.5" opacity=".7" stroke-linecap="round"/>
+ <path d="M207 366Q145 174 348 115" fill="none" stroke="#6ee1ff" stroke-width="12" opacity=".38" filter="url(#glow)"/>
+ <path d="M207 366Q145 174 348 115" fill="none" stroke="url(#gauge)" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="348" cy="115" r="6" fill="#eefcff"/>
+</g></svg>
