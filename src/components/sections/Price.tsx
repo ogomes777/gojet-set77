@@ -88,7 +88,10 @@ export default function Price(){
        <div className="gj-ticket__stubhead" aria-hidden="true">GO<span>JET</span></div>
        <div className="gj-ticket__stubbody">
         <div className="gj-ticket__discount" aria-hidden="true"><span ref={discount} className="gj-ticket__discount-value">{fmtNum(PROMO.percent,lang)}</span><span>%</span><small>OFF</small></div>
-        <button type="button" className="gj-btn gj-btn--solid" onClick={copy}>{m.promo.copy}</button>
+        <button type="button" className="gj-btn gj-btn--solid gj-ticket__copy" data-copy-state={state} onClick={copy} onPointerMove={e=>{if(isReduced())return;const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--cta-x',`${clamp((e.clientX-b.left)/Math.max(1,b.width))*100}%`);e.currentTarget.style.setProperty('--cta-y',`${clamp((e.clientY-b.top)/Math.max(1,b.height))*100}%`);}} onPointerLeave={e=>{e.currentTarget.style.removeProperty('--cta-x');e.currentTarget.style.removeProperty('--cta-y');}} onPointerCancel={e=>{e.currentTarget.style.removeProperty('--cta-x');e.currentTarget.style.removeProperty('--cta-y');}}>
+         <span className="gj-ticket__copy-light" aria-hidden="true"/>
+         <span className="gj-ticket__copy-content"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{state==='ok'?<path d="m5 12 4 4L19 6"/>:<><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>}</svg><span>{state==='ok'?m.promo.copied:m.promo.copy}</span></span>
+        </button>
         <p className="gj-promo__status" role="status" data-state={state}>{state==='ok'?m.promo.copied:state==='fail'?m.promo.copyFail:''}</p>
        </div>
       </div>

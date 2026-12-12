@@ -728,3 +728,32 @@ html[data-theme=dark] .gj-ticket__print{background:linear-gradient(110deg,#192d4
 .gj-ticket__discount>.gj-ticket__discount-value{display:inline-block;font:inherit;vertical-align:baseline;letter-spacing:inherit;font-variant-numeric:tabular-nums;text-shadow:0 0 calc(var(--price-discount-glow,0)*13px) #4ca8ff55;transition:text-shadow .25s}
 .gj-ticket[data-live=true] .gj-ticket__discount{filter:drop-shadow(0 0 7px #4ca8ff35)}
 @media(max-width:480px){.gj-ticket{--ticket-tooth:6px}.gj-ticket__stubhead,.gj-ticket__stubbody{padding-right:calc(7px + var(--ticket-tooth))}}
+
+
+/* JET signature CTA — optical blue glass, brushed highlight and truthful copy feedback. */
+.gj-ticket__stubbody .gj-ticket__copy{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+ min-height:48px;width:100%;min-width:0;padding:10px 6px;border-radius:9px;
+ border:1px solid #78b6f46b;color:#fff;
+ background:linear-gradient(155deg,#377dcd 0%,#194c91 43%,#102c59 100%);
+ box-shadow:inset 0 1px 0 #e3f4ff80,inset 0 -2px 3px #0b244d80,0 5px 11px #143d7830;
+ font-size:clamp(9px,.68vw,11px);font-weight:680;letter-spacing:.045em;
+ transition:transform .26s var(--ease-ui),box-shadow .3s,border-color .3s;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.gj-ticket__copy::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at var(--cta-x,50%) var(--cta-y,15%),#c2e8ff70,transparent 72%);opacity:.45;transition:opacity .3s}
+.gj-ticket__copy-light{position:absolute;inset:-35% -70%;z-index:-1;pointer-events:none;background:linear-gradient(108deg,transparent 38%,#d9f2ff00 43%,#d9f2ff66 49%,#b0deff00 55%,transparent 62%);transform:translateX(-65%);opacity:0}
+.gj-ticket__copy-content{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;max-width:100%;position:relative;line-height:1.22}
+.gj-ticket__copy-content svg{width:14px;height:14px;flex:0 0 14px;opacity:.95}
+.gj-ticket__copy-content>span{min-width:0;overflow-wrap:anywhere}
+.gj-ticket__stubbody .gj-ticket__copy:is(:hover,:focus-visible){transform:translateY(-2px);border-color:#b6e1ffb0;box-shadow:inset 0 1px 0 #effaffb0,inset 0 -2px 3px #0b244d55,0 6px 13px #174b8c55,0 0 13px #54a7f64a}
+.gj-ticket__copy:is(:hover,:focus-visible)::before{opacity:1}
+.gj-ticket__copy:is(:hover,:focus-visible) .gj-ticket__copy-light,.gj-ticket__copy[data-copy-state=ok] .gj-ticket__copy-light{animation:gj-copy-glint .85s cubic-bezier(.2,.65,.3,1) both}
+.gj-ticket__stubbody .gj-ticket__copy:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 6px #0b244d75,0 2px 5px #143d7830}
+.gj-ticket__stubbody .gj-ticket__copy:focus-visible{outline:2px solid #215ca9;outline-offset:3px}
+.gj-ticket__stubbody .gj-ticket__copy[data-copy-state=ok]{border-color:#a6dfff;background:linear-gradient(145deg,#287ac5,#174a85);box-shadow:inset 0 1px 0 #e3f4ff80,0 0 13px #5faeff60}
+html[data-theme=dark] .gj-ticket__stubbody .gj-ticket__copy:focus-visible{outline-color:#a6dfff}
+@keyframes gj-copy-glint{0%{transform:translateX(-65%);opacity:0}20%{opacity:.9}80%{opacity:.8}100%{transform:translateX(65%);opacity:0}}
+@media(max-width:480px){.gj-ticket__stubbody .gj-ticket__copy{min-height:48px;padding:9px 4px;font-size:10px;letter-spacing:0}.gj-ticket__copy-content{flex-direction:column;gap:4px}}
+html[data-motion=reduced] .gj-ticket__copy,html[data-motion=reduced] .gj-ticket__copy-light{transition:none!important;animation:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.gj-ticket__copy,.gj-ticket__copy-light{transition:none!important;animation:none!important;transform:none!important}}
