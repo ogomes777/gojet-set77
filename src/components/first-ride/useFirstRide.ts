@@ -310,8 +310,8 @@ export function useFirstRide(refs: Refs) {
         c.toggleAttribute('data-current', current);
         const sc = scenes[i];
         if (sc.pieces.length) {
-          // montagem: começa ao entrar pela direita e termina quando o painel pousa; o 1º painel monta com a entrada da galeria
-          const A = i === 0 ? ramp(s.p, 0.335, 0.405) : clamp((s.scan - i + 0.55) / 0.6);
+          // montagem: começa ao entrar pela direita e termina um pouco antes do painel pousar (nada ainda voando na leitura); o 1º painel monta com a entrada da galeria
+          const A = i === 0 ? ramp(s.p, 0.335, 0.405) : clamp((s.scan - i + 0.72) / 0.6);
           // montada: volta para o quadro único idêntico (sem costura entre peças, menos camadas na GPU)
           const built = A >= 0.999;
           if (sc.built !== built) { sc.built = built; sc.art?.toggleAttribute('data-built', built); if (built) for (const pc of sc.pieces) pc.last = ''; }
