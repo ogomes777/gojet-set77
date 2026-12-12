@@ -155,6 +155,7 @@ export default function Product() {
         <section ref={host} id="produto-3d" className="gj-product__stage" data-rig={use3d ? '3d' : '2d'} tabIndex={0} role="group" aria-label={`${m.product.drag}. ${m.product.fallback}`}>
           {!use3d && <img className="gj-product__img" src="/product/jet-scooter.webp" alt={m.product.fallback} width={481} height={799} loading="lazy" decoding="async" />}
           <div className="gj-product__arrival-trail" aria-hidden="true"/>
+          {use3d&&<div className="gj-product__rotation-mark" role="img" aria-label={m.product.drag}><svg viewBox="0 0 64 44" width="64" height="44" fill="none" aria-hidden="true"><path d="M15 15C4 17 2 24 8 30c9 9 39 9 48 0 6-6 4-13-7-15" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round"/><path d="m8 20 7-5-8-2m49 12-1 6-7-1" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round"/><text x="32" y="24" textAnchor="middle" fill="currentColor" fontSize="13" fontWeight="500">360°</text></svg></div>}
           <div ref={spotsRef} className="gj-spots">
             {SPOTS.map((s, i) => (
               <button key={s.k} ref={s.k==='bar'?qrTrigger:undefined} type="button" className="gj-hot" aria-expanded={s.k==='bar'?qrOpen:detail===s.k} aria-controls={s.k==='bar'&&qrOpen?'product-app-qr':undefined} aria-pressed={detail ? detail===s.k : qrOpen ? s.k==='bar' : active===s.k} aria-label={fmt(m.product.spots[s.k].t, vars)}

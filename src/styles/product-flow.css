@@ -115,3 +115,9 @@ html[data-theme="dark"] .gj-product-flow {
 .gj-product-flow:active,.gj-product-flow:focus-visible { border-color:#91d5ff; box-shadow:0 0 20px #4ca8ff70,inset 0 1px 1px #b6ecff88; }
 @media(prefers-reduced-motion:reduce){.gj-product-flow{transition:none}}
 html[data-motion="reduced"] .gj-product-flow{transition:none}
+
+/* Quiet 360-degree affordance: purely informative, never a floating card. */
+.gj-product__rotation-mark{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));z-index:5;color:var(--gj-blue);opacity:calc(var(--product-controls,0)*.85);pointer-events:none;display:grid;place-items:center;transform:translateY(calc((1 - var(--product-controls,0))*6px))}
+.gj-product__rotation-mark svg{width:54px;height:auto;overflow:visible}
+.gj-product__stage:has(.gj-product-qr,.gj-product-detail) .gj-product__rotation-mark{visibility:hidden}
+@media(max-width:700px){.gj-product__rotation-mark{left:8px;bottom:max(16px,env(safe-area-inset-bottom))}.gj-product__rotation-mark svg{width:45px}}

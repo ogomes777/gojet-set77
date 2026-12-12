@@ -109,6 +109,8 @@ export function useFirstRide(refs: Refs) {
     // Direct touch gestures preserve both axes without intercepting native vertical page scrolling.
     let touch: {id:number;x:number;y:number;yaw:number;pitch:number} | null = null;
     let touchYaw: number | null = null, touchPitch = 0;
+    let hintSince=-1, hintArmed=true, lastMouseMove=0;
+    const baseYaw=(p:number)=>mix(FRONT,7,ramp(p,.30,.385));
     // paralaxe do cursor (camadas separadas reagem em profundidades diferentes)
     let tilt = { x: 0, y: 0 }, tiltS = { x: 0, y: 0 };
 
@@ -206,15 +208,21 @@ export function useFirstRide(refs: Refs) {
       body.style.transform = `translate3d(0,${(-b * fh * 0.006 + pitch * fh * 0.012).toFixed(2)}px,0) perspective(${(fh * 2.2).toFixed(0)}px) rotateX(${(-pitch * 9).toFixed(2)}deg) scale(${(1 + b * 0.011).toFixed(4)})`;
     };
 
-    // Scroll owns the initial turn only; once settled the original full-range motor is free again.
-    const targetYaw = (s: FirstRideState) => {
-      const shift = ramp(s.p,.30,.385), control = ramp(s.p,.385,.405);
-      const auto = mix(FRONT,16,shift) + Math.sin(Math.PI*2*shift)*3;
-      const centre = mix(.5, H>W*1.05 ? .23 : .30,shift);
-      const mouse = pointer.x <= centre ? mix(0,FRONT,clamp(pointer.x/centre)) : mix(FRONT,LAST,clamp((pointer.x-centre)/(1-centre)));
-      const desired = pointer.inside ? mouse : touchYaw ?? 16;
-      const before = pointer.inside ? mix(auto,mouse,1-shift) : auto;
-      return mix(mix(before,desired,control),FRONT,ramp(s.dive,.5,.85));
+    // One target combines the leftward choreography and live input. During
+    // travel, automatic yaw is the neutral pose, not a competing animation.
+    const targetYaw = (s: FirstRideState, now:number) => {
+      const shift=ramp(s.p,.30,.385);
+      const base=baseYaw(s.p);
+      const centre=mix(.5,H>W*1.05 ? .23 : .30,shift);
+      const x=pointer.x;
+      const mouse=x<=centre ? mix(0,base,clamp(x/Math.max(.01,centre))) : mix(base,LAST,clamp((x-centre)/Math.max(.01,1-centre)));
+      // A stationary cursor must not cancel the intentional leftward turn.
+      // Fresh input stays responsive throughout it; after parking, full yaw returns.
+      const travelEnvelope=ramp(s.p,.30,.325)*(1-ramp(s.p,.375,.415));
+      const fresh=1-ramp(now-lastMouseMove,350,1400);
+      const mouseWeight=1-travelEnvelope*(.30+.48*(1-fresh));
+      const wanted=pointer.inside?mix(base,mouse,mouseWeight):touchYaw===null?base:Math.max(0,Math.min(LAST,base+touchYaw));
+      return mix(wanted,FRONT,ramp(s.dive,.5,.85));
     };
     const targetPitch = (s: FirstRideState) => {
       const fromPointer = pointer.inside ? clamp(pointer.y)*2-1 : touchPitch;
@@ -246,7 +254,14 @@ export function useFirstRide(refs: Refs) {
       st.setProperty('--fr-gallery', s.gallery.toFixed(4));
       st.setProperty('--fr-exit', s.exit.toFixed(4));
       st.setProperty('--fr-paper', s.paper.toFixed(4));
-      st.setProperty('--fr-hint', s.hint.toFixed(3));
+      // Brief contextual hint, rearmed when the user leaves this part of the
+      // timeline. It remains readable even if the user stops scrolling.
+      const hintRange=p>=.295&&p<=.435;
+      if(!hintRange){hintSince=-1;hintArmed=true;}
+      else if(hintArmed){hintSince=now;hintArmed=false;}
+      const elapsed=hintSince<0?0:now-hintSince;
+      const hint=reduced||!hintRange?0:ramp(elapsed,0,320)*(1-ramp(elapsed,2900,3650))*ramp(p,.295,.31)*(1-ramp(p,.415,.435));
+      st.setProperty('--fr-hint',hint.toFixed(3));
       st.setProperty('--fr-episode', s.episode.toFixed(3));
       if (reduced) {
         unzoom(); cover.style.visibility = '';
@@ -276,7 +291,7 @@ export function useFirstRide(refs: Refs) {
       tiltS.x += (tilt.x - tiltS.x) * ease; tiltS.y += (tilt.y - tiltS.y) * ease;
       const live = !reduced && s.figure > 0.001;
       if (live) {
-        yaw += (targetYaw(s) - yaw) * ease;
+        yaw += (targetYaw(s,now) - yaw) * ease;
         pitch += (targetPitch(s) - pitch) * (1 - Math.exp(-dt * 4));
         const f = Math.round(yaw);
         if (f !== shown && video.readyState >= 1 && !video.seeking) { video.currentTime = (f + 0.5) / FPS; shown = f; }
@@ -360,7 +375,7 @@ export function useFirstRide(refs: Refs) {
       const nx = clamp((e.clientX - r.left) / r.width), ny = clamp((e.clientY - r.top) / r.height);
       if (e.pointerType === 'mouse') {
         tilt = { x: nx * 2 - 1, y: ny * 2 - 1 };
-        pointer = { x: nx, y: ny, inside: true };
+        pointer = { x: nx, y: ny, inside: true };lastMouseMove=performance.now();touchYaw=null;touchPitch=0;
         queue(); return;
       }
     };
@@ -394,10 +409,11 @@ export function useFirstRide(refs: Refs) {
       const t = e.touches[0]; if (!t) return;
       pointer.inside=false;
       if(e.type==='touchstart' || !touch || touch.id!==t.identifier) {
-        touch={id:t.identifier,x:t.clientX,y:t.clientY,yaw,pitch};
+        touch={id:t.identifier,x:t.clientX,y:t.clientY,yaw:yaw-baseYaw(progress()),pitch};
+        touchYaw=touch.yaw;
       } else {
         const dx=t.clientX-touch.x,dy=t.clientY-touch.y;
-        touchYaw=Math.max(0,Math.min(LAST,touch.yaw+dx/Math.max(100,W)*LAST*2.2));
+        touchYaw=Math.max(-LAST,Math.min(LAST,touch.yaw+dx/Math.max(100,W)*LAST*2.2));
         touchPitch=Math.max(-1,Math.min(1,touch.pitch+dy/Math.max(100,H)*3.4));
         queue();
       }
