@@ -8,7 +8,6 @@ import { track } from '@/lib/analytics';
 
 import BrandMark from './BrandMark';
 import WheelMacro from './WheelMacro';
-import OfficialScooterMotion from './OfficialScooterMotion';
 
 /** Contact: the approved scooter asset travels through the scene, followed by the existing footer. */
 export default function JetFinale({act}:{act:'contact'|'footer'}) {
@@ -81,7 +80,7 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
             <a className="jf-brand" aria-label={m.contact.whatsapp} title={m.contact.whatsapp} href={waLink()} target="_blank" rel="noopener noreferrer" onClick={() => track('support_click', { from: 'finale' })}><BrandMark brand="whatsapp"/></a>
           </div>
           <p className="jf__fine">{fmt(m.contact.ratings, { ios: r.ios.toLocaleString(lang === 'pt' ? 'pt-BR' : lang), android: r.android.toLocaleString(lang === 'pt' ? 'pt-BR' : lang), date: fmtDate(r.asOf, lang, { month: 'long', year: 'numeric' }) })}</p>
-        </section></>:<><p className="jf__giant jf__giant--b" aria-hidden="true">GOJET</p><OfficialScooterMotion/>
+        </section></>:<><p className="jf__giant jf__giant--b" aria-hidden="true">GOJET</p>
 
         <footer className="jf-b" aria-label="GOJET">
           <p className="jf__eyebrow"><span className="jf__logo-orbit"><GoJetLogo className="jf__logo" /></span></p>

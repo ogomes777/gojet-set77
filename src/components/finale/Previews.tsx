@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {CITY_GUIDES} from '@/content/city-guides';
 import {CITIES} from '@/content/cities';
 import {useLang} from '@/i18n';
+import {navigate} from '../navigation';
 import type {PreviewMedia} from './preview-engine';
 
 const UI={
@@ -45,7 +46,8 @@ function World({u}:{u:Labels}){
 }
 export default function Previews(){
  const lang=useLang(),u=UI[lang as keyof typeof UI]||UI.pt;
+ const nextLabel=({pt:'Continuar para perguntas frequentes',en:'Continue to FAQ',es:'Continuar a preguntas frecuentes',it:'Continua alle FAQ',fr:'Continuer vers la FAQ',de:'Weiter zu den FAQ',ja:'よくある質問へ',zh:'继续前往常见问题',ko:'자주 묻는 질문으로 이동'} as const)[lang]||'Continue to FAQ';
  const section=useRef<HTMLElement>(null),[near,setNear]=useState(false);
  useEffect(()=>{const el=section.current;if(!el)return;const io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setNear(true);io.disconnect();}},{rootMargin:'65% 0px'});io.observe(el);return()=>io.disconnect();},[]);
- return <section ref={section} id="previews" className="gj-previews-chapter" data-tone="dark" aria-label={u[6]}><div className="gj-previews gj-previews--inline">{near?<World u={u}/>:<h2 className="gj-previews__placeholder">Previews</h2>}</div></section>;
+ return <section ref={section} id="previews" className="gj-previews-chapter" data-tone="light" aria-label={u[6]}><div className="gj-previews gj-previews--inline">{near?<World u={u}/>:<h2 className="gj-previews__placeholder">Previews</h2>}<a href="#ajuda" className="gj-previews__next" aria-label={nextLabel} title={nextLabel} onClick={e=>{e.preventDefault();navigate('#ajuda');}}><svg viewBox="0 0 24 28" width="24" height="28" fill="none" aria-hidden="true"><path d="M12 4v18m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></a></div></section>;
 }

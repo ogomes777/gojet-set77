@@ -56,7 +56,7 @@ export function mountInfinitePortfolio(dialog:HTMLElement, reduced:boolean, cata
  function wake(){if(running&&active&&!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
  function frame(t:number){raf=0;if(!running||!active||document.hidden)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(flight){const u=clamp((t-flight.start)/flight.duration,0,1),ease=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;for(const k of axes)cam[k]=flight.from[k]+(flight.to[k]-flight.from[k])*ease;if(u>=1){const opening=flight.opening;flight=null;goal=null;if(opening&&focused){viewing=true;select(focused.item);}else{focused=null;origin=null;label.hidden=true;}}}
- else if(!viewing){for(const k of axes){cam[k]+=velocity[k]*dt;velocity[k]*=Math.exp(-dt*3.5);}if(drift&&!pointers.size)cam.z+=dt*28;}
+ else if(!viewing){for(const k of axes){cam[k]+=velocity[k]*dt;velocity[k]*=Math.exp(-dt*3.5);}if(drift&&!pointers.size)cam.z+=dt*12;}
  g.globalAlpha=1;g.clearRect(0,0,W,H);
  const f=Math.min(W,H)*.85,projected:Projection[]=[];
  for(const c of cards){const r=relative(c);if(r.z<NEAR||r.z>FAR)continue;const scale=f/r.z,w=c.size*scale,h=w*9/16,x=W/2+r.x*scale-w/2,y=H/2+r.y*scale-h/2;if(x+w<0||x>W||y+h<0||y>H)continue;const opacity=Math.min(1,(r.z-NEAR)/160,(FAR-r.z)/650,.22+Math.pow(1-r.z/FAR,.85)*.9);projected.push({card:c,x,y,w,h,z:r.z,opacity});}
@@ -72,7 +72,8 @@ export function mountInfinitePortfolio(dialog:HTMLElement, reduced:boolean, cata
  canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cancel();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1);if(reduced)cam.z+=delta*1.4;else velocity.z=clamp(velocity.z+delta*5,-2500,2500);;wake();},{passive:false,signal:listeners.signal});
  canvas.addEventListener('keydown',e=>{const map:Record<string,[keyof Vec,number]>={ArrowLeft:['x',-600],ArrowRight:['x',600],ArrowUp:['y',-600],ArrowDown:['y',600],'+':['z',1000],'-':['z',-1000]};const step=map[e.key];if(step){e.preventDefault();cancel();if(reduced)cam[step[0]]+=step[1]*.2;else velocity[step[0]]+=step[1];}else if(e.key==='Enter'||e.key===' '){e.preventDefault();const nearest=drawn.filter(p=>p.opacity>.38).sort((a,b)=>Math.hypot(a.x+a.w/2-W/2,a.y+a.h/2-H/2)-Math.hypot(b.x+b.w/2-W/2,b.y+b.h/2-H/2))[0];if(nearest)focus(nearest.card);}wake();},{signal:listeners.signal});
  const observer=new ResizeObserver(()=>{if(running){resize();wake();}});observer.observe(canvas);
- const updateScroll=()=>{const r=dialog.getBoundingClientRect();scrollDepth=reduced?0:clamp((innerHeight-r.top)/(innerHeight+r.height),0,1)*540;wake();};
+ const chapter=dialog.closest<HTMLElement>('#previews');
+ const updateScroll=()=>{const r=chapter?.getBoundingClientRect()??dialog.getBoundingClientRect();const p=clamp(-r.top/Math.max(1,r.height-innerHeight),0,1);scrollDepth=reduced?0:p*2500;wake();};
  const visibility=()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else wake();};
  const io=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;if(active){updateScroll();wake();}else{cancelAnimationFrame(raf);raf=0;}});
  io.observe(canvas);

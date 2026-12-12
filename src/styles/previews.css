@@ -99,3 +99,21 @@ html[data-theme=dark] .gj-previews-chapter{background:linear-gradient(180deg,#14
 .gj-previews--inline .gj-previews__viewer{position:absolute}
 .gj-previews--inline .gj-previews__loading{font-size:13px;opacity:.65}
 @media(max-width:860px){.gj-previews-chapter{height:108svh}.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{font-size:clamp(43px,12vw,84px)}}
+
+/* The gallery shares the paper instead of inserting a dark rectangular chapter.
+   Native scroll drives a pinned canvas, in both directions. */
+.gj-previews-chapter,html[data-theme=dark] .gj-previews-chapter{height:255svh;overflow:visible;isolation:isolate;background:transparent;border:0;outline:0}
+.gj-previews.gj-previews--inline{position:sticky;top:0;inset-block-end:auto;height:100svh;background:transparent;overflow:hidden}
+.gj-previews--inline::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 47%,color-mix(in srgb,var(--gj-blue) 16%,transparent),transparent 73%);opacity:.8}
+html[data-theme=dark] .gj-previews--inline::before{background:radial-gradient(ellipse at 52% 47%,#2668b835,transparent 73%)}
+.gj-previews--inline .gj-previews__field{mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 84%,transparent 100%)}
+.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{color:color-mix(in srgb,var(--gj-ink) 37%,transparent);font-weight:450;text-shadow:none;font-size:clamp(46px,7vw,110px);letter-spacing:-.06em}
+.gj-previews--inline .gj-previews__header{top:clamp(85px,13svh,150px)}
+.gj-previews__next{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;color:var(--gj-blue);width:48px;height:48px;display:grid;place-items:center;text-decoration:none;background:none;border:0;touch-action:manipulation;transition:color .2s,filter .2s}
+.gj-previews__next:hover{filter:drop-shadow(0 0 5px #4ca8ff)}
+.gj-previews__next:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+.gj-previews--inline:has(.gj-previews__viewer) .gj-previews__next{visibility:hidden}
+.gj-previews-chapter:has(.gj-previews__viewer){z-index:5}
+@media(max-width:860px){.gj-previews-chapter,html[data-theme=dark] .gj-previews-chapter{height:235svh}.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{font-size:clamp(42px,11vw,82px)}}
+html[data-motion=reduced] .gj-previews-chapter{height:100svh}
+@media(prefers-reduced-motion:reduce){.gj-previews-chapter,html[data-theme=dark] .gj-previews-chapter{height:100svh}}
