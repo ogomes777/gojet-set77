@@ -80,3 +80,7 @@ html[data-motion='reduced'] *, html[data-motion='reduced'] *::before, html[data-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Bebas Neue by Dharma Type, SIL OFL 1.1. Locally hosted, no external request. */
+@font-face{font-family:'Bebas Neue';src:url('/fonts/bebas-neue-regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+:root{--font-impact:'Bebas Neue',var(--font-sans)}

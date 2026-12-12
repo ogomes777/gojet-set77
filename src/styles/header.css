@@ -310,3 +310,7 @@ html[data-motion=reduced] .sfh__raster-sweep{animation:none}
  .sfm__langs button,.sfm__motion button{font-size:9px;min-height:32px;padding:8px 2px}
  .sfm__app a.sfm__app-download,.sfm__app a.sfm__whatsapp{width:36px;height:36px}
 }
+
+/* Condensed urban chapter lettering, keeping the existing 3D hover and entry. */
+html:not(:lang(ja),:lang(zh),:lang(ko)) .sfm__nav a{font-family:var(--font-impact);font-weight:400;letter-spacing:.015em}
+html:not(:lang(ja),:lang(zh),:lang(ko)) :is(.sfm__nav a[aria-current=true],.sfm__dice>span+span){font-style:normal}

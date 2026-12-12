@@ -920,3 +920,9 @@ html[data-motion=reduced] .gj-explore__card .gj-city-enter,html[data-motion=redu
 .gj-city-enter:is(:hover,:focus-visible) .gj-city-enter__shine{animation:none;background-position:var(--city-pointer,50%) 0;opacity:.9}
 html[data-motion=reduced] .gj-city-enter__shine{animation:none;display:none}
 @media(prefers-reduced-motion:reduce){.gj-city-enter__shine{animation:none;display:none}}
+
+/* Typography curation only. Keep the editorial Bodoni accents where they
+   express the brand; use condensed display lettering for urban/instructional beats. */
+html:not(:lang(ja),:lang(zh),:lang(ko)) :is(.gj-product__copy h2,.gj-howto__sticky>.gj-section__head h2,.gj-cont__routes h2 .gj-routes-title-auto,.gj-specs dt){font-family:var(--font-impact);font-weight:400;letter-spacing:.005em}
+html:not(:lang(ja),:lang(zh),:lang(ko)) .gj-howto__sticky>.gj-section__head h2 em{font-family:var(--font-impact);font-style:normal;font-weight:400;letter-spacing:.005em}
+/* Preserve the premium product and geography contrasts. */
