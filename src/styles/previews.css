@@ -61,3 +61,10 @@ html[data-motion=reduced] .gj-previews,html[data-motion=reduced] .gj-previews__g
 @keyframes gj-media-arrive{from{opacity:.6;transform:scale(.95)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.gj-previews__viewer,.gj-previews__media{animation:none}}
 html[data-motion=reduced] .gj-previews__viewer,html[data-motion=reduced] .gj-previews__media{animation:none}
+
+/* Anchor the back affordance to the actual rendered photo/video, not the viewer width. */
+.gj-previews__media-frame{position:relative;display:block;width:max-content;max-width:100%;min-width:0}
+.gj-previews__media-frame :is(video,img){max-width:min(90vw,1100px);max-height:76dvh}
+.gj-previews .gj-previews__media-frame .gj-previews__back{position:absolute;top:0;left:-44px;z-index:2;filter:drop-shadow(0 1px 3px #000b)}
+.gj-previews .gj-previews__media-frame .gj-previews__back:is(:hover,:active,:focus-visible){filter:drop-shadow(0 0 7px #359bff)}
+@media(max-width:860px){.gj-previews .gj-previews__media-frame .gj-previews__back{left:3px;top:3px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000)}}
