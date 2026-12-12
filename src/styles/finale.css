@@ -266,7 +266,7 @@ html[data-motion=reduced] .gj-tail-scooter{display:none}
 /* End the landing at the actual footer content. No empty pinned tail. */
 .jf--footer .jf__stage{position:relative;top:auto;height:auto;min-height:100svh;overflow:visible;display:flow-root}
 .jf--footer .jf-b{position:relative;inset:auto;min-height:100svh;box-sizing:border-box;overflow:visible;padding-bottom:clamp(76px,12svh,130px)}
-.jf--footer .jf__giant--b{max-width:100%;overflow:hidden;pointer-events:none}
+.jf--footer .jf__giant--b{max-width:100%;overflow:hidden;pointer-events:none;font-size:clamp(7.7rem,30.5vw,38.2rem);letter-spacing:.005em}
 .gj-tail-scooter :is(img,video){transform:perspective(1000px) rotateY(var(--tail-turn,0deg));transform-origin:center}
 @media(max-width:860px){.jf--footer .jf-b{padding-bottom:max(24px,env(safe-area-inset-bottom));min-height:100svh}.jf--footer .jf__foot{position:static}}
 
@@ -279,3 +279,7 @@ html[data-motion=reduced] .gj-tail-scooter{display:none}
 .gj-finale-contact .jf__stage::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse closest-side at 65% 48%,color-mix(in srgb,var(--gj-blue) 16%,transparent) 0%,color-mix(in srgb,var(--gj-blue) 6%,transparent) 48%,transparent 100%);mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 76%,transparent);opacity:var(--rise,0)}
 .gj-finale-footer .jf__stage::before{opacity:var(--foot,0)}
 html[data-theme=dark] .gj-finale-contact .jf__stage::before{background:radial-gradient(ellipse closest-side at 65% 48%,#5b99df2b 0%,#2c69b313 50%,transparent 100%)}
+
+/* Keep the approved light-theme sweep timing and optical profile, tint its
+   highlights for dark blue without washing the base lettering into gray. */
+html[data-theme=dark] .jf-b .jf-glow-loop{background-image:linear-gradient(100deg,var(--ink) 0 38%,#559fff 46%,#e7f5ff 50%,#377bd8 55%,var(--ink) 62% 100%)}

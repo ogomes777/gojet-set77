@@ -279,3 +279,17 @@ html[data-motion=reduced] .sfh__raster-sweep{animation:none}
 .sfh__theme-dot[aria-pressed=true] span{box-shadow:0 0 0 2px color-mix(in srgb,currentColor 65%,transparent);transform:scale(1.05)}
 .sfh__theme-dot:focus-visible{outline:1px solid currentColor;outline-offset:1px}
 @media(max-width:600px){.sfh__theme-dot span{width:11px;height:11px}}
+
+/* Bare ink droplets, no glass capsule. Organic silhouette, subtle satellite
+   flecks and a small selected-state halo; keep the original hit areas. */
+.sfh__switch.sfh__theme-dots{background:none;border:0;box-shadow:none;padding:0 2px;gap:3px}
+.sfh__theme-dot{position:relative;isolation:isolate;border:0;background:none;box-shadow:none}
+.sfh__theme-dot span{position:relative;width:14px;height:13px;border-radius:57% 43% 52% 48% / 43% 57% 43% 57%;transform:rotate(-17deg);box-shadow:none}
+.sfh__theme-dot span::before,.sfh__theme-dot span::after{content:'';position:absolute;background:inherit;border-radius:55% 45% 50% 50%;pointer-events:none}
+.sfh__theme-dot span::before{width:4px;height:3px;top:-2px;right:-1px;transform:rotate(25deg)}
+.sfh__theme-dot span::after{width:2.5px;height:2px;bottom:-2px;left:-2px}
+.sfh__theme-dot--blue span{background:radial-gradient(ellipse at 32% 27%,#69adff 0%,#286dc6 48%,#2059ac 100%)}
+.sfh__theme-dot--white span{background:#fff;box-shadow:0 0 0 .6px #93a8bd77}
+.sfh__theme-dot[aria-pressed=true] span{transform:rotate(-17deg) scale(1.1);box-shadow:0 0 8px color-mix(in srgb,var(--gj-blue) 44%,transparent)}
+.sfh__theme-dot--white[aria-pressed=true] span{box-shadow:0 0 0 .7px #a9b9ca,0 0 6px #a9b9ca66}
+@media(max-width:600px){.sfh__theme-dot span{width:12px;height:11px}}

@@ -35,7 +35,7 @@ function World({u}:{u:Labels}){
  return()=>{stopped=true;returnToWorld.current=null;stop?.();};},[u]);
  useEffect(()=>{if(selected)playerClose.current?.focus();},[selected]);
  const back=()=>{returnToWorld.current?.();setSelected(null);world.current?.querySelector('canvas')?.focus({preventScroll:true});};
- return <div ref={world} className="gj-previews__world" data-viewing={selected?'true':'false'} onKeyDown={e=>{if(e.key==='Escape'&&selected)back();}} onContextMenu={e=>{if(e.target instanceof Element&&e.target.closest("canvas,img,video"))e.preventDefault();}} onDragStart={e=>{if(e.target instanceof Element&&e.target.closest("canvas,img,video"))e.preventDefault();}}>
+ return <div ref={world} className="gj-previews__world" data-viewing={selected?'true':'false'} onKeyDown={e=>{if(e.key==='Escape'&&selected){e.preventDefault();e.stopPropagation();back();}}} onContextMenu={e=>{if(e.target instanceof Element&&e.target.closest("canvas,img,video"))e.preventDefault();}} onDragStart={e=>{if(e.target instanceof Element&&e.target.closest("canvas,img,video"))e.preventDefault();}}>
   <div className="gj-previews__field"><canvas data-ip-canvas tabIndex={0} aria-label={u[5]}/></div>
   <header className="gj-previews__header"><h2 id="gj-previews-title">Previews</h2></header>
   <p data-ip-title hidden className="sr-only"/>
@@ -48,50 +48,21 @@ export default function Previews(){
  const lang=useLang(),u=UI[lang as keyof typeof UI]||UI.pt;
  const nextLabel=({pt:'Continuar para perguntas frequentes',en:'Continue to FAQ',es:'Continuar a preguntas frecuentes',it:'Continua alle FAQ',fr:'Continuer vers la FAQ',de:'Weiter zu den FAQ',ja:'よくある質問へ',zh:'继续前往常见问题',ko:'자주 묻는 질문으로 이동'} as const)[lang]||'Continue to FAQ';
  const section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),[near,setNear]=useState(false),[full,setFull]=useState(false);
- const release=useRef<()=>void>(()=>{});
  const fullLabel=({pt:'Tela cheia',en:'Full screen',es:'Pantalla completa',it:'Schermo intero',fr:'Plein écran',de:'Vollbild',ja:'全画面',zh:'全屏',ko:'전체 화면'} as const)[lang]||'Full screen';
  const closeFullLabel=({pt:'Sair da tela cheia',en:'Exit full screen',es:'Salir de pantalla completa',it:'Esci da schermo intero',fr:'Quitter le plein écran',de:'Vollbild verlassen',ja:'全画面を終了',zh:'退出全屏',ko:'전체 화면 종료'} as const)[lang]||'Exit full screen';
  const exitFull=async()=>{if(document.fullscreenElement===stage.current){try{await document.exitFullscreen();}catch{/* CSS fallback below */}}setFull(false);};
- const toggleFull=async()=>{const el=stage.current;if(!el)return;if(full){await exitFull();return;}section.current?.dispatchEvent(new Event('gojet:preview-engage'));setFull(true);try{if(el.requestFullscreen)await el.requestFullscreen();}catch{/* CSS immersive fallback on mobile */}};
- const advance=()=>{release.current();void exitFull().then(()=>navigate('#ajuda'));};
+ const toggleFull=async()=>{const el=stage.current;if(!el)return;if(full){await exitFull();return;}setNear(true);setFull(true);try{if(el.requestFullscreen)await el.requestFullscreen();}catch{/* CSS immersive fallback on mobile */}};
+ const advance=()=>{void exitFull().then(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>navigate('#ajuda',{behavior:'smooth'})));});};
  useEffect(()=>{const onChange=()=>{if(!document.fullscreenElement)setFull(false);};document.addEventListener('fullscreenchange',onChange);return()=>document.removeEventListener('fullscreenchange',onChange);},[]);
  useEffect(()=>{if(full)document.documentElement.dataset.previewFull='true';else delete document.documentElement.dataset.previewFull;return()=>{delete document.documentElement.dataset.previewFull;};},[full]);
+ // No global wheel/touch gate: the inline chapter follows native page scroll.
+ // Fullscreen consumes input only on its own stage.
  useEffect(()=>{
-  const el=section.current;if(!el)return;
-  let locked=false,ignoreUntil=0,lastY=window.scrollY,lastTouch:number|null=null,lastIntent=0;
-  const red=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduced';
-  const anchor=()=>el.getBoundingClientRect().top+window.scrollY;
-  const unlock=()=>{locked=false;delete el.dataset.engaged;ignoreUntil=performance.now()+1000;};
-  release.current=unlock;
-  const lock=()=>{if(red()||locked)return;locked=true;el.dataset.engaged='true';setNear(true);window.scrollTo({top:anchor(),behavior:'instant' as ScrollBehavior});};
-  const send=(delta:number)=>{if(!el.querySelector('[data-viewing=true]'))el.dispatchEvent(new CustomEvent('gojet:preview-depth',{detail:delta}));};
-  const inGate=(delta:number)=>{const r=el.getBoundingClientRect();return r.top>=-4&&r.top<=Math.max(4,Math.min(innerHeight*.75,Math.max(0,delta)))&&r.bottom>=innerHeight-4;};
-  const wheel=(e:WheelEvent)=>{if(red()||e.ctrlKey||e.metaKey||performance.now()<ignoreUntil)return;
-    if(e.target instanceof Element&&e.target.closest('dialog,.sfh,.gj-previews__viewer'))return;
-    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);lastIntent=performance.now();
-    if(!locked&&d>0&&inGate(d))lock();
-    if(locked){e.preventDefault();send(d);}
-  };
-  const touchStart=(e:TouchEvent)=>{lastTouch=e.touches[0]?.clientY??null;lastIntent=performance.now();};
-  const touchMove=(e:TouchEvent)=>{const y=e.touches[0]?.clientY;if(y===undefined||lastTouch===null)return;const d=lastTouch-y;lastTouch=y;lastIntent=performance.now();if(red()||performance.now()<ignoreUntil)return;
-    if(e.target instanceof Element&&e.target.closest('dialog,.sfh,.gj-previews__viewer'))return;
-    if(!locked&&d>0&&inGate(d))lock();
-    if(locked){if(e.cancelable)e.preventDefault();if(e.touches.length===1)send(d*1.55);}
-  };
-  const onScroll=()=>{const y=window.scrollY,r=el.getBoundingClientRect(),down=y>lastY;lastY=y;
-    if(red()){if(locked)unlock();return;}
-    if(locked){if(Math.abs(r.top)>innerHeight*.6){unlock();return;}if(Math.abs(r.top)>2)window.scrollTo({top:anchor(),behavior:'instant' as ScrollBehavior});return;}
-    if(down&&performance.now()-lastIntent<900&&performance.now()>ignoreUntil&&r.top<=1&&r.top>-innerHeight*.65)lock();
-  };
-  const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){if(document.documentElement.dataset.previewFull==='true'){setFull(false);return;}if(locked&&!el.querySelector('[data-viewing=true]'))el.querySelector<HTMLElement>('.gj-previews__next')?.focus({preventScroll:true});return;}
-    if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,dialog,canvas'))return;
-    const d=({ArrowDown:80,ArrowUp:-80,PageDown:innerHeight*.7,PageUp:-innerHeight*.7,' ':innerHeight*.65} as Record<string,number>)[e.key];
-    if(!d||red()||performance.now()<ignoreUntil)return;lastIntent=performance.now();if(!locked&&d>0&&inGate(d))lock();if(locked){e.preventDefault();send(e.shiftKey&&e.key===' '?-d:d);}
-  };
-  const onNavigate=()=>unlock();
-  window.addEventListener('wheel',wheel,{passive:false});window.addEventListener('touchstart',touchStart,{passive:true});window.addEventListener('touchmove',touchMove,{passive:false});window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('keydown',key);window.addEventListener('gojet:navigate',onNavigate);el.addEventListener('gojet:preview-engage',lock);
-  return()=>{unlock();release.current=()=>{};window.removeEventListener('wheel',wheel);window.removeEventListener('touchstart',touchStart);window.removeEventListener('touchmove',touchMove);window.removeEventListener('scroll',onScroll);window.removeEventListener('keydown',key);window.removeEventListener('gojet:navigate',onNavigate);el.removeEventListener('gojet:preview-engage',lock);};
- },[]);
+  if(!full)return;
+  const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented&&!stage.current?.querySelector('[data-viewing=true]')){if(document.fullscreenElement!==stage.current){event.preventDefault();setFull(false);}}};
+  window.addEventListener('keydown',key);
+  return()=>window.removeEventListener('keydown',key);
+ },[full]);
  useEffect(()=>{const el=section.current;if(!el)return;const io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setNear(true);io.disconnect();}},{rootMargin:'65% 0px'});io.observe(el);return()=>io.disconnect();},[]);
- return <section ref={section} id="previews" className="gj-previews-chapter" data-tone="light" aria-label={u[6]}><div ref={stage} className="gj-previews gj-previews--inline" data-full={full?'true':'false'}>{near?<World u={u}/>:<h2 className="gj-previews__placeholder">Previews</h2>}<a href="#ajuda" className="gj-previews__next" aria-label={nextLabel} title={nextLabel} onClick={e=>{e.preventDefault();advance();}}><svg viewBox="0 0 24 28" width="24" height="28" fill="none" aria-hidden="true"><path d="M12 4v18m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></a><button type="button" className="gj-previews__full" aria-label={full?closeFullLabel:fullLabel} title={full?closeFullLabel:fullLabel} aria-pressed={full} onClick={()=>void toggleFull()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d={full?'M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4':'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5'} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></section>;
+ return <section ref={section} id="previews" className="gj-previews-chapter" data-tone="light" aria-label={u[6]}><div ref={stage} className="gj-previews gj-previews--inline" data-full={full?'true':'false'}>{near?<World u={u}/>:<h2 className="gj-previews__placeholder">Previews</h2>}{full&&<a href="#ajuda" className="gj-previews__next" aria-label={nextLabel} title={nextLabel} onClick={e=>{e.preventDefault();advance();}}><svg viewBox="0 0 24 28" width="24" height="28" fill="none" aria-hidden="true"><path d="M12 4v18m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></a>}<button type="button" className="gj-previews__full" aria-label={full?closeFullLabel:fullLabel} title={full?closeFullLabel:fullLabel} aria-pressed={full} onClick={()=>void toggleFull()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d={full?'M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4':'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5'} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div></section>;
 }

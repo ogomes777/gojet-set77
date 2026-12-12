@@ -17,17 +17,17 @@ export function unlockHero() {
   syncHeroGate();
   window.dispatchEvent(new Event('gojet:hero-unlocked'));
 }
-export function navigate(hash: string, opts: { focus?: boolean } = {}) {
+export function navigate(hash: string, opts: { focus?: boolean; behavior?: ScrollBehavior } = {}) {
   const id = hash.replace('#', '');
   const el = document.getElementById(ALIAS[id] ?? id);
   if (!el) return;
-  window.dispatchEvent(new CustomEvent('gojet:navigate',{detail:id}));
   if (id !== 'top') unlockHero();
   const motion = document.documentElement.dataset.motion;
   const isChapter = el.classList.contains('chapter') && motion !== 'reduced';
   const range = el.offsetHeight - window.innerHeight;
   const top = el.getBoundingClientRect().top + window.scrollY + (isChapter && el.id !== 'top' ? Math.max(0, range * (OFFSET[el.id] ?? 0.14)) : 0);
-  window.scrollTo({ top, behavior: 'auto' });
+  const reduced=motion==='reduced'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top, behavior: reduced?'auto':opts.behavior??'auto' });
   history.replaceState(null, '', `#${id}`);
   if (opts.focus === false) return;
   const target = (el.querySelector('[data-focus-target]') as HTMLElement | null) ?? (document.querySelector(`[data-focus-for="${el.id}"]`) as HTMLElement | null) ?? el;
