@@ -238,3 +238,11 @@ html[data-theme='dark'] .jf-b .jf__logo-orbit .gj-logo b{animation-name:jf-logo-
 @media(max-width:860px){.jf-b .jf__cols{margin-top:clamp(30px,6svh,58px);gap:13px 18px}.jf-b .jf__cols a{font-size:11px}.jf__front--official{left:72%;width:min(66vw,48svh);transform:translate3d(-50%,calc(-106% + var(--front)*(106% + 13svh)),0);opacity:calc(min(1,var(--front)*3)*(1 - var(--foot)*.65))}}
 html[data-motion='reduced'] .jf-b .jf__logo-orbit .gj-logo b{animation:none}
 @media(prefers-reduced-motion:reduce){.jf-b .jf__logo-orbit .gj-logo b{animation:none}.jf__front--official video{display:none}}
+
+/* Independent final chapters: retain the original wheel and footer assets, but split their scroll acts. */
+.jf--contact{height:185svh}
+.jf--footer{height:180svh}
+@media(max-width:860px){.jf--contact{height:190svh}.jf--footer{height:170svh}}
+html[data-motion=reduced] :is(.jf--contact,.jf--footer){height:auto}
+html[data-motion=reduced] .jf--contact .jf__stage{min-height:0}
+@media(prefers-reduced-motion:reduce){.jf--contact,.jf--footer{height:auto}.jf--contact .jf__stage,.jf--footer .jf__stage{position:relative;height:auto;min-height:100svh}.jf--contact .jf-a{position:relative;top:auto;transform:none;max-width:none;padding:100px 0 40px;opacity:1}.jf--footer .jf-b{position:relative;inset:auto;min-height:100svh;opacity:1}}

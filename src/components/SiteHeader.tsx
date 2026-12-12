@@ -10,7 +10,7 @@ import MenuIdentity from './MenuIdentity';
 import HeaderRasterLogo from './HeaderRasterLogo';
 import { LANGS, initPrefs, setLang, setTheme, useLang, useM, useTheme, type Lang } from '@/i18n';
 
-const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'ajuda', 'contato'] as const;
+const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'contato', 'ajuda'] as const;
 const FLAGS: Record<Lang, string> = { pt: '🇧🇷', en: '🇬🇧', es: '🇪🇸', it: '🇮🇹', fr: '🇫🇷', de: '🇩🇪', ja: '🇯🇵', zh: '🇨🇳', ko: '🇰🇷' };
 const SECTION_IDS: Record<(typeof SECTIONS)[number], string[]> = {
   produto: ['portal', 'produto'], uso: ['como-usar', 'regras'], cidades: ['rotas-preview'], preco: ['preco'], ajuda: ['ajuda'], contato: ['contato'],

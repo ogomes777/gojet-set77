@@ -75,3 +75,13 @@ html[data-motion=reduced] .gj-previews__viewer,html[data-motion=reduced] .gj-pre
 .gj-previews :is(canvas,img,video){-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 .gj-previews video::-webkit-media-controls-download-button{display:none}
 .gj-previews video::-webkit-media-controls-overflow-button{display:none}
+
+/* Gallery is now a real landing chapter, not a footer modal. Normal wheel/touch keeps page scroll. */
+.gj-previews-chapter{position:relative;height:100svh;background:#0b1c30;isolation:isolate}
+.gj-previews.gj-previews--inline{position:relative;inset:auto;width:100%;height:100%;z-index:0;overscroll-behavior:auto}
+.gj-previews--inline .gj-previews__header{top:max(76px,10svh)}
+.gj-previews--inline .gj-previews__field canvas{touch-action:pan-y}
+.gj-previews--inline .gj-previews__world[data-explore=true] .gj-previews__field canvas{touch-action:none}
+.gj-previews--inline .gj-previews__actions button[aria-pressed=true]{color:#7bcaff;opacity:1}
+.gj-previews--inline .gj-previews__placeholder{margin:0;position:absolute;top:12%;left:24px;color:#d0eaff;font-size:38px}
+.gj-previews--inline .gj-previews__media-frame :is(video,img){max-height:68svh}
