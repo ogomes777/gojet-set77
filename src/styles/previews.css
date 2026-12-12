@@ -68,3 +68,10 @@ html[data-motion=reduced] .gj-previews__viewer,html[data-motion=reduced] .gj-pre
 .gj-previews .gj-previews__media-frame .gj-previews__back{position:absolute;top:0;left:-44px;z-index:2;filter:drop-shadow(0 1px 3px #000b)}
 .gj-previews .gj-previews__media-frame .gj-previews__back:is(:hover,:active,:focus-visible){filter:drop-shadow(0 0 7px #359bff)}
 @media(max-width:860px){.gj-previews .gj-previews__media-frame .gj-previews__back{left:3px;top:3px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #000)}}
+
+/* GOJET optical atmosphere; native save/drag affordances discouraged only on gallery media. */
+.gj-previews{background:#0b1c30}
+.gj-previews__viewer{background:#061322f2}
+.gj-previews :is(canvas,img,video){-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.gj-previews video::-webkit-media-controls-download-button{display:none}
+.gj-previews video::-webkit-media-controls-overflow-button{display:none}

@@ -45,19 +45,26 @@ export function mountInfinitePortfolio(dialog:HTMLElement, reduced:boolean, cata
  };
  const pick=(x:number,y:number)=>{for(let i=drawn.length-1;i>=0;i--){const p=drawn[i];if(p.opacity>.38&&x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h)return p.card;}return null;};
  function resize(){const r=canvas.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);const dpr=Math.min(devicePixelRatio||1,1.75);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);
- // Cache the static energy atmosphere instead of rebuilding gradients per frame.
- backdrop=document.createElement('canvas');backdrop.width=Math.ceil(W);backdrop.height=Math.ceil(H);const b=backdrop.getContext('2d')!;b.fillStyle='#05090e';b.fillRect(0,0,W,H);
- for(const [x,y,r,col] of [[W*.19,H*.19,Math.max(W,H)*.55,'rgba(30,108,159,.18)'],[W*.78,H*.75,Math.max(W,H)*.4,'rgba(45,121,230,.16)']] as const){const grad=b.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');b.fillStyle=grad;b.fillRect(0,0,W,H);}
- b.strokeStyle='#64b5df0b';b.lineWidth=1;for(let i=-H;i<W+H;i+=68){b.beginPath();b.moveTo(i,0);b.lineTo(i+H*.55,H);b.stroke();}for(let y=0;y<H;y+=68){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke();}
+ // Render the GOJET optical glass atmosphere once per resize, behind the spatial field.
+ const d=Math.min(devicePixelRatio||1,1.75);
+ backdrop=document.createElement('canvas');backdrop.width=Math.ceil(W*d);backdrop.height=Math.ceil(H*d);const b=backdrop.getContext('2d')!;b.setTransform(d,0,0,d,0,0);
+ const base=b.createLinearGradient(0,0,W,H);base.addColorStop(0,'#0b1c30');base.addColorStop(.49,'#0c2038');base.addColorStop(1,'#050d1b');b.fillStyle=base;b.fillRect(0,0,W,H);
+ for(const [x,y,r,col] of [[W*.46,H*.25,Math.max(W,H)*.62,'#2875b94a'],[W*.92,H*.54,Math.max(W,H)*.47,'#2679c52a'],[W*.10,H*.88,Math.max(W,H)*.48,'#184a8d32']] as const){const grad=b.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');b.fillStyle=grad;b.fillRect(0,0,W,H);}
+ // Smooth optical reflections; no asphalt grid or energy streaks.
+ const sheen=b.createLinearGradient(0,0,W,H*.75);sheen.addColorStop(0,'#bce6ff12');sheen.addColorStop(.37,'#a2d7ff00');sheen.addColorStop(.68,'#a2d7ff00');sheen.addColorStop(1,'#6abaff12');b.fillStyle=sheen;b.fillRect(0,0,W,H);
+ // Monumental extruded glass lettering, cached at display resolution.
+ const size=Math.min(W*.17,H*.22),cx=W/2,ty=H*.065,depth=Math.max(3,size*.038);
+ b.save();b.font='900 '+size+'px system-ui';b.textAlign='center';b.textBaseline='top';b.lineJoin='round';
+ for(let i=Math.ceil(depth);i>0;i--){b.fillStyle='rgba(9,39,70,.40)';b.strokeStyle='rgba(73,147,213,.10)';b.lineWidth=1;b.fillText('PREVIEWS',cx+i*.45,ty+i);b.strokeText('PREVIEWS',cx+i*.45,ty+i);}
+ const glass=b.createLinearGradient(0,ty,0,ty+size);glass.addColorStop(0,'#c6eaff80');glass.addColorStop(.19,'#78bfff39');glass.addColorStop(.48,'#4194d51c');glass.addColorStop(.72,'#91caff43');glass.addColorStop(1,'#215b9b20');b.fillStyle=glass;b.strokeStyle='#b8e2ff80';b.lineWidth=Math.max(.8,size*.006);b.shadowColor='#409cff50';b.shadowBlur=12;b.fillText('PREVIEWS',cx,ty);b.strokeText('PREVIEWS',cx,ty);b.shadowBlur=0;
+ b.strokeStyle='#e3f5ff29';b.lineWidth=.7;b.strokeText('PREVIEWS',cx,ty+.7);b.restore();
+
  }
  function frame(t:number){if(!running)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(flight){const u=clamp((t-flight.start)/flight.duration,0,1),ease=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;for(const k of axes)cam[k]=flight.from[k]+(flight.to[k]-flight.from[k])*ease;if(u>=1){const opening=flight.opening;flight=null;goal=null;if(opening&&focused){viewing=true;select(focused.item);}else{focused=null;origin=null;label.hidden=true;playClips(drift&&!document.hidden);}}}
  else if(!viewing){for(const k of axes){cam[k]+=velocity[k]*dt;velocity[k]*=Math.exp(-dt*3.5);}if(drift&&!pointers.size)cam.z+=dt*52;}
- g.globalAlpha=1;if(backdrop)g.drawImage(backdrop,0,0,W,H);else{g.fillStyle='#05090e';g.fillRect(0,0,W,H);}
- // Fine luminous energy filaments: restrained, autonomous and behind all thumbnails.
- if(!reduced){for(let i=0;i<18;i++){const phase=((t*.000045+rand(i+381))%1+1)%1,x=(rand(i+9)*W+cam.x*.025)%W,y=phase*H;g.strokeStyle=i%4===0?'#63b7ff42':'#74bbdf25';g.lineWidth=.75;g.beginPath();g.moveTo(x,y);g.lineTo(x+14,y-36);g.stroke();}}
+ g.globalAlpha=1;if(backdrop)g.drawImage(backdrop,0,0,W,H);else{g.fillStyle='#0b1c30';g.fillRect(0,0,W,H);}
  const f=Math.min(W,H)*.85,projected:Projection[]=[];
- g.save();g.font='800 '+Math.min(W*.17,H*.22)+'px system-ui';g.textAlign='center';g.textBaseline='top';const glass=g.createLinearGradient(0,0,0,H*.23);glass.addColorStop(0,'#b9e7ff40');glass.addColorStop(.6,'#448ed424');glass.addColorStop(1,'#15548c08');g.fillStyle=glass;g.strokeStyle='#91cfff65';g.lineWidth=1;g.fillText('PREVIEWS',W/2,H*.06);g.strokeText('PREVIEWS',W/2,H*.06);g.restore();
  for(const c of cards){const r=relative(c);if(r.z<NEAR||r.z>FAR)continue;const scale=f/r.z,w=c.size*scale,h=w*9/16,x=W/2+r.x*scale-w/2,y=H/2+r.y*scale-h/2;if(x+w<0||x>W||y+h<0||y>H)continue;const opacity=Math.min(1,(r.z-NEAR)/160,(FAR-r.z)/650,.22+Math.pow(1-r.z/FAR,.85)*.9);projected.push({card:c,x,y,w,h,z:r.z,opacity});}
  projected.sort((a,b)=>a.card===focused?1:b.card===focused?-1:b.z-a.z);drawn=projected;
  for(const p of projected){const {x,y,w,h,card}=p;const flying=flight?.opening?clamp((t-flight.start)/flight.duration,0,1):viewing?1:0;g.globalAlpha=card===focused?Math.max(p.opacity,.95):p.opacity*(1-flying*.48);g.drawImage(card.item.image,x,y,w,h);const v=card.item.clip;if(v&&v.readyState>=2&&w>150&&!document.hidden){const scale=Math.min(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*scale,vh=v.videoHeight*scale;g.fillStyle='#071322';g.fillRect(x,y,w,h);g.drawImage(v,x+(w-vw)/2,y+(h-vh)/2,vw,vh);}if(card===hover||card===focused){g.strokeStyle=card===focused?'#7ccaff':'#ffffffaa';g.lineWidth=1;g.strokeRect(x,y,w,h);}}
