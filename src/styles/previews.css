@@ -40,3 +40,24 @@ html[data-motion=reduced] .gj-previews,html[data-motion=reduced] .gj-previews__g
 .gj-previews__gate svg,.gj-previews__gate path{pointer-events:none}
 .gj-previews[open]{position:fixed;z-index:10000;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){.jf-b .gj-previews__gate:not(:disabled){opacity:1}}
+
+/* Bare, accessible controls. The small glyphs retain a 44px touch target. */
+.gj-previews .gj-previews__actions button,.gj-previews .gj-previews__back{
+ display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;
+ border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
+ color:#edf7ff;opacity:.78;filter:drop-shadow(0 1px 3px #000b);
+ transition:color .2s,opacity .2s,filter .2s,transform .2s;
+}
+.gj-previews .gj-previews__actions button:is(:hover,:active,:focus-visible),.gj-previews .gj-previews__back:is(:hover,:active,:focus-visible){background:none;box-shadow:none;opacity:1;color:#7bcaff;filter:drop-shadow(0 0 7px #359bff);transform:scale(1.08)}
+.gj-previews .gj-previews__actions button:focus-visible,.gj-previews .gj-previews__back:focus-visible{outline:1px solid #7bcaff;outline-offset:-4px}
+.gj-previews__actions{gap:2px}
+.gj-previews__play{display:none}
+[data-ip-motion][data-playing=false] .gj-previews__pause{display:none}
+[data-ip-motion][data-playing=false] .gj-previews__play{display:block}
+.gj-previews .gj-previews__back{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left))}
+.gj-previews__viewer{animation:gj-viewer-arrive .35s ease-out both;backdrop-filter:none;background:#030811f0}
+.gj-previews__media{animation:gj-media-arrive .48s cubic-bezier(.2,.75,.2,1) both}
+@keyframes gj-viewer-arrive{from{opacity:0}to{opacity:1}}
+@keyframes gj-media-arrive{from{opacity:.6;transform:scale(.95)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gj-previews__viewer,.gj-previews__media{animation:none}}
+html[data-motion=reduced] .gj-previews__viewer,html[data-motion=reduced] .gj-previews__media{animation:none}

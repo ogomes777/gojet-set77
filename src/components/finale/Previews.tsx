@@ -27,21 +27,22 @@ function catalog(u:Labels):PreviewMedia[]{
  return [...videos,{title:u[9],kind:'video',src:'/media/hero-1080.mp4',poster:'/media/hero-poster.webp',credit:'SET77 Labs · JET',alt:u[9]},{title:u[10],kind:'video',src:'/media/jet-como-usar-1080.mp4',poster:'/media/jet-como-usar-poster.webp',credit:'Acervo JET',alt:u[10]},...photos];
 }
 function World({u,onClose}:{u:Labels;onClose:()=>void}){
+ const returnToWorld=useRef<(()=>boolean)|null>(null);
  const world=useRef<HTMLDivElement>(null),playerClose=useRef<HTMLButtonElement>(null),[selected,setSelected]=useState<PreviewMedia|null>(null),[ready,setReady]=useState(false),[failed,setFailed]=useState(false);
  useEffect(()=>{let stopped=false,stop:(()=>void)|undefined;const el=world.current;if(!el)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduced';
- import('./preview-engine').then(({mountInfinitePortfolio})=>{if(stopped)return;const motor=mountInfinitePortfolio(el,reduced,catalog(u),setSelected,{pause:u[1],resume:u[2]});stop=motor.stop;motor.start();setReady(true);}).catch(()=>{if(!stopped)setFailed(true);});
- return()=>{stopped=true;stop?.();};},[u]);
+ import('./preview-engine').then(({mountInfinitePortfolio})=>{if(stopped)return;const motor=mountInfinitePortfolio(el,reduced,catalog(u),setSelected,{pause:u[1],resume:u[2]});stop=motor.stop;returnToWorld.current=motor.unfocus;motor.start();setReady(true);}).catch(()=>{if(!stopped)setFailed(true);});
+ return()=>{stopped=true;returnToWorld.current=null;stop?.();};},[u]);
  useEffect(()=>{if(selected)playerClose.current?.focus();},[selected]);
- const back=()=>{setSelected(null);world.current?.querySelector('canvas')?.focus();};
+ const back=()=>{returnToWorld.current?.();setSelected(null);world.current?.querySelector('canvas')?.focus({preventScroll:true});};
  return <div ref={world} className="gj-previews__world">
   <div className="gj-previews__field"><canvas data-ip-canvas tabIndex={0} aria-label={u[5]}/></div>
-  <header className="gj-previews__header"><div><h2 id="gj-previews-title">Previews</h2></div><div className="gj-previews__actions"><button type="button" data-ip-motion>{u[1]}</button><button type="button" data-ip-reset>{u[3]}</button><button type="button" aria-label={u[4]} onClick={onClose}>×</button></div></header>
+  <header className="gj-previews__header"><div><h2 id="gj-previews-title">Previews</h2></div><div className="gj-previews__actions"><button type="button" data-ip-motion aria-label={u[1]} title={u[1]}><svg className="gj-previews__pause" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg><svg className="gj-previews__play" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 11 7-11 7V5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg></button><button type="button" aria-label={u[4]} title={u[4]} onClick={onClose}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button></div></header>
   <p data-ip-title hidden className="sr-only"/>
   <p className="gj-previews__hint">{u[5]}</p>
   {!ready&&!failed&&<p className="gj-previews__loading">Previews…</p>}
   {failed&&<div className="gj-previews__fallback">{catalog(u).map(m=><button type="button" key={m.src} onClick={()=>setSelected(m)}><img src={m.poster} alt={m.alt} loading="lazy"/><span>{m.title}</span></button>)}</div>}
-  {selected&&<div className="gj-previews__viewer" onClick={back} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();back();}}}><div className="gj-previews__media" onClick={e=>e.stopPropagation()}><button ref={playerClose} type="button" className="gj-previews__back" onClick={back} aria-label={u[8]}>←</button>{selected.kind==='video'?<video key={selected.src} src={selected.src} poster={selected.poster} controls autoPlay muted playsInline/>:<img src={selected.src} alt={selected.alt}/>}<p>{selected.title} <small>{selected.credit}{selected.source&&<> · <a data-external-source href={selected.source} target="_blank" rel="noopener noreferrer">{u[7]} ↗</a></>}</small></p></div></div>}
+  {selected&&<div className="gj-previews__viewer" onClick={back} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();back();}}}><div className="gj-previews__media" onClick={e=>e.stopPropagation()}><button ref={playerClose} type="button" className="gj-previews__back" onClick={back} aria-label={u[8]} title={u[8]}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button>{selected.kind==='video'?<video key={selected.src} src={selected.src} poster={selected.poster} controls autoPlay muted playsInline/>:<img src={selected.src} alt={selected.alt}/>}<p>{selected.title} <small>{selected.credit}{selected.source&&<> · <a data-external-source href={selected.source} target="_blank" rel="noopener noreferrer">{u[7]} ↗</a></>}</small></p></div></div>}
  </div>;
 }
 export default function Previews({active}:{active:boolean}){
