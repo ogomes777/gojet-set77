@@ -276,3 +276,20 @@ html:not([data-motion=reduced]) .gj-fr__value,html:not([data-motion=reduced]) .g
 html:not([data-motion=reduced]) .gj-fr__desc{font-size:9px;line-height:1.1}
 }
 }
+
+/* Neural optical refinement: crisp, layered filaments and a short directional reveal for the final copy. */
+@media(prefers-reduced-motion:no-preference){
+html:not([data-motion=reduced]) .gj-fr__wire-line{stroke:url(#gj-fr-neural-ink);stroke-width:1.35;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gj-fr__wire-halo,.gj-fr__wire-pulse{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gj-fr__wire-halo{stroke:#67baff;stroke-width:4;filter:drop-shadow(0 0 4px #64b8ff88)}
+.gj-fr__wire-pulse{stroke:#b8efff;stroke-width:2.6;stroke-dasharray:.12 1.8;filter:drop-shadow(0 0 3px #1676ed) drop-shadow(0 0 6px #63c9ff)}
+.gj-fr__wire-node{fill:#287ed8;filter:drop-shadow(0 0 4px #4ca8ff88)}
+.gj-fr__wire-ring{fill:none;stroke:#62acfa;stroke-width:1;vector-effect:non-scaling-stroke}
+html:not([data-motion=reduced]) .gj-fr__guides .gj-fr__copy h3{font-size:clamp(32px,3.5vw,60px);margin-bottom:12px;letter-spacing:-.05em;clip-path:inset(0 calc((1 - var(--guide-reveal,0))*100%) 0 0);transform:translateX(calc((1 - var(--guide-reveal,0))*-14px))}
+html:not([data-motion=reduced]) .gj-fr__guides .gj-rules__note{font-size:clamp(12px,1.15vw,17px)}
+html:not([data-motion=reduced]) .gj-fr__guides .gj-fr__links{opacity:clamp(0,(var(--guide-reveal,0) - .2)/.8,1)}
+@media(max-width:900px){
+html:not([data-motion=reduced]) .gj-fr__guides .gj-fr__copy h3{font-size:clamp(25px,5.2vw,36px)}
+html:not([data-motion=reduced]) .gj-fr__guides .gj-rules__note{font-size:clamp(11px,2.5vw,14px)}
+}
+}

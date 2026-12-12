@@ -58,7 +58,7 @@ function portalOrigin(h2: HTMLElement, stage: DOMRect) {
 }
 
 /** Six independent, reversible connections from the brain to the original rule renders. */
-const NODE_START = .375, NODE_END = .79, GUIDE_START = .805, GUIDE_FULL = .855;
+const NODE_START = .375, NODE_END = .79, GUIDE_START = .805, GUIDE_FULL = .84;
 const nodeProgress = (p: number, i: number) => ramp(p, NODE_START + i * (NODE_END - NODE_START) / 6, NODE_START + (i + .82) * (NODE_END - NODE_START) / 6);
 
 export function useFirstRide(refs: Refs) {
@@ -89,6 +89,9 @@ export function useFirstRide(refs: Refs) {
     });
     const lines = Array.from(wire.querySelectorAll<SVGPathElement>('.gj-fr__wire-line'));
     const nodes = Array.from(wire.querySelectorAll<SVGCircleElement>('.gj-fr__wire-node'));
+    const halos = Array.from(wire.querySelectorAll<SVGPathElement>('.gj-fr__wire-halo'));
+    const pulses = Array.from(wire.querySelectorAll<SVGPathElement>('.gj-fr__wire-pulse'));
+    const rings = Array.from(wire.querySelectorAll<SVGCircleElement>('.gj-fr__wire-ring'));
     const root = document.documentElement;
     const fine = matchMedia('(pointer: fine)');
     const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,9 +106,9 @@ export function useFirstRide(refs: Refs) {
     // busto: quadro atual (giro) e inclinação (olhar para cima/baixo), ambos com inércia
     let yaw = FRONT, shown = -1, landed = -1, diveA = 0, settle = false, kSize = 1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
     let pointer = { x: 0.5, y: 0.5, inside: false };
-    let touch: { id: number; x: number; y: number; mode?: 'x' | 'y' } | null = null;
-    /** Arrasto horizontal no toque: deslocamento do giro (quadros) que fica onde o dedo deixou. */
-    let drag = 0;
+    // Direct touch gestures preserve both axes without intercepting native vertical page scrolling.
+    let touch: {id:number;x:number;y:number;yaw:number;pitch:number} | null = null;
+    let touchYaw: number | null = null, touchPitch = 0;
     // paralaxe do cursor (camadas separadas reagem em profundidades diferentes)
     let tilt = { x: 0, y: 0 }, tiltS = { x: 0, y: 0 };
 
@@ -120,13 +123,13 @@ export function useFirstRide(refs: Refs) {
         const hi = (sc.art?.clientWidth ?? 0) * (devicePixelRatio || 1) > 820;
         for (const pc of sc.pieces) { const src = (hi ? pc.el.dataset.src : pc.el.dataset.src800) ?? ''; if (src && !pc.el.getAttribute('src')) pc.el.src = src; }
       }
-      if (mode() !== 'cinematic') return;
+      if (mode() === 'reduced') return;
       loaded = true;
       // menor fonte que ainda entrega 1 px de vídeo por px de tela no close do mergulho (4K nativo em telas densas)
       const portrait = stage.clientHeight > stage.clientWidth * 1.05;
       const need = stage.clientHeight * (portrait ? 0.86 : 1.22) * Math.min(2.5, devicePixelRatio || 1) * 1.8;
       const save = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      const cap = save ? 1080 : fine.matches ? 2160 : 1440;
+      const cap = save || mode() === 'lite' ? 1080 : fine.matches ? 2160 : 1440;
       const ok = BUST.sources.filter((s) => s.size <= cap);
       video.src = ([...ok].reverse().find((s) => s.size >= need) ?? ok[0]).src;
       video.preload = 'auto';
@@ -150,7 +153,7 @@ export function useFirstRide(refs: Refs) {
       }));
       wire.setAttribute('width', String(W)); wire.setAttribute('height', String(H));
       wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      for (const line of lines) line.style.strokeDasharray = '1 1';
+      for (const line of [...lines,...halos]) line.style.strokeDasharray = '1 1';
       unzoom(); h2.style.transform = 'none';
       const sr = stage.getBoundingClientRect(), hr = h2.getBoundingClientRect();
       head = { x: hr.left - sr.left, y: hr.top - sr.top, w: hr.width, font: parseFloat(getComputedStyle(h2).fontSize) || 100 };
@@ -182,10 +185,13 @@ export function useFirstRide(refs: Refs) {
       let y = H * (portrait ? .33 : .34);
       x = mix(x, origin.x, dv); y = mix(y, origin.y, dv);
       const push = mix(.7, 1, s.portal * s.portal);
-      let k = mix(1, (portrait ? 3.2 : 3) * push, dv);
+      const fullSize = portrait ? 1.05 : 1.18;
+      let k = mix(fullSize, (portrait ? 3.2 : 3) * push, dv);
       y -= s.exit * H * .55; k *= 1 - s.exit * .12;
       x += tiltS.x * W * .006; y += tiltS.y * H * .005;
-      brain = {x, y, w: vw * k};
+      // Track the actual video yaw so the branches remain attached as the head turns.
+      const headX = yaw < FRONT ? mix(.4597,.4912,yaw/FRONT) : mix(.4912,.5223,(yaw-FRONT)/(LAST-FRONT));
+      brain = {x:x+(headX-BUST.brain.x)*vw*k, y:y+pitch*vh*k*.027, w:vw*k};
       // escala por TAMANHO (não por transform scale): vídeo e still são desenhados na resolução real da tela em todo
       // quadro; com scale() o navegador ampliava uma rasterização antiga (borrado) e só refazia ao parar a rolagem
       // fora do mergulho a escala varia pouco (galeria): mantém o tamanho e ajusta o resto por transform, sem relayout
@@ -200,24 +206,20 @@ export function useFirstRide(refs: Refs) {
       body.style.transform = `translate3d(0,${(-b * fh * 0.006 + pitch * fh * 0.012).toFixed(2)}px,0) perspective(${(fh * 2.2).toFixed(0)}px) rotateX(${(-pitch * 9).toFixed(2)}deg) scale(${(1 + b * 0.011).toFixed(4)})`;
     };
 
-    /** Quadro-alvo do giro: balanço ambiente vivo + cursor (absoluto) + arrasto + caminhada da galeria. */
-    /**
-     * Giro do rosto: só se mexe quando a pessoa mexe (cursor, arrasto) ou rola a galeria — nada de balanço sozinho.
-     * No mergulho o rosto fica de frente (o quadro bate com o still em alta do cérebro).
-     */
+    // Scroll owns the initial turn only; once settled the original full-range motor is free again.
     const targetYaw = (s: FirstRideState) => {
-      const shift = ramp(s.p, .30, .385);
-      const sway = Math.sin(Math.PI * 2 * ramp(s.p, .30, .385)) * 4;
-      const base = mix(FRONT, 16, shift) + sway;
-      const hand = (pointer.inside ? (pointer.x - .5) * LAST * .9 : 0) + drag;
-      return Math.max(0, Math.min(LAST, base + hand * mix(1,.12,shift) * (1 - ramp(s.dive,.5,.85))));
+      const shift = ramp(s.p,.30,.385), control = ramp(s.p,.385,.405);
+      const auto = mix(FRONT,16,shift) + Math.sin(Math.PI*2*shift)*3;
+      const centre = mix(.5, H>W*1.05 ? .23 : .30,shift);
+      const mouse = pointer.x <= centre ? mix(0,FRONT,clamp(pointer.x/centre)) : mix(FRONT,LAST,clamp((pointer.x-centre)/(1-centre)));
+      const desired = pointer.inside ? mouse : touchYaw ?? 16;
+      const before = pointer.inside ? mix(auto,mouse,1-shift) : auto;
+      return mix(mix(before,desired,control),FRONT,ramp(s.dive,.5,.85));
     };
     const targetPitch = (s: FirstRideState) => {
-      // desktop: altura do cursor; toque: a própria rolagem do dedo (sem capturar o scroll)
-      const fromPointer = pointer.inside ? (pointer.y - 0.45) * 2 : 0;
-      const fromScroll = Math.max(-1, Math.min(1, scrollV / 2200));
-      // o cursor inclina junto com o giro; a rolagem só inclina fora do mergulho (o arrasto não pode girar o cérebro)
-      return Math.max(-1, Math.min(1, fromPointer * (1 - ramp(s.dive, 0.5, 0.85)) + fromScroll * clamp(1 - s.dive / 0.1)));
+      const fromPointer = pointer.inside ? clamp(pointer.y)*2-1 : touchPitch;
+      const fromScroll = Math.max(-1,Math.min(1,scrollV/2200)) * (touch ? .16 : .35);
+      return Math.max(-1,Math.min(1,(fromPointer+fromScroll)*(1-ramp(s.dive,.5,.85))));
     };
 
     const draw = (now: number) => {
@@ -272,7 +274,7 @@ export function useFirstRide(refs: Refs) {
       const ease = 1 - Math.exp(-dt * 7);
       scrollV *= Math.exp(-dt * 3.2);
       tiltS.x += (tilt.x - tiltS.x) * ease; tiltS.y += (tilt.y - tiltS.y) * ease;
-      const live = m === 'cinematic' && s.figure > 0.001;
+      const live = !reduced && s.figure > 0.001;
       if (live) {
         yaw += (targetYaw(s) - yaw) * ease;
         pitch += (targetPitch(s) - pitch) * (1 - Math.exp(-dt * 4));
@@ -308,7 +310,8 @@ export function useFirstRide(refs: Refs) {
         c.style.setProperty('--copy',reveal.toFixed(3));
         c.style.setProperty('--glow-pos',glow.pos.toFixed(3));
         c.style.setProperty('--glow',(glow.power * .4).toFixed(3));
-        c.style.transform = `translate3d(0,${((1-reveal)*8).toFixed(1)}px,0)`;
+        c.style.transform = i === 6 ? `translate3d(${(-(1-reveal)*Math.min(W*.07,90)).toFixed(1)}px,0,0)` : `translate3d(0,${((1-reveal)*8).toFixed(1)}px,0)`;
+        if(i===6) c.style.setProperty('--guide-reveal',reveal.toFixed(3));
         c.style.opacity = alpha.toFixed(3);
         c.toggleAttribute('data-current', i === 6 ? guides > .95 && exitFade > .5 : A > .5 && A < 1 && ruleFade > .5);
         c.inert = i === 6 ? guides < .95 || exitFade < .5 : false;
@@ -328,16 +331,20 @@ export function useFirstRide(refs: Refs) {
           }
         }
       });
-      // Each path starts on the right half of the visible brain and terminates at its own row.
+      // Six optical filaments. A luminous signal runs down each branch before its node settles.
       lines.forEach((line,i) => {
         const target = endpoints[i]; if (!target) return;
-        const a = nodeProgress(p,i), x = brain.x + brain.w * .045, y = brain.y + (i-2.5)*brain.w*.009;
-        const endX = target.x, endY = target.y, dx = Math.max(12,endX-x);
-        const d = `M ${x.toFixed(1)} ${y.toFixed(1)} C ${(x+dx*.38).toFixed(1)} ${y.toFixed(1)} ${(endX-dx*.28).toFixed(1)} ${endY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
-        line.setAttribute('d',d);
-        line.style.strokeDashoffset = String(1-a);
-        line.style.opacity = String(a > 0 ? (.44 + .36 * Math.sin(Math.PI*a)) : 0);
-        const node=nodes[i]; if(node){node.setAttribute('cx',String(endX));node.setAttribute('cy',String(endY));node.style.opacity=String(ramp(a,.8,1));}
+        const a = nodeProgress(p,i), x = brain.x + brain.w*.045, y = brain.y + (i-2.5)*brain.w*.012;
+        const endX=target.x, endY=target.y, dx=Math.max(12,endX-x);
+        const bendX=x+dx*.48, turnY=y+(endY-y)*.30;
+        const d=`M ${x.toFixed(1)} ${y.toFixed(1)} C ${(x+dx*.24).toFixed(1)} ${y.toFixed(1)} ${(bendX-dx*.08).toFixed(1)} ${turnY.toFixed(1)} ${bendX.toFixed(1)} ${turnY.toFixed(1)} S ${(endX-dx*.22).toFixed(1)} ${endY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+        const energy = Math.sin(Math.PI*a), arrived=ramp(a,.78,1);
+        line.setAttribute('d',d); line.style.strokeDashoffset=String(1-a); line.style.opacity=String(a>0 ? .72+.25*energy:0);
+        const halo=halos[i]; if(halo){halo.setAttribute('d',d);halo.style.strokeDashoffset=String(1-a);halo.style.opacity=String(a>0 ? .12+.48*energy:0);}
+        const pulse=pulses[i]; if(pulse){pulse.setAttribute('d',d);pulse.style.strokeDashoffset=String(.12-a);pulse.style.opacity=String(ramp(a,0,.12)*(1-ramp(a,.88,1)));}
+        const node=nodes[i],ring=rings[i];
+        if(node){node.setAttribute('cx',String(endX));node.setAttribute('cy',String(endY));node.style.opacity=String(arrived);}
+        if(ring){ring.setAttribute('cx',String(endX));ring.setAttribute('cy',String(endY));ring.setAttribute('r',String(4+3*energy));ring.style.opacity=String(arrived*.65);}
       });
       wire.style.opacity = String(ruleFade * exitFade);
       rail.forEach((r,i)=>r.style.setProperty('--on',(i<6 ? nodeProgress(p,i)*ruleFade : guides).toFixed(3)));
@@ -356,14 +363,11 @@ export function useFirstRide(refs: Refs) {
         pointer = { x: nx, y: ny, inside: true };
         queue(); return;
       }
-      if (!touch || touch.id !== e.pointerId) return;
-      const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
-      if (!touch.mode) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; touch.mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; }
-      if (touch.mode === 'x') { drag = Math.max(-LAST * 0.5, Math.min(LAST * 0.5, drag + dx / Math.max(1, r.width) * LAST * 1.25)); touch.x = e.clientX; touch.y = e.clientY; queue(); }
     };
-    const onDown = (e: PointerEvent) => { prime(); if (e.pointerType !== 'mouse') touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
-    const onUp = () => { touch = null; };
-    const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.inside = false; tilt = { x: 0, y: 0 }; touch = null; queue(); };
+    const onDown = (e: PointerEvent) => { prime(); if(e.pointerType!=='mouse') pointer.inside=false; };
+    const onUp = () => { /* Touch end is handled below, including native scroll gestures. */ };
+    const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.inside = false; tilt = { x: 0, y: 0 }; queue(); };
+
     const onScroll = () => {
       const now = performance.now(), y = scrollY;
       const dt = Math.max(8, now - (lastScrollT || now - 16));
@@ -388,9 +392,18 @@ export function useFirstRide(refs: Refs) {
     const onTouch = (e: TouchEvent) => {
       clearTimeout(cool);
       const t = e.touches[0]; if (!t) return;
+      pointer.inside=false;
+      if(e.type==='touchstart' || !touch || touch.id!==t.identifier) {
+        touch={id:t.identifier,x:t.clientX,y:t.clientY,yaw,pitch};
+      } else {
+        const dx=t.clientX-touch.x,dy=t.clientY-touch.y;
+        touchYaw=Math.max(0,Math.min(LAST,touch.yaw+dx/Math.max(100,W)*LAST*2.2));
+        touchPitch=Math.max(-1,Math.min(1,touch.pitch+dy/Math.max(100,H)*3.4));
+        queue();
+      }
       setHot(document.elementFromPoint(t.clientX, t.clientY)?.closest<HTMLElement>('.gj-fr__links a') ?? null);
     };
-    const onTouchEnd = () => { clearTimeout(cool); cool = window.setTimeout(() => setHot(null), 700); };
+    const onTouchEnd = () => { touch=null; queue(); clearTimeout(cool); cool = window.setTimeout(() => setHot(null), 700); };
 
     const io = new IntersectionObserver((entries) => { for (const en of entries) { inView = en.isIntersecting; if (inView) queue(); } });
     io.observe(runway);

@@ -43,7 +43,7 @@ export default function Rules() {
           <div className="gj-fr__entry-light" aria-hidden="true"><i/><b/></div>
 
           <div ref={refs.viewport} className="gj-fr__viewport">
-            <svg ref={refs.wire} className="gj-fr__wire" aria-hidden="true">{rows.map((r, i) => <g key={i}><path className="gj-fr__wire-line" pathLength={1} /><circle className="gj-fr__wire-node" r="2.2" /></g>)}</svg>
+            <svg ref={refs.wire} className="gj-fr__wire" aria-hidden="true"><defs><linearGradient id="gj-fr-neural-ink" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#58baff"/><stop offset="42%" stopColor="#267bdc"/><stop offset="100%" stopColor="#2059ac"/></linearGradient></defs>{rows.map((r, i) => <g key={r.k}><path className="gj-fr__wire-halo" pathLength={1}/><path className="gj-fr__wire-line" pathLength={1}/><path className="gj-fr__wire-pulse" pathLength={1}/><circle className="gj-fr__wire-ring" r="5"/><circle className="gj-fr__wire-node" r="2.5"/></g>)}</svg>
             <ol ref={refs.track} className="gj-fr__track" aria-label={`${m.rules.t1} ${m.rules.t2}`}>
               {rows.map((r, i) => {
                 const v = RULE_VISUALS[i];
