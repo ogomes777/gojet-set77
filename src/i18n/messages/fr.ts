@@ -82,7 +82,7 @@ const fr: Messages = {
     more: 'Guide complet de location',
   },
   rules: {
-    t1: 'Première', t2: 'course.', kicker: 'Six choses à garder en tête.', hintPointer: 'Bougez le curseur : il tourne le visage.', hintTouch: 'Glissez sur le côté : il tourne le visage.',
+    t1: 'Première', t2: 'course.', kicker: 'Six choses à garder en tête.', guidesTitle: 'Avant de partir.', guides: { rules: 'Tout ce qui s’applique dans la rue, en détail.', parking: 'Zone E, la photo et comment bien garer la trottinette.', safety: 'Freinage, équipement et partage de la route.', insurance: 'Comment fonctionne la couverture pendant la course.', school: 'Apprenez à rouler avec calme et en sécurité.' }, hintPointer: 'Bougez le curseur : il tourne le visage.', hintTouch: 'Glissez sur le côté : il tourne le visage.',
     rows: [
       { k: 'Âge', v: '18 ans ou plus', d: 'Les mineurs ne peuvent pas rouler, même avec l’autorisation des parents.' },
       { k: 'Permis', v: 'Pas nécessaire', d: 'La résolution CONTRAN nº 996/2023 dispense de permis, d’immatriculation et de plaque.' },

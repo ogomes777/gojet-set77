@@ -82,7 +82,7 @@ const es: Messages = {
     more: 'Guía completa de alquiler',
   },
   rules: {
-    t1: 'Primer', t2: 'viaje.', kicker: 'Seis cosas para tener en mente.', hintPointer: 'Mueve el cursor: gira el rostro.', hintTouch: 'Arrastra a los lados: gira el rostro.',
+    t1: 'Primer', t2: 'viaje.', kicker: 'Seis cosas para tener en mente.', guidesTitle: 'Antes de salir.', guides: { rules: 'Todo lo que vale en la calle, en detalle.', parking: 'Zona E, la foto y cómo dejar el patinete firme.', safety: 'Frenado, equipo y convivencia en el tránsito.', insurance: 'Cómo funciona la cobertura durante el viaje.', school: 'Aprende a conducir con calma y seguridad.' }, hintPointer: 'Mueve el cursor: gira el rostro.', hintTouch: 'Arrastra a los lados: gira el rostro.',
     rows: [
       { k: 'Edad', v: '18 años o más', d: 'Los menores no pueden andar, ni siquiera con autorización de los padres.' },
       { k: 'Licencia', v: 'No es necesaria', d: 'La Resolución CONTRAN nº 996/2023 exime de licencia de conducir, registro y placa.' },

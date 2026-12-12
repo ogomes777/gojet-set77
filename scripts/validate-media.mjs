@@ -11,7 +11,6 @@ const EXPECT = {
   'public/media/jet-como-usar-1080.mp4': { sha256: 'ea6df84c5817ad7bc3b33aaaeb95f95d48ffcd0d9ee87a42124b3b7c424f3e07', w: 1920, h: 1080, fps: '30/1', dur: 119.165 },
   'public/media/jet-como-usar-poster.webp': { sha256: '376a78c2c39d16c1bf6bcf87738a1798f5929c358eaba72aaf8271e9f0c012ac', maxBytes: 300 * 1024 },
   // Primeira corrida (handoff/PRIMEIRA_CORRIDA.md)
-  'public/first-ride/first-ride-brain-pulse-720.mp4': { sha256: '84e36e7a75aec0c305f893de8d25bb2339ce7c74af89eeca390acebf802e88c5', w: 720, h: 720, fps: '24/1', dur: 3.792 },
   'public/first-ride/first-ride-bust-1080.mp4': { sha256: '0d449ede4a6117322f36961f9815770a9abaf8cab33b72495f2ee1cc312e6c47', w: 1080, h: 1080, fps: '24/1', dur: 3.792 },
   'public/first-ride/first-ride-bust-1440.mp4': { sha256: '815600af778330dba9a2ae017a2d651510e275efdc99f7af745e24a69e78d94b', w: 1440, h: 1440, fps: '24/1', dur: 3.792 },
   'public/first-ride/first-ride-bust-2160.mp4': { sha256: 'abc1d2c9eb1bef2ad4cb0ba07e1b77ee72ca838ac773c1746834be4bd7d58f94', w: 2160, h: 2160, fps: '24/1', dur: 3.792 },

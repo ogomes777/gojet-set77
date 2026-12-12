@@ -26,16 +26,21 @@ test('primeira corrida: título, seis fatos estáveis (18 e 20 km/h) e links pre
   expect(values[0]).toContain('18 anos');
   expect(values[2]).toContain('20 km/h');
   for (const v of values) { expect(v).not.toMatch(/\b1 anos?\b/); expect(v).not.toMatch(/\b1 km\/h/); expect(v).not.toContain('25 km/h'); }
-  await expect(page.locator('#regras .gj-chips a')).toHaveCount(5);
-  await expect(page.locator('#regras .gj-rules__note')).toContainText('capacete');
+  // capacete e os cinco guias moram no último painel da galeria, com contexto
+  await expect(page.locator('#regras .gj-fr__guides .gj-rules__note')).toContainText('capacete');
+  const links = page.locator('#regras .gj-fr__links a');
+  await expect(links).toHaveCount(5);
+  for (const a of await links.all()) { await expect(a).toHaveAttribute('target', '_blank'); expect((await a.locator('span').innerText()).length).toBeGreaterThan(10); }
+  await expect(page.locator('#regras .gj-fr__idx, #regras .gj-fr__pulse')).toHaveCount(0);
 });
 
 test('primeira corrida: timeline vai e volta pelo mesmo caminho', async ({ page }) => {
-  const pts = [0.12, 0.26, 0.34, 0.6, 0.75, 0.95];
+  const pts = [0.08, 0.26, 0.34, 0.6, 0.75, 0.95];
   const down = [];
   for (const p of pts) down.push(await at(page, p));
   expect(down[0]).toMatchObject({ phase: 'title', tone: 'dark' });
   expect(down[0].cover).toBeCloseTo(1);
+  expect(down[1]).toMatchObject({ phase: 'figure', tone: 'light' });
   expect(down[2].tone).toBe('light');
   expect(down[3].phase).toBe('gallery');
   expect(down[3].gallery).toBeCloseTo(1);
@@ -49,6 +54,15 @@ test('primeira corrida: timeline vai e volta pelo mesmo caminho', async ({ page 
     expect(up[i].track).toBe(down[i].track);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('primeira corrida: painel de guias pousa no centro e seus links ficam clicáveis', async ({ page }) => {
+  await at(page, 0.885);
+  const guides = page.locator('.gj-fr__guides');
+  await expect(guides).toHaveAttribute('data-current', '');
+  const a = page.locator('.gj-fr__links a').first();
+  await expect(a).toBeInViewport();
+  expect(await a.evaluate((el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a') === el; })).toBe(true);
 });
 
 test('primeira corrida: mídia própria, sem UI, sem erro; scroll vertical nunca é capturado', async ({ page }) => {

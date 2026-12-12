@@ -82,7 +82,7 @@ const de: Messages = {
     more: 'Vollständiger Leih-Guide',
   },
   rules: {
-    t1: 'Erste', t2: 'Fahrt.', kicker: 'Sechs Dinge, die du dir merken solltest.', hintPointer: 'Bewege den Cursor: Er dreht das Gesicht.', hintTouch: 'Seitlich ziehen: Er dreht das Gesicht.',
+    t1: 'Erste', t2: 'Fahrt.', kicker: 'Sechs Dinge, die du dir merken solltest.', guidesTitle: 'Bevor du losfährst.', guides: { rules: 'Alles, was auf der Straße gilt, im Detail.', parking: 'Zone E, das Foto und wie der Roller sicher steht.', safety: 'Bremsen, Ausrüstung und Rücksicht im Verkehr.', insurance: 'Wie der Versicherungsschutz während der Fahrt funktioniert.', school: 'Lerne, ruhig und sicher zu fahren.' }, hintPointer: 'Bewege den Cursor: Er dreht das Gesicht.', hintTouch: 'Seitlich ziehen: Er dreht das Gesicht.',
     rows: [
       { k: 'Alter', v: '18 Jahre oder älter', d: 'Minderjährige dürfen nicht fahren, auch nicht mit Erlaubnis der Eltern.' },
       { k: 'Führerschein', v: 'Nicht nötig', d: 'Die Resolution CONTRAN nº 996/2023 befreit von Führerschein, Zulassung und Kennzeichen.' },

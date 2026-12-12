@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, type RefObject } from 'react';
-import { clamp, mix, ramp, isReduced } from '@/experience/motion';
+import { clamp, mix, isReduced } from '@/experience/motion';
 import { BUST } from '@/content/firstRide';
-import { breath, cardDepth, firstRideTimeline, heartbeat } from './timeline';
+import { breath, cardDepth, copyGlow, firstRideTimeline, panelProgress, type FirstRideState } from './timeline';
 
 type Refs = {
   section: RefObject<HTMLElement | null>; runway: RefObject<HTMLDivElement | null>; stage: RefObject<HTMLDivElement | null>;
   cover: RefObject<HTMLDivElement | null>; figure: RefObject<HTMLDivElement | null>; body: RefObject<HTMLDivElement | null>;
-  video: RefObject<HTMLVideoElement | null>; pulse: RefObject<HTMLVideoElement | null>;
+  video: RefObject<HTMLVideoElement | null>;
   viewport: RefObject<HTMLDivElement | null>; track: RefObject<HTMLOListElement | null>; wire: RefObject<SVGSVGElement | null>;
 };
 
@@ -72,79 +72,81 @@ function wirePath(points: { x: number; y: number }[]) {
 export function useFirstRide(refs: Refs) {
   useEffect(() => {
     const section = refs.section.current, runway = refs.runway.current, stage = refs.stage.current, cover = refs.cover.current;
-    const figure = refs.figure.current, body = refs.body.current, video = refs.video.current, pulse = refs.pulse.current;
+    const figure = refs.figure.current, body = refs.body.current, video = refs.video.current;
     const viewport = refs.viewport.current, track = refs.track.current, wire = refs.wire.current;
-    if (!section || !runway || !stage || !cover || !figure || !body || !video || !pulse || !viewport || !track || !wire) return;
+    if (!section || !runway || !stage || !cover || !figure || !body || !video || !viewport || !track || !wire) return;
     const h2 = cover.querySelector<HTMLElement>('h2')!;
     const cards = Array.from(track.children) as HTMLElement[];
     const rail = Array.from(stage.querySelectorAll<HTMLElement>('.gj-fr__rail i'));
-    const line = wire.querySelector<SVGPathElement>('.gj-fr__wire-line')!, glow = wire.querySelector<SVGPathElement>('.gj-fr__wire-glow')!;
+    const line = wire.querySelector<SVGPathElement>('.gj-fr__wire-line')!;
     const spark = wire.querySelector<SVGCircleElement>('.gj-fr__spark')!;
     const root = document.documentElement;
     const fine = matchMedia('(pointer: fine)');
     const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
 
     let raf = 0, alive = true, inView = false, loaded = false, primed = false;
-    let travel = 0, W = 0, H = 0, origin = { x: 0, y: 0, r: 8 }, wireLen = 0, zoomMax = 42;
+    let W = 0, H = 0, travel = 0, wireLen = 0, zoomMax = 42, cardW = 1;
+    let origin = { x: 0, y: 0, r: 8 };
     /** Caixa do título com escala 1 (relativa ao palco): o portal escala a FONTE, não um bitmap, para ficar nítido. */
     let head = { x: 0, y: 0, font: 100 }, zoomed = false;
-    const unzoom = () => { zoomed = false; for (const k of ['position', 'left', 'top', 'fontSize', 'whiteSpace', 'width', 'margin', 'transform'] as const) h2.style[k] = ''; };
-    let cardCenters: number[] = [], cardW = 1, pad = 0;
-    // estado do busto
-    let cur = FRONT, shown = -1, pulseShown = -1, flare = 0, lastT = 0;
-    let pointer = { x: 0.5, y: 0.5, w: 0, last: -1e9 };
+    let centers: number[] = [];
+    // busto: quadro atual (giro) e inclinação (olhar para cima/baixo), ambos com inércia
+    let yaw = FRONT, shown = -1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
+    let pointer = { x: 0.5, y: 0.5, last: -1e9 };
     let touch: { id: number; x: number; y: number; mode?: 'x' | 'y' } | null = null;
-    let drag = 0, dragLast = -1e9;
-    let tilt = { x: 0, y: 0 };
+    let drag = FRONT, dragLast = -1e9;
+    // paralaxe do cursor (camadas separadas reagem em profundidades diferentes)
+    let tilt = { x: 0, y: 0 }, tiltS = { x: 0, y: 0 };
 
+    const unzoom = () => { zoomed = false; for (const k of ['position', 'left', 'top', 'fontSize', 'whiteSpace', 'width', 'margin', 'transform'] as const) h2.style[k] = ''; };
     const mode = () => (isReduced() ? 'reduced' : root.dataset.motion === 'lite' ? 'lite' : 'cinematic');
 
     const load = () => {
-      if (loaded || mode() !== 'cinematic') return;
+      if (loaded) return;
+      // imagens dos episódios já decodificadas antes de entrarem na tela (sem "pipocar")
+      for (const img of track.querySelectorAll('img')) img.loading = 'eager';
+      if (mode() !== 'cinematic') return;
       loaded = true;
-      // escolhe a menor fonte que ainda entrega 1 px de vídeo por px de tela (4K nativo em telas densas)
+      // menor fonte que ainda entrega 1 px de vídeo por px de tela no close do mergulho (4K nativo em telas densas)
       const portrait = stage.clientHeight > stage.clientWidth * 1.05;
-      // ×1.8: o mergulho e o foco aproximam o cérebro; a fonte precisa aguentar o close
       const need = stage.clientHeight * (portrait ? 0.86 : 1.22) * Math.min(2.5, devicePixelRatio || 1) * 1.8;
       const save = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       const cap = save ? 1080 : fine.matches ? 2160 : 1440;
       const ok = BUST.sources.filter((s) => s.size <= cap);
-      video.src = ([...ok].reverse().find((s) => s.size >= need) ?? ok[0]).src; video.preload = 'auto';
-      pulse.src = BUST.pulse; pulse.preload = 'auto';
-      const ready = () => { section.dataset.media = 'ready'; queue(); };
-      video.addEventListener('loadeddata', ready, { once: true });
-      video.load(); pulse.load();
+      video.src = ([...ok].reverse().find((s) => s.size >= need) ?? ok[0]).src;
+      video.preload = 'auto';
+      // o pôster só sai quando o quadro pedido já está pintado: nada de piscar
+      const ready = () => { video.removeEventListener('seeked', ready); section.dataset.media = 'ready'; queue(); };
+      video.addEventListener('loadeddata', () => { video.addEventListener('seeked', ready); shown = -1; queue(); }, { once: true });
+      video.load();
     };
     /** iOS só decodifica quadros depois de um play(): toca mudo e pausa uma vez. */
     const prime = () => {
       if (primed || !loaded) return; primed = true;
-      for (const v of [video, pulse]) { v.muted = true; const p = v.play(); if (p) p.then(() => v.pause()).catch(() => {}); }
+      video.muted = true; const pr = video.play(); if (pr) pr.then(() => video.pause()).catch(() => {});
     };
 
     const measure = () => {
       W = stage.clientWidth; H = stage.clientHeight;
       cardW = cards[0]?.offsetWidth || 1;
-      pad = cards[0]?.offsetLeft || 0;
-      cardCenters = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-      // percurso = do 1º ao último card centrado (o texto fantasma vaza do card e não conta)
-      travel = cards.length ? Math.max(0, cardCenters[cardCenters.length - 1] - cardCenters[0]) : 0;
-      // fio neural pelos visuais
+      centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
+      // percurso = do 1º ao último painel centrado (a palavra de fundo vaza do card e não conta)
+      travel = cards.length ? Math.max(0, centers[centers.length - 1] - centers[0]) : 0;
       const pts = cards.map((c) => {
-        const art = c.querySelector<HTMLElement>('.gj-fr__art') || c;
+        const art = c.querySelector<HTMLElement>('.gj-fr__art') ?? c.querySelector<HTMLElement>('.gj-fr__links') ?? c;
         return { x: c.offsetLeft + art.offsetLeft + art.offsetWidth / 2, y: art.offsetTop + art.offsetHeight * 0.55 };
       });
-      const span = (cards.at(-1)?.offsetLeft ?? 0) + cardW + pad;
+      const span = (cards.at(-1)?.offsetLeft ?? 0) + cardW + (cards[0]?.offsetLeft ?? 0);
       wire.setAttribute('width', String(span)); wire.setAttribute('height', String(H));
       wire.setAttribute('viewBox', `0 0 ${span} ${H}`);
-      const d = wirePath(pts); line.setAttribute('d', d); glow.setAttribute('d', d);
+      const d = wirePath(pts); line.setAttribute('d', d);
       wireLen = d ? line.getTotalLength() : 0;
-      line.style.strokeDasharray = glow.style.strokeDasharray = `${wireLen} ${wireLen}`;
-      // origem do portal (com escala 1 para medir)
+      line.style.strokeDasharray = `${wireLen} ${wireLen}`;
       unzoom(); h2.style.transform = 'none';
       const sr = stage.getBoundingClientRect(), hr = h2.getBoundingClientRect();
       head = { x: hr.left - sr.left, y: hr.top - sr.top, font: parseFloat(getComputedStyle(h2).fontSize) || 100 };
       origin = portalOrigin(h2, sr);
-      // o traço precisa crescer até cobrir o palco inteiro (limitado para a fonte não estourar)
+      // o traço precisa crescer até cobrir o palco (limitado para a fonte não estourar)
       zoomMax = Math.max(24, Math.min(90, Math.hypot(W, H) / Math.max(2, origin.r * 2) * 0.62));
       h2.style.transform = '';
       queue();
@@ -155,59 +157,47 @@ export function useFirstRide(refs: Refs) {
       return clamp(-r.top / Math.max(1, runway.offsetHeight - stage.offsetHeight));
     };
 
-    /** Geometria do busto: o centro do cérebro no quadro cai em (tx,ty) com escala k. */
-    const placeFigure = (s: ReturnType<typeof firstRideTimeline>, now: number) => {
+    /** Busto: o centro do cérebro no quadro cai no ponto da cena, com escala, respiração e olhar vertical. */
+    const placeFigure = (s: FirstRideState, now: number) => {
       const portrait = H > W * 1.05;
-      const vh = H * (portrait ? 0.86 : 1.22);
-      const vw = vh * BUST.aspect;
+      const vh = H * (portrait ? 0.86 : 1.22), vw = vh * BUST.aspect;
       const bx = BUST.brain.x * vw, by = BUST.brain.y * vh;
-      // posição do cérebro na tela por cena
-      const idle = { x: W * 0.5, y: H * (portrait ? 0.33 : 0.34) };
-      const focus = { x: W * 0.5, y: H * 0.47 };
-      const gal = { x: W * (portrait ? 0.5 : 0.36), y: H * (portrait ? 0.27 : 0.36) };
-      let x = mix(idle.x, focus.x, s.focus), y = mix(idle.y, focus.y, s.focus);
-      // mergulho: o cérebro nasce dentro do ponto final do título e a câmera recua até revelar o corpo
       const dv = s.dive * s.dive * (3 - 2 * s.dive);
+      // cena: busto central → na galeria recua para o fundo; no mergulho o cérebro nasce dentro do ponto final
+      // travelling: o busto está no fundo, então desliza devagar no sentido oposto ao da câmera e recua um pouco quando ela viaja
+      const truck = (s.track - 0.5) * (portrait ? 0.16 : 0.24);
+      let x = mix(W * 0.5, W * ((portrait ? 0.5 : 0.36) - truck), s.gallery);
+      let y = mix(H * (portrait ? 0.33 : 0.34), H * (portrait ? 0.27 : 0.36), s.gallery);
       x = mix(x, origin.x, dv); y = mix(y, origin.y, dv);
-      x = mix(x, gal.x, s.gallery); y = mix(y, gal.y, s.gallery);
-      let k = (1 + 1.9 * s.focus) * mix(1, portrait ? 1.05 : 1.18, s.gallery);
-      // entrada: o busto vem de trás das letras, levemente maior
-      k *= mix(1, portrait ? 4.2 : 3.7, dv);
-      // saída: a câmera desce (a cena sobe) e recua
+      let k = mix(1, portrait ? 1.05 : 1.18, s.gallery) * mix(1, portrait ? 4.2 : 3.7, dv) * (1 - s.move * 0.05);
       y -= s.exit * H * 0.55; k *= 1 - s.exit * 0.12;
-      // inclinação sutil pelo cursor
-      x += tilt.x * W * 0.012; y += tilt.y * H * 0.01;
+      x += tiltS.x * W * 0.01; y += tiltS.y * H * 0.008;
       figure.style.width = `${vw}px`; figure.style.height = `${vh}px`;
-      figure.style.transform = `translate3d(${x - bx * k}px,${y - by * k}px,0) scale(${k})`;
-      figure.style.opacity = String(s.figure * mix(1, portrait ? 0.26 : 0.4, s.gallery));
-      // respiração: ombros sobem, peito expande (origem na base do quadro)
+      figure.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px,${(y - by * k).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+      figure.style.opacity = (s.figure * mix(1, portrait ? 0.24 : 0.3, s.gallery)).toFixed(3);
+      // respiração (ombros sobem, peito expande) + olhar para cima/baixo com pivô no pescoço
       const b = breath(now / 1000);
-      body.style.transformOrigin = `${bx}px ${vh}px`;
-      body.style.transform = `translate3d(0,${-b * vh * 0.006}px,0) scale(${1 + b * 0.011})`;
-      // pulso do cérebro: batimento duplo + flare de movimento, pequena dilatação em torno do cérebro
-      const hb = heartbeat(now / 1000);
-      const focusBoost = 0.35 * s.focus + 0.6 * s.dive * s.figure + 0.25 * s.gallery * (1 - Math.min(1, Math.abs(s.episode - Math.round(s.episode)) * 3));
-      pulse.style.opacity = String(Math.min(0.8, 0.12 + 0.36 * hb + 0.8 * flare + 0.55 * focusBoost));
-      pulse.style.transformOrigin = `${bx}px ${by}px`;
-      pulse.style.transform = `scale(${1 + 0.018 * hb + 0.03 * flare})`;
+      body.style.transformOrigin = `${bx.toFixed(1)}px ${(vh * 0.52).toFixed(1)}px`;
+      body.style.transform = `translate3d(0,${(-b * vh * 0.006 + pitch * vh * 0.012).toFixed(2)}px,0) perspective(${(vh * 2.2).toFixed(0)}px) rotateX(${(-pitch * 9).toFixed(2)}deg) scale(${(1 + b * 0.011).toFixed(4)})`;
     };
 
-    /** Quadro-alvo: balanço ambiente vivo + cursor (absoluto, com inércia) + arrasto + caminhada da galeria. */
-    const targetFrame = (s: ReturnType<typeof firstRideTimeline>, now: number) => {
+    /** Quadro-alvo do giro: balanço ambiente vivo + cursor (absoluto) + arrasto + caminhada da galeria. */
+    const targetYaw = (s: FirstRideState, now: number) => {
       const t = now / 1000;
       const sway = FRONT + 17 * Math.sin(t * 0.37) + 6 * Math.sin(t * 0.91 + 1.3);
-      const walk = 6 + s.track * 78; // na galeria o rosto acompanha os episódios
-      let f = mix(sway, mix(walk, sway, 0.25), s.gallery);
-      const pw = clamp(1 - (now - pointer.last - 2600) / 1400) * pointer.w;
+      let f = mix(sway, mix(6 + s.track * 78, sway, 0.25), s.gallery);
+      const pw = clamp(1 - (now - pointer.last - 2600) / 1400);
       if (pw > 0) f = mix(f, pointer.x * LAST, pw);
       const dw = clamp(1 - (now - dragLast - 1800) / 1600);
-      if (dw > 0) f = mix(f, clamp(drag / LAST) * LAST, dw);
+      if (dw > 0) f = mix(f, drag, dw);
       return Math.max(0, Math.min(LAST, f));
     };
-
-    const seek = (v: HTMLVideoElement, frame: number) => {
-      if (v.readyState < 1 || v.seeking) return false;
-      v.currentTime = (frame + 0.5) / FPS; return true;
+    const targetPitch = (now: number) => {
+      const pw = clamp(1 - (now - pointer.last - 2600) / 1400);
+      // desktop: altura do cursor; toque: a própria rolagem do dedo (sem capturar o scroll)
+      const fromPointer = (pointer.y - 0.45) * 2 * pw;
+      const fromScroll = Math.max(-1, Math.min(1, scrollV / 2200));
+      return Math.max(-1, Math.min(1, fromPointer + fromScroll)) + 0.12 * Math.sin(now / 1000 * 0.29);
     };
 
     const draw = (now: number) => {
@@ -222,21 +212,22 @@ export function useFirstRide(refs: Refs) {
       const st = section.style;
       st.setProperty('--fr-title', s.title.toFixed(4));
       st.setProperty('--fr-sweep', s.sweep.toFixed(4));
+      st.setProperty('--fr-kicker', s.kicker.toFixed(4));
       st.setProperty('--fr-cover', s.cover.toFixed(4));
       st.setProperty('--fr-studio', s.studio.toFixed(4));
-      st.setProperty('--fr-focus', s.focus.toFixed(4));
       st.setProperty('--fr-gallery', s.gallery.toFixed(4));
       st.setProperty('--fr-exit', s.exit.toFixed(4));
       st.setProperty('--fr-paper', s.paper.toFixed(4));
-      st.setProperty('--fr-kicker', (ramp(p, 0.1, 0.16) * (1 - ramp(p, 0.172, 0.19))).toFixed(3));
-      st.setProperty('--fr-hint', (ramp(p, 0.3, 0.34) * (1 - ramp(p, 0.42, 0.46))).toFixed(3));
+      st.setProperty('--fr-hint', s.hint.toFixed(3));
+      st.setProperty('--fr-episode', s.episode.toFixed(3));
       if (reduced) {
-        unzoom(); figure.style.transform = ''; figure.style.width = ''; figure.style.height = ''; figure.style.opacity = '';
-        track.style.transform = ''; wire.style.transform = '';
-        for (const c of cards) { c.style.transform = ''; c.style.opacity = ''; c.style.removeProperty('--reveal'); c.style.removeProperty('--d'); }
+        unzoom(); cover.style.visibility = '';
+        for (const el of [figure, body, track, wire, viewport]) el.style.transform = '';
+        figure.style.width = figure.style.height = figure.style.opacity = '';
+        for (const c of cards) { c.style.transform = c.style.opacity = ''; c.removeAttribute('style'); c.inert = false; }
         return;
       }
-      // portal: a capa (noite + letras vazadas) cresce a partir de dentro do traço
+      // portal: a capa (noite + letras vazadas) cresce a partir de dentro do ponto final
       if (s.zoom > 1.0005) {
         const z = s.zoom; zoomed = true;
         Object.assign(h2.style, { position: 'absolute', margin: '0', whiteSpace: 'nowrap', width: 'max-content', transform: 'none',
@@ -245,87 +236,113 @@ export function useFirstRide(refs: Refs) {
       cover.style.visibility = s.cover <= 0.001 ? 'hidden' : '';
 
       const dt = Math.min(0.1, lastT ? (now - lastT) / 1000 : 0.016); lastT = now;
-      if (m === 'cinematic' && s.figure > 0.001) {
-        const target = targetFrame(s, now);
-        const prev = cur;
-        cur += (target - cur) * (1 - Math.exp(-dt * 7));
-        const speed = Math.abs(cur - prev) / Math.max(0.001, dt); // quadros/s
-        flare = Math.max(flare * Math.exp(-dt * 2.6), Math.min(0.55, speed / 70), s.move * 0.45);
-        const f = Math.round(cur);
-        if (f !== shown && seek(video, f)) shown = f;
-        if (f !== pulseShown && seek(pulse, f)) pulseShown = f;
+      const ease = 1 - Math.exp(-dt * 7);
+      scrollV *= Math.exp(-dt * 3.2);
+      tiltS.x += (tilt.x - tiltS.x) * ease; tiltS.y += (tilt.y - tiltS.y) * ease;
+      const live = m === 'cinematic' && s.figure > 0.001;
+      if (live) {
+        yaw += (targetYaw(s, now) - yaw) * ease;
+        pitch += (targetPitch(now) - pitch) * (1 - Math.exp(-dt * 4));
+        const f = Math.round(yaw);
+        if (f !== shown && video.readyState >= 1 && !video.seeking) { video.currentTime = (f + 0.5) / FPS; shown = f; }
       }
       placeFigure(s, now);
 
-      // galeria: track medido + profundidade por card
-      const x = s.x;
-      track.style.transform = `translate3d(${x}px,0,0)`;
-      wire.style.transform = `translate3d(${x}px,0,0)`;
-      const centre = viewport.clientWidth / 2 - x;
+      // galeria: track medido + profundidade por painel; camadas (fundo, visual, texto) com paralaxes próprias
+      // câmera: gira para o lado da viagem e abre o quadro no meio do deslocamento; pousa reta em cada painel
+      viewport.style.transform = `translate3d(0,${(-s.exit * H * 0.34).toFixed(1)}px,0) perspective(${(W * 1.1).toFixed(0)}px) rotateY(${(-s.move * 4).toFixed(3)}deg) scale(${(1 - s.move * 0.07).toFixed(4)})`;
+      st.setProperty('--fr-move', s.move.toFixed(4));
+      st.setProperty('--fr-track', s.track.toFixed(4));
+      track.style.transform = wire.style.transform = `translate3d(${s.x.toFixed(1)}px,0,0)`;
+      track.style.setProperty('--tx', tiltS.x.toFixed(3)); track.style.setProperty('--ty', tiltS.y.toFixed(3));
+      const centre = viewport.clientWidth / 2 - s.x;
       const ep = Math.round(s.episode);
       cards.forEach((c, i) => {
-        const d = (cardCenters[i] - centre) / Math.max(1, cardW + pad * 0.25);
-        const k = cardDepth(d);
-        const enter = s.gallery;
+        const d = (centers[i] - centre) / Math.max(1, cardW);
+        const k = cardDepth(d), glow = copyGlow(i - s.scan);
         c.style.setProperty('--d', d.toFixed(3));
-        c.style.setProperty('--reveal', (k.reveal * (s.p < 0.7 ? enter : 1)).toFixed(3));
-        c.style.transform = `translate3d(0,${(1 - enter) * 60 + k.lift}px,0) perspective(1400px) rotateY(${(k.rotate + tilt.x * 4).toFixed(2)}deg) rotateX(${(-tilt.y * 3).toFixed(2)}deg) scale(${k.scale.toFixed(4)})`;
-        c.style.opacity = (k.alpha * enter).toFixed(3);
-        c.style.setProperty('--float', (Math.sin(now / 1000 * 0.9 + i * 1.7) * 0.5 + Math.sin(now / 1000 * 0.43 + i) * 0.5).toFixed(3));
-        c.toggleAttribute('data-current', i === ep && s.gallery > 0.5);
+        c.style.setProperty('--reveal', (k.reveal * (s.p < 0.7 ? s.gallery : 1)).toFixed(3));
+        c.style.setProperty('--glow-pos', glow.pos.toFixed(3));
+        c.style.setProperty('--glow', (glow.power * s.gallery).toFixed(3));
+        c.style.transform = `translate3d(0,${((1 - s.gallery) * 60 + k.lift).toFixed(1)}px,0) perspective(1600px) rotateY(${k.rotate.toFixed(2)}deg) scale(${k.scale.toFixed(4)})`;
+        c.style.opacity = (k.alpha * s.gallery).toFixed(3);
+        const current = i === ep && s.gallery > 0.5;
+        c.toggleAttribute('data-current', current);
       });
-      rail.forEach((r, i) => r.style.setProperty('--on', String(clamp(1 - Math.abs(s.episode - i)) * s.gallery)));
-      const drawn = wireLen * clamp(s.track * 1.04 + 0.02);
-      line.style.strokeDashoffset = glow.style.strokeDashoffset = String(wireLen - drawn);
-      if (wireLen) { const pt = line.getPointAtLength(drawn); spark.setAttribute('cx', String(pt.x)); spark.setAttribute('cy', String(pt.y)); }
-      wire.style.opacity = String(s.gallery);
-      st.setProperty('--fr-episode', s.episode.toFixed(3));
-      st.setProperty('--fr-pass', s.pass.toFixed(4));
-      st.setProperty('--fr-move', s.move.toFixed(4));
+      rail.forEach((r, i) => r.style.setProperty('--on', (clamp(1 - Math.abs(s.episode - i)) * s.gallery).toFixed(3)));
+      const drawn = wireLen * clamp(s.track * 1.02 + 0.01);
+      line.style.strokeDashoffset = String(wireLen - drawn);
+      if (wireLen) { const pt = line.getPointAtLength(drawn); spark.setAttribute('cx', pt.x.toFixed(1)); spark.setAttribute('cy', pt.y.toFixed(1)); }
+      wire.style.opacity = s.gallery.toFixed(3);
 
-      // laço contínuo só quando a figura está viva na tela
-      if (inView && !document.hidden && m === 'cinematic' && (s.figure > 0.001 || s.cover > 0)) queue();
+      // laço contínuo só enquanto há algo vivo na tela (busto respirando ou paralaxe assentando)
+      const settling = Math.abs(tilt.x - tiltS.x) + Math.abs(tilt.y - tiltS.y) > 0.002;
+      if (inView && !document.hidden && (live || settling)) queue();
     };
     const queue = () => { if (alive && !raf) raf = requestAnimationFrame(draw); };
 
     const onMove = (e: PointerEvent) => {
       const r = stage.getBoundingClientRect();
-      tilt = { x: (e.clientX - r.left) / r.width * 2 - 1, y: (e.clientY - r.top) / r.height * 2 - 1 };
+      const nx = clamp((e.clientX - r.left) / r.width), ny = clamp((e.clientY - r.top) / r.height);
       if (e.pointerType === 'mouse') {
-        pointer = { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height), w: 1, last: performance.now() };
+        tilt = { x: nx * 2 - 1, y: ny * 2 - 1 };
+        pointer = { x: nx, y: ny, last: performance.now() };
         queue(); return;
       }
       if (!touch || touch.id !== e.pointerId) return;
       const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
-      if (!touch.mode) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; touch.mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; if (touch.mode === 'x') drag = cur; }
+      if (!touch.mode) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; touch.mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; if (touch.mode === 'x') drag = yaw; }
       if (touch.mode === 'x') { drag = Math.max(0, Math.min(LAST, drag + dx / Math.max(1, r.width) * LAST * 1.25)); dragLast = performance.now(); touch.x = e.clientX; touch.y = e.clientY; queue(); }
     };
     const onDown = (e: PointerEvent) => { prime(); if (e.pointerType !== 'mouse') touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
     const onUp = () => { touch = null; };
-    const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.last = performance.now() - 1500; tilt = { x: 0, y: 0 }; touch = null; };
+    const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.last = performance.now() - 1500; tilt = { x: 0, y: 0 }; touch = null; queue(); };
+    const onScroll = () => {
+      const now = performance.now(), y = scrollY;
+      const dt = Math.max(8, now - (lastScrollT || now - 16));
+      scrollV = Math.max(-4000, Math.min(4000, scrollV * 0.5 + ((y - lastScroll) / dt) * 1000 * 0.5));
+      lastScroll = y; lastScrollT = now;
+      queue();
+    };
+    let lastScrollT = 0;
+    /** Teclado: um link do painel de guias focado leva a galeria até ele (nada focável fica escondido). */
+    const onFocus = (e: FocusEvent) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('.gj-fr__ep');
+      if (!li || mode() === 'reduced') return;
+      const i = cards.indexOf(li);
+      const span = runway.offsetHeight - stage.offsetHeight;
+      const top = runway.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + panelProgress(i) * span, behavior: 'instant' as ScrollBehavior });
+    };
 
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        if (en.target === runway) { inView = en.isIntersecting; if (inView) queue(); }
-        else if (en.isIntersecting) load();
-      }
-    }, { rootMargin: '0px' });
+    /** Toque: o cartão de vidro acompanha o dedo que passa sobre os guias (sem capturar o scroll). */
+    let hot: HTMLElement | null = null, cool = 0;
+    const setHot = (a: HTMLElement | null) => { if (a === hot) return; hot?.removeAttribute('data-hot'); hot = a; a?.setAttribute('data-hot', ''); };
+    const onTouch = (e: TouchEvent) => {
+      clearTimeout(cool);
+      const t = e.touches[0]; if (!t) return;
+      setHot(document.elementFromPoint(t.clientX, t.clientY)?.closest<HTMLElement>('.gj-fr__links a') ?? null);
+    };
+    const onTouchEnd = () => { clearTimeout(cool); cool = window.setTimeout(() => setHot(null), 700); };
+
+    const io = new IntersectionObserver((entries) => { for (const en of entries) { inView = en.isIntersecting; if (inView) queue(); } });
     io.observe(runway);
     const near = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) load(); }, { rootMargin: '150% 0px 150% 0px' });
     near.observe(runway);
-
     const ro = new ResizeObserver(measure); [runway, stage, viewport, track].forEach((n) => ro.observe(n));
     const mo = new MutationObserver(() => { load(); measure(); });
     mo.observe(root, { attributes: true, attributeFilter: ['data-motion', 'data-theme', 'lang'] });
     const mo2 = new MutationObserver(measure); mo2.observe(h2, { childList: true, subtree: true, characterData: true });
-    const onScroll = () => queue();
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', measure); addEventListener('pageshow', measure);
     stage.addEventListener('pointermove', onMove, { passive: true }); stage.addEventListener('pointerdown', onDown, { passive: true });
     stage.addEventListener('pointerup', onUp); stage.addEventListener('pointercancel', onUp); stage.addEventListener('pointerleave', onLeave);
+    track.addEventListener('focusin', onFocus);
+    stage.addEventListener('touchstart', onTouch, { passive: true }); stage.addEventListener('touchmove', onTouch, { passive: true });
+    stage.addEventListener('touchend', onTouchEnd); stage.addEventListener('touchcancel', onTouchEnd);
     addEventListener('touchstart', prime, { passive: true, once: true }); addEventListener('click', prime, { passive: true, once: true });
     const vis = () => { if (!document.hidden) queue(); };
     document.addEventListener('visibilitychange', vis);
-    reducedMq.addEventListener('change', measure); fine.addEventListener('change', queue);
+    reducedMq.addEventListener('change', measure);
     document.fonts?.ready.then(() => { if (alive && section.isConnected) measure(); });
     measure();
 
@@ -334,9 +351,12 @@ export function useFirstRide(refs: Refs) {
       removeEventListener('scroll', onScroll); removeEventListener('resize', measure); removeEventListener('pageshow', measure);
       stage.removeEventListener('pointermove', onMove); stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointerup', onUp); stage.removeEventListener('pointercancel', onUp); stage.removeEventListener('pointerleave', onLeave);
+      track.removeEventListener('focusin', onFocus);
+      stage.removeEventListener('touchstart', onTouch); stage.removeEventListener('touchmove', onTouch);
+      stage.removeEventListener('touchend', onTouchEnd); stage.removeEventListener('touchcancel', onTouchEnd); clearTimeout(cool);
       removeEventListener('touchstart', prime); removeEventListener('click', prime);
-      document.removeEventListener('visibilitychange', vis); reducedMq.removeEventListener('change', measure); fine.removeEventListener('change', queue);
-      video.pause(); pulse.pause();
+      document.removeEventListener('visibilitychange', vis); reducedMq.removeEventListener('change', measure);
+      video.pause();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

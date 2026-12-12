@@ -2,26 +2,27 @@
 
 Este capítulo substitui a antiga grade de regras dentro da mesma seção `#regras`. Não é uma nova landing. Hero, globo, cidades, produto 3D, HowTo, preços, ajuda e final ficam intactos. O pacote de origem é `GOJET_PRIMEIRA_CORRIDA_CLAUDE_CODE` (PROMPT_MESTRE). A base é o HEAD `8164548`, avançado sem reset a partir de `origin/set77/cities-glass-theme`.
 
-## Roteiro (progresso p do palco sticky, reversível)
+## Roteiro (progresso p do palco sticky, reversível) — v2, enxuta
 | p | Cena |
 |---|---|
-| 0–.19 | "Primeira corrida." centrado na noite, com a mesma Manrope/Bodoni e a varredura azul do HowTo, seguido de "Seis coisas para guardar na cabeça.": o cérebro e o corpo dão sentido de memória ao capítulo. O header fica em tom escuro. |
-| .19–.30 | **Mergulho na palavra.** A capa noturna (`mix-blend-mode: darken`) transforma as letras brancas em janelas. A *fonte* cresce (não um bitmap, por isso fica nítida) a partir do ponto mais espesso do último glifo, que é o ponto final de "corrida.", medido por transformada de distância. Dentro do ponto aparece o cérebro em close. |
-| .23–.40 | **Saída de dentro do cérebro.** A câmera recua do cérebro até revelar o busto inteiro. O tom do header vira claro. |
-| .30–.46 | Corpo vivo: respira, o cérebro pulsa em batimento duplo e o rosto segue o cursor. No toque, o arrasto horizontal gira o rosto e o vertical continua rolando a página. |
-| .36–.51 | Aproximação no cérebro, com pulso mais forte. |
-| .50–.86 | **Galeria lateral**, seis episódios: Idade, CNH, Velocidade, Pessoas, Álcool e Fim da corrida. A largura é medida dos centros dos cards. Cada episódio pousa no centro e há uma passagem suave entre eles. Profundidade AURA (rotateY, escala, parallax em três planos), palavra-fantasma gigante, fio neural que se desenha com uma faísca e faixa de luz em cada passagem. O rosto acompanha os episódios e o cérebro dá um flare a cada chegada. |
-| .88–1 | **Saída.** A câmera desce e um degradê branco (a cor do papel do Preço) sobe e engole o corpo, sem borda, barra ou recorte. As bordas do vídeo já são esfumadas por máscara. Por baixo estão a nota do capacete e os cinco guias. |
+| 0–.135 | "Primeira corrida." surge rápido (até .03) na noite, com uma varredura azul curta (.02–.075) e "Seis coisas para guardar na cabeça.". Header em tom escuro. Sem números de capítulo. |
+| .135–.235 | **Mergulho na palavra**, uma vez só. A capa noturna (`mix-blend-mode: darken`) transforma as letras brancas em janelas. A *fonte* cresce (nítida, não bitmap) a partir do ponto mais espesso do ponto final de "corrida.", medido por transformada de distância. |
+| .165–.31 | **Saída de dentro do cérebro.** A câmera recua do cérebro até o busto inteiro; sem segundo zoom. O tom do header vira claro. |
+| .25–.36 | Corpo vivo: respira; o rosto gira com o cursor (x) e olha para cima/baixo (y). No toque, o arrasto horizontal gira o rosto, e a própria rolagem vertical inclina a cabeça (com mola de volta), sem capturar o scroll. O cérebro não emite luz. |
+| .38–.885 | **Galeria lateral, 7 painéis**: Idade, CNH, Velocidade (20 km/h em destaque), Pessoas, Álcool, Fim da corrida e **Antes de sair** (nota do capacete + os cinco guias com uma linha de contexto cada). Cada painel pousa no centro. Visual, texto e palavra-fantasma (contorno quase invisível) são camadas separadas, cada uma com paralaxe própria ao cursor. Uma faixa de luz azul atravessa a copy principal devagar enquanto o painel está pousado, com halo desfocado fixo (só a opacidade varia). |
+| .895–1 | **Saída.** A câmera desce e um degradê branco (papel do Preço) sobe e engole o corpo, sem borda, barra ou recorte. O próximo bloco já é o Preço (cupons). |
 
 O modo reduzido (sistema ou menu GOJET) mostra título, pôster e os seis fatos em coluna, sem pin, zoom ou deslocamento. O modo lite usa o pôster estático no lugar do vídeo.
 
 ## Código
-- `src/components/sections/Rules.tsx`: markup semântico (h2, lista `ol` com `h3` por fato, links `guideHref`, nota do capacete).
-- `src/components/first-ride/timeline.ts`: matemática pura (estado = f(p)), mais `cardDepth`, `heartbeat` e `breath`.
+- `src/components/sections/Rules.tsx`: markup semântico (h2, lista `ol` com `h3` por fato; o último `li` traz a nota do capacete e os links `guideHref`).
+- `src/components/first-ride/timeline.ts`: matemática pura (estado = f(p)), mais `cardDepth`, `copyGlow`, `breath` e `panelProgress`.
 - `src/components/first-ride/useFirstRide.ts`: um único rAF.
   - Roda contínuo só quando o capítulo está na tela; nos demais casos só responde ao scroll.
   - O seek é por quadro, com o vídeo all-intra sempre pausado, e não acontece durante outro seek.
   - O vídeo carrega apenas a 1,5 tela de distância. No iOS há um prime (`play`/`pause`) no primeiro toque.
+  - Foco do teclado num link do painel de guias leva a galeria até ele.
+  - As imagens dos episódios passam a `eager` quando o capítulo se aproxima (nada de pipocar).
   - Faz a limpeza ao desmontar.
 - `src/styles/first-ride.css`: camadas e modos reduzido/lite. Inclui também a saída do HowTo: o vídeo segue opaco e sobe, o texto passa a cor clara e o header acompanha (não há mais véu).
 - `tests/unit/first-ride.test.ts` e `tests/e2e/first-ride.spec.ts`.
@@ -31,7 +32,6 @@ O modo reduzido (sistema ou menu GOJET) mostra título, pôster e os seis fatos 
 | Arquivo | Origem | Processo |
 |---|---|---|
 | `first-ride-bust-{2160,1440,1080}.mp4`, `-poster.webp`, `.json` | Vídeo 4K (3840×2160, 24 fps, 97 quadros) da URL CloudFront que o usuário colou no prompt MotionSites (sha256 do original `a12a8587…f44f`). **Licença a confirmar (B-06).** | `scripts/first-ride/build_media.py`: corta os 6 quadros iniciais de fade, rastreia o crânio quadro a quadro e compõe um cérebro de vidro procedural (render three.js por quadro no yaw da cabeça, paleta da landing) em *screen* mascarado. Composição em **4K nativo**, num recorte quadrado de 2160×2160 no busto (o resto do quadro é fundo liso); o cérebro é renderizado a 1536 px. Gera 2160² (telas densas), 1440² e 1080². H.264 all-intra (`-g 1`), sem áudio, 91 quadros, 3,79 s. Nada foi ampliado. O runtime escolhe a menor fonte que entrega 1 px de vídeo por px de tela (no celular, até 1440²). |
-| `first-ride-brain-pulse-720.mp4` | Mesma pipeline | Só a luz do cérebro, para pulso e flare em runtime |
 | `rule-0N-*.webp` (1600×1200 e 800×600, alfa) | Renders 3D originais: `scripts/first-ride/rules/render.mjs` (reprodutível; o patinete vem de `public/product/jet-rig.glb`) | Detalhes, bytes e sha256 em `scripts/first-ride/rules/README.md` |
 
 O cérebro é arte procedural (SDF, `scripts/first-ride/build_brain.py`), não um exame nem um modelo anatômico, e não usa linguagem de diagnóstico.

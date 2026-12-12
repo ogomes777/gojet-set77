@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breath, cardDepth, firstRideTimeline, heartbeat, EPISODES } from '@/components/first-ride/timeline';
+import { breath, cardDepth, copyGlow, firstRideTimeline, panelProgress, EPISODES, PANELS } from '@/components/first-ride/timeline';
 import pt from '@/i18n/messages/pt';
 import en from '@/i18n/messages/en';
 import es from '@/i18n/messages/es';
@@ -20,20 +20,24 @@ describe('firstRideTimeline', () => {
     }
   });
   it('começa só com o título sobre a noite e termina no papel do Preço', () => {
-    const a = firstRideTimeline(0.12, 2000);
+    expect(firstRideTimeline(0.03, 2000).title).toBe(1); // surge rápido
+    const a = firstRideTimeline(0.1, 2000);
     expect(a.cover).toBe(1); expect(a.figure).toBe(0); expect(a.gallery).toBe(0); expect(a.tone).toBe('dark');
     const z = firstRideTimeline(1, 2000);
     expect(z.paper).toBe(1); expect(z.figure).toBe(0); expect(z.gallery).toBe(0); expect(z.tone).toBe('light');
   });
   it('atravessa as letras antes de revelar o busto', () => {
-    const s = firstRideTimeline(0.29, 2000);
+    const s = firstRideTimeline(0.22, 2000);
     expect(s.zoom).toBeGreaterThan(30); expect(s.cover).toBeLessThan(0.5); expect(s.studio).toBe(1);
+    expect(firstRideTimeline(0.17, 2000).dive).toBeGreaterThan(0.9);
+    expect(firstRideTimeline(0.33, 2000).dive).toBe(0);
   });
   it('o track percorre exatamente a largura medida, sem passar dos extremos', () => {
     expect(firstRideTimeline(0.3, 3000).x).toBeCloseTo(0);
     expect(firstRideTimeline(0.95, 3000).x).toBeCloseTo(-3000);
     expect(firstRideTimeline(0.95, -50).x).toBeCloseTo(0);
-    expect(firstRideTimeline(0.86, 3000).episode).toBeCloseTo(EPISODES - 1);
+    expect(PANELS).toBe(EPISODES + 1);
+    for (let i = 0; i < PANELS; i++) expect(firstRideTimeline(panelProgress(i), 3000).episode).toBeCloseTo(i);
   });
   it('modo reduzido mostra tudo sem pin, zoom ou deslocamento', () => {
     const r = firstRideTimeline(0.6, 3000, true);
@@ -51,11 +55,11 @@ describe('profundidade, pulso e respiração', () => {
     expect(cardDepth(1).rotate).toBeCloseTo(-cardDepth(-1).rotate);
     expect(cardDepth(1).scale).toBeLessThan(1);
   });
-  it('pulso e respiração ficam entre 0 e 1', () => {
-    for (let t = 0; t < 10; t += 0.05) {
-      expect(heartbeat(t)).toBeGreaterThanOrEqual(0); expect(heartbeat(t)).toBeLessThanOrEqual(1);
-      expect(breath(t)).toBeGreaterThanOrEqual(0); expect(breath(t)).toBeLessThanOrEqual(1);
-    }
+  it('respiração fica entre 0 e 1; brilho do texto é máximo no centro e some nas bordas', () => {
+    for (let t = 0; t < 10; t += 0.05) { expect(breath(t)).toBeGreaterThanOrEqual(0); expect(breath(t)).toBeLessThanOrEqual(1); }
+    expect(copyGlow(0).power).toBeCloseTo(1);
+    expect(copyGlow(0.6).power).toBeCloseTo(0);
+    expect(copyGlow(-0.6).power).toBeCloseTo(0);
   });
 });
 
@@ -78,5 +82,13 @@ describe('conteúdo da Primeira corrida', () => {
   });
   it('um visual por episódio, na ordem do storyboard', () => {
     expect(RULE_VISUALS.map((v) => v.id)).toEqual(['idade', 'cnh', 'velocidade', 'pessoas', 'alcool', 'fim']);
+  });
+});
+
+describe('primeira corrida: câmera em travelling', () => {
+  it('pousa parada em cada painel e se move no meio do caminho', () => {
+    for (let i = 0; i < PANELS; i++) expect(firstRideTimeline(panelProgress(i), 1000).move).toBeCloseTo(0, 5);
+    const mid = (panelProgress(2) + panelProgress(3)) / 2;
+    expect(firstRideTimeline(mid, 1000).move).toBeGreaterThan(0.9);
   });
 });

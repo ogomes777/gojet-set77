@@ -14,7 +14,7 @@ Pipeline (reprodutível):
 Uso:
   python3 scripts/first-ride/build_brain.py /tmp/fr/brain-hi.glb
   python3 scripts/first-ride/build_media.py /caminho/fonte-4k.mp4 /tmp/fr/brain-hi.glb /tmp/fr
-Saída: public/first-ride/first-ride-bust-{2160,1440,1080}.mp4, first-ride-brain-pulse-720.mp4, first-ride-bust-poster.webp,
+Saída: public/first-ride/first-ride-bust-{2160,1440,1080}.mp4, first-ride-bust-poster.webp,
       first-ride-bust.json  (REUSE_BRAIN=1 reaproveita os renders do cérebro já gerados no workdir)
 """
 import json
@@ -117,10 +117,6 @@ def main(src, glb, work):
         outs += ['-map', f'[o{i}]', *enc, '-crf', str(crf), os.path.join(OUT, f'first-ride-bust-{sz}.mp4')]
     writer = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{CROP}x{CROP}',
                                '-r', '24', '-i', '-', '-filter_complex', split, *outs], stdin=subprocess.PIPE)
-    PS = 720
-    pwriter = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{PS}x{PS}',
-                                '-r', '24', '-i', '-', *enc, '-crf', '24', os.path.join(OUT, 'first-ride-brain-pulse-720.mp4')],
-                               stdin=subprocess.PIPE)
     size = int(SPRITE * SCALE)          # sprite em px 4K
     nbytes = CROP * CROP * 3
     head = []
@@ -145,17 +141,7 @@ def main(src, glb, work):
         writer.stdin.write(o8.tobytes())
         if p['i'] == 0:
             Image.fromarray(o8).resize((1080, 1080), Image.LANCZOS).save(os.path.join(OUT, 'first-ride-bust-poster.webp'), quality=84)
-        # camada só de luz do cérebro (pulso/flare em runtime, blend "screen" sobre o busto), em 720²
-        small = layer.resize((PS, PS), Image.LANCZOS)
-        k = PS / CROP
-        sb = np.asarray(small).astype(np.float32) / 255
-        sg = np.asarray(small.filter(ImageFilter.GaussianBlur(26 * SX * k))).astype(np.float32) / 255
-        sh = np.asarray(small.filter(ImageFilter.GaussianBlur(64 * SX * k))).astype(np.float32) / 255
-        sm = np.asarray(Image.fromarray((mask[..., 0] * 255).astype(np.uint8)).resize((PS, PS), Image.LANCZOS)).astype(np.float32)[..., None] / 255
-        light = np.clip(sb * .5 + sg * .95 + sh * .7, 0, 1) * sm
-        pwriter.stdin.write((light * 255 + .5).astype(np.uint8).tobytes())
-    for proc in (writer, pwriter):
-        proc.stdin.close(); proc.wait()
+    writer.stdin.close(); writer.wait()
     reader.stdout.close(); reader.wait()
     meta = {'frames': len(head), 'fps': 24, 'duration': len(head) / 24, 'width': CROP, 'height': CROP, 'crop': [x0, 0, CROP, CROP],
             'source': [SRC_W, SRC_H], 'background': '#f1eff9', 'profileFrame': 0, 'yawDeg': [round(v, 1) for v in yaws], 'head': head}

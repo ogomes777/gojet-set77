@@ -82,7 +82,7 @@ const zh: Messages = {
     more: '完整租车指南',
   },
   rules: {
-    t1: '首次', t2: '骑行。', kicker: '需要记住的六件事。', hintPointer: '移动光标，他会转动脸庞。', hintTouch: '左右拖动，他会转动脸庞。',
+    t1: '首次', t2: '骑行。', kicker: '需要记住的六件事。', guidesTitle: '出发之前。', guides: { rules: '街上适用的全部规则，详细说明。', parking: 'E区、拍照以及如何停稳滑板车。', safety: '刹车、装备与道路礼让。', insurance: '骑行期间保障如何运作。', school: '学会从容、安全地骑行。' }, hintPointer: '移动光标，他会转动脸庞。', hintTouch: '左右拖动，他会转动脸庞。',
     rows: [
       { k: '年龄', v: '18 岁及以上', d: '未成年人即使有父母授权也不能骑行。' },
       { k: '驾照', v: '无需', d: 'CONTRAN nº 996/2023 号决议免除驾照、登记和牌照要求。' },

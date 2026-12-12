@@ -12,7 +12,6 @@ export const BUST = {
     { size: 1440, src: '/first-ride/first-ride-bust-1440.mp4' },
     { size: 1080, src: '/first-ride/first-ride-bust-1080.mp4' },
   ],
-  pulse: '/first-ride/first-ride-brain-pulse-720.mp4',
   poster: '/first-ride/first-ride-bust-poster.webp',
   meta: '/first-ride/first-ride-bust.json',
   /** Cor de fundo do estúdio no vídeo: o palco usa a mesma, sem borda visível. */
