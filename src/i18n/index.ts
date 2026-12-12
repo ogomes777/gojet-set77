@@ -53,7 +53,7 @@ export async function setLang(lang: Lang) {
 
 export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('gojet:theme', theme); } catch { /* noop */ }
+  // Theme choice stays in the current document; every fresh load begins blue.
   prefs.set({ theme });
   window.dispatchEvent(new CustomEvent('gojet:theme', { detail: theme }));
 }
