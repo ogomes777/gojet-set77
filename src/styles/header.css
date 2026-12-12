@@ -292,6 +292,3 @@ html[data-motion=reduced] .sfh__raster-sweep{animation:none}
 @media(max-width:600px){.sfh__theme-dot span{width:14px;height:14px}.sfh__switch.sfh__theme-dots{gap:2px}}
 @media(prefers-reduced-motion:reduce){.sfh__theme-dot span{transition:none}}
 
-/* Theme choices live on the right in every header. Reserve intrinsic space
-   for the action cluster on narrow screens rather than overlap the logo. */
-@media(max-width:480px){.sfh>.sfh__bar{grid-template-columns:minmax(32px,1fr) auto minmax(max-content,1fr);gap:2px}.sfh>.sfh__bar .sfh__right{gap:3px}.sfh>.sfh__bar .sfh__theme-dots{width:46px;flex-shrink:0}.sfh>.sfh__bar .sfh__app-icon{min-width:30px}}

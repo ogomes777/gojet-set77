@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {useLang} from '@/i18n';
-import ThemeDots from './ThemeDots';
+import PortalHeader from './PortalHeader';
 import type {CityMedia} from '@/content/city-guides';
 
 const DepthGallery=dynamic(()=>import('./originkit/DepthGallery'),{ssr:false});
@@ -18,7 +18,7 @@ const LABELS:Record<string,readonly string[]>={
  ko:['스크롤하거나 드래그하세요','동영상 재생','갤러리로 돌아가기','미디어 선택'],
  ru:['Прокрутите или перетащите','Воспроизвести видео','Вернуться в галерею','Выбрать медиа']
 };
-export default function CityDepthViewer({media,initial,city,closeLabel,sourceLabel,onClose}:{media:CityMedia[];initial:number;city:string;closeLabel:string;sourceLabel:string;onClose:()=>void}){
+export default function CityDepthViewer({media,initial,city,sourceLabel,onClose}:{media:CityMedia[];initial:number;city:string;sourceLabel:string;onClose:()=>void}){
  const lang=useLang(),u=LABELS[lang]||LABELS.en;
  const ordered=useMemo(()=>[...media.slice(initial),...media.slice(0,initial)],[media,initial]);
  const cover=media.find(m=>m.kind==='image')?.src;
@@ -58,8 +58,7 @@ export default function CityDepthViewer({media,initial,city,closeLabel,sourceLab
  };
  if(!current)return null;
  return <div className="gj-city-depth-viewer" onKeyDown={key}>
-  <div className="gj-city-depth-themes"><ThemeDots/></div>
-  <button className="gj-city-depth-close" type="button" aria-label={closeLabel} title={closeLabel} onClick={onClose} autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
+  <PortalHeader onBack={onClose}/>
   <div ref={stage} className="gj-city-depth-stage" tabIndex={0} aria-label={city+' · '+u[0]}>
    {playing&&current.kind==='video'?<div className="gj-city-depth-film"><video ref={film} key={current.src} src={current.src} controls muted loop playsInline autoPlay={!hidden&&!reduced} preload="metadata" aria-label={current.alt}/><button type="button" onClick={closeFilm}>{u[2]} ↗</button></div>:reduced||hidden?<img className="gj-city-depth-still" src={plates[index]} alt={current.alt}/>:<DepthGallery images={rotated} background={dark?'#0b1522':'#f3f5f8'} cardWidth={size.w} cardHeight={size.h} depth={5} spread={2.4} radius={3} mood={{strength:3,blobSize:5,grain:0}} parallax={{pointer:6,breath:5,drift:4}} sensitivity={5} smoothing={7} style={{touchAction:'none'}}/>}
   </div>
