@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useM, fmt } from '@/i18n';
+import { useM, useLang, fmt } from '@/i18n';
 import { clamp, mix, ramp, isReduced, allowWebGL } from '@/experience/motion';
 import { rig } from '@/experience/scooter/rig';
 import type { Pose } from '@/experience/scooter/pose';
-import { PRODUCT } from '@/content/jet';
+import { APP, PRODUCT } from '@/content/jet';
 import Words from '../Words';
 import { track } from '@/lib/analytics';
 
@@ -21,9 +21,24 @@ const SPOTS: { k: SpotKey; a: [number, number, number]; img: [number, number] }[
 
 /** Anatomia do produto: o MESMO rig 3D, agora em inspeção (arrastar gira; hotspots reais projetados do modelo). */
 export default function Product() {
-  const m = useM();
+  const m = useM(), lang = useLang();
+  const qrHint = {
+    pt: ['Aponte a câmera para instalar o Go JET.', 'Para alugar, escaneie o QR físico no guidão pelo app.'],
+    en: ['Point your camera here to install Go JET.', 'To rent, scan the physical handlebar QR in the app.'],
+    es: ['Apunta la cámara aquí para instalar Go JET.', 'Para alquilar, escanea el QR físico del manillar en la app.'],
+    it: ['Inquadra il codice per installare Go JET.', 'Per noleggiare, scansiona il QR fisico sul manubrio nell’app.'],
+    fr: ['Scannez ce code pour installer Go JET.', 'Pour louer, scannez le QR physique du guidon dans l’application.'],
+    de: ['Scanne diesen Code, um Go JET zu installieren.', 'Zum Mieten den QR-Code am Lenker in der App scannen.'],
+    ja: ['カメラを向けてGo JETをインストール。', 'レンタル時はアプリでハンドルのQRコードを読み取ります。'],
+    zh: ['扫描此二维码安装 Go JET。', '租车时，请使用应用扫描车把上的实体二维码。'],
+    ko: ['카메라로 스캔하여 Go JET를 설치하세요.', '대여하려면 앱에서 핸들의 실제 QR 코드를 스캔하세요.'],
+  }[lang];
   const sec = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), spotsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SpotKey | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const qrClose = useRef<HTMLButtonElement>(null);
+  const qrTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (!qrOpen) return; qrClose.current?.focus({preventScroll:true}); const key = (e: KeyboardEvent) => { if(e.key==='Escape'){setQrOpen(false);qrTrigger.current?.focus({preventScroll:true});} }; window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key); }, [qrOpen]);
   const [use3d, setUse3d] = useState(false);
   const numbers=useRef<HTMLDListElement>(null);
   // A dedicated sticky product stage starts AFTER the continuum handoff.
@@ -46,7 +61,7 @@ export default function Product() {
       el.style.setProperty('--product-copy-exit',String(reduced?1:1-ramp(p,.72,.84)));
       el.style.setProperty('--product-inspect',String(inspection.current));
       el.dataset.inspect=String(inspection.current>.99);
-      if(inspection.current<.99)setActive(null);
+      if(inspection.current<.99){setActive(null);setQrOpen(false);}
       el.style.setProperty('--product-title-in',String(title));el.style.setProperty('--product-model-in',String(model));el.style.setProperty('--product-stats-in',String(stats));el.style.setProperty('--product-3d-in',String(view));
       el.style.setProperty('--product-sweep',String(ramp(p,.03,.28)));
       nodes.forEach((n,i)=>{const v=String(Math.round(max[i]*current));if(n.textContent!==v)n.textContent=v;});
@@ -95,7 +110,7 @@ export default function Product() {
     };
     const queue = () => { if (!disposed && !raf) raf = requestAnimationFrame(layout); };
     if (want3d) { unregister = rig.register(el, () => pose.current, 5); void rig.load().then((ok) => { if (!disposed) { setUse3d(ok); queue(); } }); }
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; setActive(null); if(inspection.current<.99)return; drag.current = { x: e.clientX, y: e.clientY, yaw: yaw.current, moved: false, id: e.pointerId }; };
+    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button,a,.gj-product-qr')) return; setActive(null); setQrOpen(false); if(inspection.current<.99)return; drag.current = { x: e.clientX, y: e.clientY, yaw: yaw.current, moved: false, id: e.pointerId }; };
     const onMove = (e: PointerEvent) => {
       const d = drag.current; if (!d) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -131,13 +146,18 @@ export default function Product() {
           <div className="gj-product__arrival-trail" aria-hidden="true"/>
           <div ref={spotsRef} className="gj-spots">
             {SPOTS.map((s, i) => (
-              <button key={s.k} type="button" className="gj-hot" aria-pressed={active === s.k} aria-label={fmt(m.product.spots[s.k].t, vars)}
+              <button key={s.k} ref={s.k==='bar'?qrTrigger:undefined} type="button" className="gj-hot" aria-expanded={s.k==='bar'?qrOpen:undefined} aria-controls={s.k==='bar'&&qrOpen?'product-app-qr':undefined} aria-pressed={active === s.k || (s.k==='bar'&&qrOpen)} aria-label={fmt(m.product.spots[s.k].t, vars)}
                 data-side={s.img[0]>55?"right":"left"} style={use3d ? undefined : { left: `${s.img[0]}%`, top: `${s.img[1]}%` }}
-                onClick={(e) => { if(e.detail===0 || !matchMedia('(hover:hover) and (pointer:fine)').matches)setActive(v=>v===s.k?null:s.k); else setActive(s.k); track('hotspot', { spot: s.k }); }} onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(s.k);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setActive(v=>v===s.k?null:v);}} onFocus={()=>{if(document.activeElement?.matches(':focus-visible'))setActive(s.k);}} onBlur={()=>setActive(v=>v===s.k?null:v)}>
-                <span>{i + 1}</span><span className="gj-hot__callout" aria-hidden="true"><i/><span className="gj-hot__label"><strong>{fmt(m.product.spots[s.k].t,vars)}</strong><small>{fmt(m.product.spots[s.k].d,vars)}</small></span></span>
+                onClick={(e) => { if(s.k==='bar'){setQrOpen(v=>!v);setActive(null);track('hotspot',{spot:s.k});return;} setQrOpen(false); if(e.detail===0 || !matchMedia('(hover:hover) and (pointer:fine)').matches)setActive(v=>v===s.k?null:s.k); else setActive(s.k); track('hotspot', { spot: s.k }); }} onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(s.k);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setActive(v=>v===s.k?null:v);}} onFocus={()=>{if(document.activeElement?.matches(':focus-visible'))setActive(s.k);}} onBlur={()=>setActive(v=>v===s.k?null:v)}>
+                <span>{i + 1}</span><span className="gj-hot__callout" aria-hidden="true"><i/><span className="gj-hot__label"><strong>{fmt(m.product.spots[s.k].t,vars)}</strong><small>{fmt(m.product.spots[s.k].d,vars)}</small>{s.k==='bar'&&!qrOpen&&<small className="gj-hot__qr-hint">{m.header.download} ↗</small>}</span></span>
               </button>
             ))}
           </div>
+          {qrOpen && <aside id="product-app-qr" className="gj-product-qr" role="region" aria-label={m.header.download} onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')e.stopPropagation();}}>
+            <button ref={qrClose} type="button" className="gj-product-qr__close" aria-label={m.header.close} onClick={()=>{setQrOpen(false);qrTrigger.current?.focus({preventScroll:true});}}>×</button>
+            <a href={APP.page} target="_blank" rel="noopener noreferrer" className="gj-product-qr__code" aria-label={m.header.download}><img src="/product/gojet-app-qr.svg" width={180} height={180} alt="QR — Go JET" /></a>
+            <div className="gj-product-qr__copy"><strong>{m.header.download}</strong><p>{qrHint[0]}</p><div className="gj-product-qr__stores"><a href={APP.ios} target="_blank" rel="noopener noreferrer">App Store ↗</a><a href={APP.android} target="_blank" rel="noopener noreferrer">Google Play ↗</a></div><small>{qrHint[1]}</small></div>
+          </aside>}
           <p className="sr-only" aria-live="polite">{spot?`${fmt(spot.t,vars)}. ${fmt(spot.d,vars)}.`:""} {m.product.disclaimer}</p>
         </section>
       </div></div>
