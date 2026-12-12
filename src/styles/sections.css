@@ -773,3 +773,41 @@ html[data-theme=dark] .gj-ticket__verified-shape{fill:#347ed2;stroke:#a5dcff}
 @media(max-width:480px){.gj-ticket .gj-promo__code{gap:5px}.gj-ticket__verified{width:24px;height:24px}}
 html[data-motion=reduced] .gj-ticket__verified{transition:none;transform:none!important}
 @media(prefers-reduced-motion:reduce){.gj-ticket__verified{transition:none;transform:none!important}}
+
+
+/* Rental chapter: one editorial step at a time, film at its original size on the right. */
+.gj-howto__story{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.gj-howto .gj-howto__story .gj-steps{width:100%;text-align:left;min-height:clamp(122px,17vh,190px);align-items:center}
+.gj-howto .gj-howto__story .gj-step p{margin:0;max-width:34ch;overflow-wrap:break-word}
+.gj-howto .gj-howto__story .gj-step h3{font-size:clamp(23px,2.25vw,38px);line-height:1.12}
+.gj-howto .gj-howto__story .gj-step__progress{margin:18px 0 0}
+.gj-howto .gj-howto__story .gj-section__more{margin:0;text-align:left}
+.gj-howto .gj-guide-link{position:relative;display:grid;place-items:center;width:clamp(112px,10vw,160px);height:44px;padding:0;background:none;border:0;text-decoration:none;touch-action:manipulation;transform:translate3d(var(--guide-x,0px),var(--guide-y,0px),0);transition:transform .3s var(--ease-ui)}
+.gj-howto .gj-guide-link span{display:block;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--gj-ink-soft) 24%,var(--gj-ink-soft) 76%,transparent);opacity:.7;transition:opacity .25s,filter .25s,transform .3s;position:relative}
+.gj-howto .gj-guide-link span::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#247be2 20%,#63c9ff 50%,#247be2 80%,transparent);opacity:var(--guide-life,0);box-shadow:0 0 8px #4ca8ff44;transition:opacity .25s}
+.gj-howto .gj-guide-link:is(:hover,:focus-visible) span{opacity:1;filter:drop-shadow(0 0 5px #63c9ff);animation:gj-guide-float 1.5s ease-in-out infinite}
+.gj-howto .gj-guide-link:is(:hover,:focus-visible) span::after{opacity:1}
+.gj-howto .gj-guide-link:focus-visible{outline:1px solid #247be2;outline-offset:2px;border-radius:8px}
+@keyframes gj-guide-float{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-3px) scaleX(1.04)}}
+@media(min-width:901px){
+ .gj-howto__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(70%,1320px,calc(64svh * 16 / 9)));column-gap:clamp(24px,3vw,56px);align-items:center;justify-content:stretch}
+ .gj-howto .gj-video{grid-column:2;grid-row:1;width:100%;max-width:none;justify-self:end}
+ .gj-howto__story{grid-column:1;grid-row:1;align-self:center}
+}
+@media(max-width:900px){
+ .gj-howto__story{width:min(100%,650px);align-items:center}
+ .gj-howto .gj-howto__story .gj-steps{text-align:center;min-height:125px}
+ .gj-howto .gj-howto__story .gj-step p{margin:auto;max-width:45ch}
+ .gj-howto .gj-howto__story .gj-step__progress{margin:12px auto 0}
+ .gj-howto .gj-howto__story .gj-section__more{text-align:center}
+ .gj-howto .gj-video{max-width:100%;width:min(100%,calc(48svh * 16 / 9))}
+}
+.gj-guide-dialog{box-sizing:border-box;width:min(820px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:clamp(15px,2.5vw,26px);border-radius:16px;overflow:auto}
+.gj-guide-dialog header{margin-bottom:10px}
+.gj-guide-dialog h3{font-size:clamp(17px,2vw,24px);line-height:1.2}
+.gj-guide-dialog ol{margin:0;padding-left:20px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:12px 34px;font-size:clamp(12px,1vw,14px);line-height:1.42;list-style:decimal}
+.gj-guide-dialog li{padding-left:3px;break-inside:avoid}
+.gj-guide-dialog li::marker{color:var(--gj-blue);font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.gj-guide-dialog{padding:13px 16px;max-height:calc(100dvh - 20px)}.gj-guide-dialog header{margin-bottom:4px}.gj-guide-dialog ol{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;gap:6px;font-size:12px;line-height:1.35}}
+html[data-motion=reduced] .gj-howto .gj-guide-link,html[data-motion=reduced] .gj-howto .gj-guide-link span{animation:none;transition:none;transform:none}
+@media(prefers-reduced-motion:reduce){.gj-howto .gj-guide-link,.gj-howto .gj-guide-link span{animation:none!important;transition:none!important;transform:none!important}}
