@@ -125,7 +125,7 @@ html[data-theme=dark] .gj-previews--inline .gj-previews__header h2,html[data-the
 .gj-previews-chapter,html[data-theme=dark] .gj-previews-chapter{height:205svh;background:transparent}
 .gj-previews--inline::before,html[data-theme=dark] .gj-previews--inline::before{background:radial-gradient(ellipse closest-side at 52% 50%,color-mix(in srgb,var(--gj-blue) 12%,transparent),transparent 100%);mask-image:linear-gradient(to bottom,transparent,#000 26%,#000 74%,transparent)}
 .gj-previews--inline[data-full=true] .gj-previews__field canvas{touch-action:none}
-.gj-previews__full{position:absolute;right:max(5px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom));top:auto;z-index:7;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--gj-blue);cursor:pointer;touch-action:manipulation}
+.gj-previews__full{position:absolute;right:max(5px,env(safe-area-inset-right));top:max(66px,calc(env(safe-area-inset-top) + 58px));bottom:auto;z-index:7;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--gj-blue);cursor:pointer;touch-action:manipulation}
 .gj-previews__full:is(:hover,:focus-visible),.gj-previews__next:is(:hover,:focus-visible){filter:drop-shadow(0 0 5px #4ca8ff)}
 .gj-previews__full:focus-visible{outline:1px solid currentColor;outline-offset:2px}
 .gj-previews--inline[data-full=true]{position:fixed;inset:0;z-index:10000;width:100%;height:100dvh;background:var(--gj-paper);border:0;outline:0}
@@ -133,7 +133,7 @@ html[data-theme=dark] .gj-previews--inline .gj-previews__header h2,html[data-the
 html[data-preview-full=true] .sfh{visibility:hidden}
 html[data-preview-full=true] .finale,html[data-preview-full=true] .gj-finale-tail,html[data-preview-full=true] .gj-previews-chapter{isolation:auto}
 .gj-previews--inline[data-full=true] .gj-previews__header{top:max(24px,env(safe-area-inset-top))}
-.gj-previews--inline[data-full=true] .gj-previews__full{top:auto;right:max(5px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom))}
+.gj-previews--inline[data-full=true] .gj-previews__full{top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));bottom:auto}
 .gj-previews--inline:has(.gj-previews__viewer) .gj-previews__full{visibility:hidden}
 
 /* Bounded scroll-driven preview in the landing; unlimited controls only when immersive. */

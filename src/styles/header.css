@@ -280,16 +280,14 @@ html[data-motion=reduced] .sfh__raster-sweep{animation:none}
 .sfh__theme-dot:focus-visible{outline:1px solid currentColor;outline-offset:1px}
 @media(max-width:600px){.sfh__theme-dot span{width:11px;height:11px}}
 
-/* Bare ink droplets, no glass capsule. Organic silhouette, subtle satellite
-   flecks and a small selected-state halo; keep the original hit areas. */
-.sfh__switch.sfh__theme-dots{background:none;border:0;box-shadow:none;padding:0 2px;gap:3px}
-.sfh__theme-dot{position:relative;isolation:isolate;border:0;background:none;box-shadow:none}
-.sfh__theme-dot span{position:relative;width:14px;height:13px;border-radius:57% 43% 52% 48% / 43% 57% 43% 57%;transform:rotate(-17deg);box-shadow:none}
-.sfh__theme-dot span::before,.sfh__theme-dot span::after{content:'';position:absolute;background:inherit;border-radius:55% 45% 50% 50%;pointer-events:none}
-.sfh__theme-dot span::before{width:4px;height:3px;top:-2px;right:-1px;transform:rotate(25deg)}
-.sfh__theme-dot span::after{width:2.5px;height:2px;bottom:-2px;left:-2px}
-.sfh__theme-dot--blue span{background:radial-gradient(ellipse at 32% 27%,#69adff 0%,#286dc6 48%,#2059ac 100%)}
-.sfh__theme-dot--white span{background:#fff;box-shadow:0 0 0 .6px #93a8bd77}
-.sfh__theme-dot[aria-pressed=true] span{transform:rotate(-17deg) scale(1.1);box-shadow:0 0 8px color-mix(in srgb,var(--gj-blue) 44%,transparent)}
-.sfh__theme-dot--white[aria-pressed=true] span{box-shadow:0 0 0 .7px #a9b9ca,0 0 6px #a9b9ca66}
-@media(max-width:600px){.sfh__theme-dot span{width:12px;height:11px}}
+/* Two independent optical glass beads; no surrounding capsule. */
+.sfh__switch.sfh__theme-dots{background:none;border:0;box-shadow:none;padding:0 1px;gap:4px}
+.sfh__theme-dot{position:relative;display:grid;place-items:center;isolation:isolate;border:0;background:none;box-shadow:none;min-width:22px}
+.sfh__theme-dot span{position:relative;width:16px;height:16px;box-sizing:border-box;border-radius:50%;transform:none;border:1px solid #a6c6e994;transition:transform .22s var(--ease-ui),box-shadow .22s var(--ease-ui)}
+.sfh__theme-dot--blue span{background:radial-gradient(ellipse at 34% 21%,#e2f3ff 0%,#86c1ff 14%,#3579c7 37%,#2059ac 62%,#0d315e 100%);box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #08234f91,0 2px 4px #07182c40}
+.sfh__theme-dot--white span{background:radial-gradient(ellipse at 34% 22%,#fff 0%,#fff 23%,#e7f0f9 52%,#b2c5d8 100%);border-color:#a3b9ceaa;box-shadow:inset 0 1px 2px #fff,inset 0 -2px 3px #8da7c33d,0 2px 4px #10243a2b}
+.sfh__theme-dot[aria-pressed=true] span{transform:scale(1.06);box-shadow:inset 0 1px 2px #ffffffb3,inset 0 -2px 3px #0f315c40,0 0 0 1px color-mix(in srgb,var(--gj-blue) 55%,transparent),0 0 6px #5e9de846}
+.sfh__theme-dot--white[aria-pressed=true] span{box-shadow:inset 0 1px 2px #fff,inset 0 -2px 3px #8da7c340,0 0 0 1px #a3b9ce,0 0 5px #c3d6eb66}
+@media(hover:hover) and (pointer:fine){.sfh__theme-dot:hover span{transform:scale(1.13)}}
+@media(max-width:600px){.sfh__theme-dot span{width:14px;height:14px}.sfh__switch.sfh__theme-dots{gap:2px}}
+@media(prefers-reduced-motion:reduce){.sfh__theme-dot span{transition:none}}

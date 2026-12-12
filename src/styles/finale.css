@@ -266,7 +266,7 @@ html[data-motion=reduced] .gj-tail-scooter{display:none}
 /* End the landing at the actual footer content. No empty pinned tail. */
 .jf--footer .jf__stage{position:relative;top:auto;height:auto;min-height:100svh;overflow:visible;display:flow-root}
 .jf--footer .jf-b{position:relative;inset:auto;min-height:100svh;box-sizing:border-box;overflow:visible;padding-bottom:clamp(76px,12svh,130px)}
-.jf--footer .jf__giant--b{max-width:100%;overflow:hidden;pointer-events:none;font-size:clamp(7.7rem,30.5vw,38.2rem);letter-spacing:.005em}
+.jf--footer .jf__giant--b{max-width:100%;overflow:hidden;pointer-events:none;font-size:clamp(7.7rem,30.5vw,38.2rem);letter-spacing:-.012em}
 .gj-tail-scooter :is(img,video){transform:perspective(1000px) rotateY(var(--tail-turn,0deg));transform-origin:center}
 @media(max-width:860px){.jf--footer .jf-b{padding-bottom:max(24px,env(safe-area-inset-bottom));min-height:100svh}.jf--footer .jf__foot{position:static}}
 
@@ -283,3 +283,17 @@ html[data-theme=dark] .gj-finale-contact .jf__stage::before{background:radial-gr
 /* Keep the approved light-theme sweep timing and optical profile, tint its
    highlights for dark blue without washing the base lettering into gray. */
 html[data-theme=dark] .jf-b .jf-glow-loop{background-image:linear-gradient(100deg,var(--ink) 0 38%,#559fff 46%,#e7f5ff 50%,#377bd8 55%,var(--ink) 62% 100%)}
+
+/* Final composition: small optical tightening and a lower editorial baseline. */
+.jf--footer .jf-b{padding-top:clamp(91px,12svh,144px);padding-bottom:clamp(60px,9svh,108px)}
+.jf--footer .jf-b .jf__title{font-size:clamp(2.05rem,3.95vw,4.9rem)}
+.jf--footer .jf-b .jf__cols{margin-top:clamp(66px,14svh,148px)}
+@media(min-width:861px) and (max-height:720px){
+ .jf--footer .jf-b{padding-top:clamp(82px,12svh,98px);padding-bottom:64px}
+ .jf--footer .jf-b .jf__cols{margin-top:clamp(38px,8svh,60px)}
+}
+@media(max-width:860px){
+ .jf--footer .jf-b{padding-top:88px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ .jf--footer .jf-b .jf__title{font-size:clamp(1.52rem,7.15vw,2.26rem)}
+ .jf--footer .jf-b .jf__cols{margin-top:clamp(38px,7svh,68px)}
+}
