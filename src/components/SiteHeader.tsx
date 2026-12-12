@@ -127,10 +127,10 @@ export default function SiteHeader() {
             <span className="sfh__locale-code" aria-hidden="true">{lang.toUpperCase()}</span>
             <span className={'sfh__flag sfh__flag--' + lang} aria-hidden="true">{FLAGS[lang]}</span>
           </button>
-          <ThemeDots/>
         </div>
         <a href="#top" className="sfh__brand" onClick={(e) => go(e, '#top')} aria-label={m.meta.home}><HeaderRasterLogo /></a>
         <div className="sfh__right">
+          <ThemeDots/>
           <AppDownloadLink className="sfh__app-icon"  target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'header' })}>
             <span className="sfh__app-word" aria-hidden="true"><span>Go</span><b>JET</b></span><svg className="sfh__app-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
           </AppDownloadLink>
