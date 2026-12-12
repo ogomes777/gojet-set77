@@ -31,7 +31,7 @@ export default function CityExplorer() {
       {city && (
         <div className="gj-explore__card" aria-live="polite">
           <p><strong>{city.name}</strong> <span>{city.uf}</span>{city.capital && <small>{m.routes.capital}</small>}{hasBike(city) && <small>{m.routes.bike}</small>}</p>
-          <button type="button" className="gj-link gj-city-enter" onClick={()=>{track("city_open",{city:city.name});close();window.dispatchEvent(new CustomEvent("gojet:city",{detail:city.slug}));}}>{fmt(m.routes.open,{city:city.name})} →</button>
+          <button key={city.slug} type="button" className="gj-link gj-city-enter" onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--city-pointer',((e.clientX-r.left)/Math.max(1,r.width)*100)+'%');}} onPointerLeave={e=>e.currentTarget.style.removeProperty('--city-pointer')} onClick={()=>{track("city_open",{city:city.name});close();window.dispatchEvent(new CustomEvent("gojet:city",{detail:city.slug}));}}>{fmt(m.routes.open,{city:city.name})} →</button>
           <button type="button" className="gj-explore__x" aria-label={m.header.close} onClick={() => globeUi.set({ selected: -1 })}>×</button>
         </div>
       )}
