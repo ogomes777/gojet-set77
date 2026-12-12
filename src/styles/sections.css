@@ -649,9 +649,9 @@ html[data-motion=reduced] .gj-faq-answer,html[data-motion=reduced] .gj-faq-plus{
 .gj-price__value{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;background:linear-gradient(110deg,var(--gj-blue) 32%,#4ca8ff 46%,#c7efff 50%,#247be2 57%,var(--gj-blue) 68%);background-size:300% 100%;background-position:calc(100% - var(--price-value-glow,1)*100%) center;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .gj-price__details{opacity:var(--price-details,1);transform:translateY(calc((1 - var(--price-details,1))*14px))}
 .gj-price-cinema .gj-links{display:flex;flex-wrap:wrap;gap:12px 22px}
-.gj-price-cinema .gj-links a,.gj-howto .gj-guide-link{position:relative;display:inline-block;text-decoration:none;transform:translate3d(var(--link-x,0px),var(--link-y,0px),0);transition:transform .25s var(--ease-ui),text-shadow .3s;text-shadow:0 0 calc(var(--link-life,0)*10px) #4ca8ff90}
-.gj-price-cinema .gj-links a::after,.gj-howto .gj-guide-link::after{content:'';position:absolute;height:1px;bottom:-3px;left:0;right:0;background:linear-gradient(90deg,var(--gj-blue),#63c9ff,var(--gj-blue));box-shadow:0 0 calc(var(--link-life,0)*8px) #4ca8ff;transform:scaleX(calc(1 + var(--link-life,0)*.035));transition:transform .25s}
-.gj-price-cinema .gj-links a:is(:hover,:focus-visible),.gj-howto .gj-guide-link:is(:hover,:focus-visible){--link-life:1;text-shadow:0 0 10px #4ca8ff70}
+.gj-price-cinema .gj-links .gj-link,.gj-howto .gj-guide-link{position:relative;display:inline-block;text-decoration:none;transform:translate3d(var(--link-x,0px),var(--link-y,0px),0);transition:transform .25s var(--ease-ui),text-shadow .3s;text-shadow:0 0 calc(var(--link-life,0)*10px) #4ca8ff90}
+.gj-price-cinema .gj-links .gj-link::after,.gj-howto .gj-guide-link::after{content:'';position:absolute;height:1px;bottom:-3px;left:0;right:0;background:linear-gradient(90deg,var(--gj-blue),#63c9ff,var(--gj-blue));box-shadow:0 0 calc(var(--link-life,0)*8px) #4ca8ff;transform:scaleX(calc(1 + var(--link-life,0)*.035));transition:transform .25s}
+.gj-price-cinema .gj-links .gj-link:is(:hover,:focus-visible),.gj-howto .gj-guide-link:is(:hover,:focus-visible){--link-life:1;text-shadow:0 0 10px #4ca8ff70}
 .gj-ticket{position:relative;isolation:isolate;padding:0;background:none;border:0;min-width:0;opacity:var(--price-ticket,1);transform:translateY(calc((1 - var(--price-ticket,1))*32px));perspective:1000px}
 .gj-ticket:focus-within,.gj-ticket:target{opacity:1;transform:none}
 .gj-price__details:focus-within{opacity:1;transform:none}
@@ -680,7 +680,7 @@ html[data-theme=dark] .gj-ticket__surface{background:linear-gradient(135deg,#172
 html[data-motion=reduced] .gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}
 html[data-motion=reduced] .gj-price__sticky{position:relative;height:auto;padding:0}
 html[data-motion=reduced] .gj-price-cinema h2,html[data-motion=reduced] .gj-price__from,html[data-motion=reduced] .gj-price__details,html[data-motion=reduced] .gj-ticket,html[data-motion=reduced] .gj-faq-item,html[data-motion=reduced] .gj-help__company{opacity:1;transform:none;translate:none}
-@media(prefers-reduced-motion:reduce){.gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}.gj-price__sticky{position:relative;height:auto;padding:0}.gj-price-cinema h2,.gj-price__from,.gj-price__details,.gj-ticket,.gj-faq-item,.gj-help__company{opacity:1;transform:none;translate:none}.gj-ticket__surface,.gj-price-cinema .gj-links a{transform:none!important;transition:none}}
+@media(prefers-reduced-motion:reduce){.gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}.gj-price__sticky{position:relative;height:auto;padding:0}.gj-price-cinema h2,.gj-price__from,.gj-price__details,.gj-ticket,.gj-faq-item,.gj-help__company{opacity:1;transform:none;translate:none}.gj-ticket__surface,.gj-price-cinema .gj-links .gj-link{transform:none!important;transition:none}}
 
 
 /* Physical ticket: separate tear-off stub, true transparent notches, straight paper edges. */
@@ -856,3 +856,27 @@ html[data-motion=reduced] .gj-product-detail,html[data-motion=reduced] .gj-produ
 .gj-howto .gj-guide-link:focus-visible{outline:1px solid var(--gj-blue);outline-offset:6px;border-radius:2px}
 html[data-motion=reduced] .gj-howto .gj-guide-link{transform:none;transition:none}
 @media(prefers-reduced-motion:reduce){.gj-howto .gj-guide-link{transform:none!important;transition:none}}
+
+/* Price chapter: original ticket centered, title above it and the original reactive links below. */
+.gj-price-cinema{height:225svh}
+.gj-price-cinema .gj-price__grid{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:clamp(18px,3svh,34px);max-width:1100px}
+.gj-price__copy{width:100%;text-align:center}
+.gj-price-cinema .gj-price__copy h2{font-size:clamp(42px,5.4vw,90px);margin:0 0 clamp(9px,1.5svh,16px)}
+.gj-price-cinema .gj-price__from{font-size:clamp(25px,2.8vw,46px);margin:0;text-wrap:balance}
+.gj-price-cinema .gj-ticket{width:min(100%,720px);justify-self:center}
+.gj-price-cinema .gj-price__details{width:100%;text-align:center}
+.gj-price-cinema .gj-links{justify-content:center;margin:0;align-items:center;row-gap:14px}
+.gj-price-cinema .gj-price__info-link{border:0;padding:0;background:none;cursor:pointer;color:var(--gj-blue);font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit;letter-spacing:inherit}
+.gj-price__info-dialog{width:min(520px,calc(100vw - 32px));max-width:none}
+.gj-price__info-copy{display:grid;gap:14px;text-align:left}
+.gj-price__info-copy p{margin:0;max-width:none}
+.gj-price__info-copy .gj-lede{font-size:clamp(15px,1.3vw,19px);line-height:1.55}
+.gj-price__info-copy .gj-fine{font-size:13px;line-height:1.5}
+@media(min-width:901px) and (min-height:681px){.gj-price-cinema .gj-ticket{transform:translateY(calc((1 - var(--price-ticket,1))*32px - (1 - var(--price-title,1))*60px))}.gj-price-cinema .gj-ticket:focus-within,.gj-price-cinema .gj-ticket:target{transform:none}}
+@media(max-width:900px) and (min-height:701px){.gj-price-cinema{height:210svh;padding:0 var(--gutter);overflow:clip}.gj-price-cinema .gj-price__sticky{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding:72px 0 24px}.gj-price-cinema .gj-price__grid{gap:clamp(18px,2.8svh,28px)}}
+@media(max-width:480px){.gj-price-cinema .gj-price__copy h2{font-size:clamp(35px,10vw,52px)}.gj-price-cinema .gj-price__from{font-size:clamp(22px,5.8vw,30px)}.gj-price-cinema .gj-links{column-gap:14px;row-gap:12px;font-size:14px}}
+@media(max-height:700px){.gj-price-cinema{height:auto;padding:80px var(--gutter) 65px;overflow:visible}.gj-price-cinema .gj-price__sticky{position:relative;height:auto;padding:0;display:block}.gj-price-cinema .gj-price__grid{gap:22px}}
+html[data-motion=reduced] .gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}
+html[data-motion=reduced] .gj-price-cinema .gj-price__sticky{position:relative;height:auto;padding:0}
+html[data-motion=reduced] .gj-price-cinema .gj-ticket{transform:none!important}
+@media(prefers-reduced-motion:reduce){.gj-price-cinema{height:auto;padding:90px var(--gutter);overflow:visible}.gj-price-cinema .gj-price__sticky{position:relative;height:auto;padding:0}.gj-price-cinema .gj-ticket{transform:none!important}}

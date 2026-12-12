@@ -8,7 +8,8 @@ import Words from '../Words';
 import {track} from '@/lib/analytics';
 
 export default function Price(){
- const m=useM(),lang=useLang(),section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),ticket=useRef<HTMLDivElement>(null),links=useRef<HTMLParagraphElement>(null),value=useRef<HTMLSpanElement>(null), discount=useRef<HTMLSpanElement>(null);
+ const m=useM(),lang=useLang(),section=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),ticket=useRef<HTMLDivElement>(null),links=useRef<HTMLParagraphElement>(null),value=useRef<HTMLSpanElement>(null), discount=useRef<HTMLSpanElement>(null),info=useRef<HTMLDialogElement>(null);
+ const infoLabel=({pt:'Sobre o preço',en:'About pricing',es:'Sobre el precio',it:'Informazioni sul prezzo',fr:'À propos du prix',de:'Zum Preis',ja:'料金について',zh:'关于价格',ko:'요금 안내',ru:'О стоимости'} as Record<string,string>)[lang] ?? 'About pricing';
  const [active,setActive]=useState(true),[state,setState]=useState<'idle'|'ok'|'fail'>('idle');
  const [blur,setBlur]=useState(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const price=fmtNum(PRICE.fromPerMinute,lang,{style:'currency',currency:'BRL'});
@@ -23,19 +24,19 @@ export default function Price(){
   const el=section.current,st=stage.current,tk=ticket.current; if(!el||!st||!tk)return;
   let raf=0, current=0, discountCurrent=0,last=0;
   const write=(name:string,n:number)=>el.style.setProperty('--price-'+name,String(n));
-  const draw=(now:number)=>{raf=0;const r=el.getBoundingClientRect(),h=innerHeight,reduced=isReduced(),mobile=innerWidth<=900||innerHeight<=680;
-    const p=reduced?1:mobile?clamp((h-r.top)/(h*.9)):clamp((h*.30-r.top)/(Math.max(1,r.height-st.offsetHeight)+h*.30));
-    const title=reduced?1:ramp(p,0,.20), first=reduced?1:ramp(p,.06,.27), second=reduced?1:ramp(p,.22,.43);
-    const from=reduced?1:ramp(p,.26,.39), details=reduced?1:ramp(p,.48,.65);
-    const tr=tk.getBoundingClientRect();
-    const coupon=reduced?1:mobile?ramp((h-tr.top)/h,.05,.35):ramp(p,.69,.90);
+  const draw=(now:number)=>{raf=0;const r=el.getBoundingClientRect(),h=innerHeight,reduced=isReduced();
+    const pinned=getComputedStyle(st).position==='sticky';
+    const p=reduced?1:pinned?clamp((h*.24-r.top)/(Math.max(1,r.height-st.offsetHeight)+h*.24)):clamp((h-r.top)/(h*.95));
+    const coupon=reduced?1:ramp(p,.015,.25);
+    const title=reduced?1:ramp(p,.28,.43), first=reduced?1:ramp(p,.29,.49), second=reduced?1:ramp(p,.38,.58);
+    const from=reduced?1:ramp(p,.43,.59), details=reduced?1:ramp(p,.76,.91);
     write('title',title);write('sweep-a',first);write('sweep-b',second);write('from',from);write('details',details);write('ticket',coupon);
-    const target=reduced?1:ramp(p,.32,.64),dt=last?Math.min(40,now-last):16;last=now;
+    const target=reduced?1:ramp(p,.49,.75),dt=last?Math.min(40,now-last):16;last=now;
     current=reduced?1:current+(target-current)*Math.min(1,dt/240);
     if(Math.abs(current-target)<.002)current=target;
     if(value.current){const v=fmtNum(Math.round(PRICE.fromPerMinute*current*100)/100,lang,{style:'currency',currency:'BRL'});value.current.textContent=v;}
-    write('value-glow',reduced?1:ramp(p,.38,.65));
-    const discountTarget=reduced?1:mobile?ramp((h-tr.top)/h,.14,.66):ramp(p,.73,.98);
+    write('value-glow',reduced?1:ramp(p,.52,.76));
+    const discountTarget=reduced?1:ramp(p,.08,.36);
     discountCurrent=reduced?1:discountCurrent+(discountTarget-discountCurrent)*Math.min(1,dt/300);
     if(Math.abs(discountCurrent-discountTarget)<.002)discountCurrent=discountTarget;
     if(discount.current){const v=fmtNum(Math.round(PROMO.percent*discountCurrent),lang);if(discount.current.textContent!==v)discount.current.textContent=v;}
@@ -50,11 +51,11 @@ export default function Price(){
  useEffect(()=>{
   const el=section.current,tk=ticket.current,ls=links.current;if(!el||!tk||!ls)return;
   let frame=0,x=0,y=0,inside=false;
-  const reset=()=>{tk.style.setProperty('--ticket-rx','0deg');tk.style.setProperty('--ticket-ry','0deg');tk.style.setProperty('--ticket-x','50%');tk.style.setProperty('--ticket-y','50%');tk.dataset.live='false';ls.querySelectorAll<HTMLElement>('a').forEach(a=>{a.style.removeProperty('--link-x');a.style.removeProperty('--link-y');a.style.removeProperty('--link-life');});};
+  const reset=()=>{tk.style.setProperty('--ticket-rx','0deg');tk.style.setProperty('--ticket-ry','0deg');tk.style.setProperty('--ticket-x','50%');tk.style.setProperty('--ticket-y','50%');tk.dataset.live='false';ls.querySelectorAll<HTMLElement>('.gj-link').forEach(a=>{a.style.removeProperty('--link-x');a.style.removeProperty('--link-y');a.style.removeProperty('--link-life');});};
   const draw=()=>{frame=0;if(!inside||isReduced()){reset();return;}
    const r=tk.getBoundingClientRect(),dx=clamp((x-r.left)/Math.max(1,r.width)),dy=clamp((y-r.top)/Math.max(1,r.height)),hit=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
    tk.style.setProperty('--ticket-rx',hit?`${(0.5-dy)*5}deg`:'0deg');tk.style.setProperty('--ticket-ry',hit?`${(dx-.5)*6}deg`:'0deg');tk.style.setProperty('--ticket-x',`${dx*100}%`);tk.style.setProperty('--ticket-y',`${dy*100}%`);tk.dataset.live=String(hit);
-   ls.querySelectorAll<HTMLElement>('a').forEach(a=>{const b=a.getBoundingClientRect(),dx=x-b.left-b.width/2,dy=y-b.top-b.height/2,k=Math.max(0,1-Math.hypot(Math.max(0,Math.abs(dx)-b.width/2),dy)/95);a.style.setProperty('--link-x',`${Math.max(-3,Math.min(3,dx*.035*k))}px`);a.style.setProperty('--link-y',`${-3*k}px`);a.style.setProperty('--link-life',String(k));});
+   ls.querySelectorAll<HTMLElement>('.gj-link').forEach(a=>{const b=a.getBoundingClientRect(),dx=x-b.left-b.width/2,dy=y-b.top-b.height/2,k=Math.max(0,1-Math.hypot(Math.max(0,Math.abs(dx)-b.width/2),dy)/95);a.style.setProperty('--link-x',`${Math.max(-3,Math.min(3,dx*.035*k))}px`);a.style.setProperty('--link-y',`${-3*k}px`);a.style.setProperty('--link-life',String(k));});
   };
   const move=(e:PointerEvent)=>{inside=true;x=e.clientX;y=e.clientY;if(!frame)frame=requestAnimationFrame(draw);};
   const leave=()=>{inside=false;reset();};
@@ -67,12 +68,6 @@ export default function Price(){
    <div className="gj-price__copy">
     <h2 id="preco-title" data-focus-target tabIndex={-1}><span className="gj-price__title-a"><Words>{m.price.t1}</Words></span> <em className="gj-price__title-b"><Words offset={1}>{m.price.t2}</Words></em></h2>
     <p className="gj-price__from" aria-label={fmt(m.price.from,{price})}><span aria-hidden="true">{parts[0]}<span ref={value} className="gj-price__value">{price}</span>{parts.slice(1).join('{price}')}</span></p>
-    <div className="gj-price__details">
-     <p className="gj-fine">{fmt(m.price.fromNote,{date:fmtDate(PRICE.asOf,lang,{month:'long',year:'numeric'})})}</p>
-     <p className="gj-lede">{m.price.p}</p>
-     <p className="gj-fine">{m.price.packages}</p>
-     <p ref={links} className="gj-links"><a className="gj-link" href={guideHref(PRICE.page)} target="_blank" rel="noopener noreferrer">{m.price.page} ↗</a> <a className="gj-link" href={guideHref(PRICE.plus)} target="_blank" rel="noopener noreferrer">{m.price.plus} ↗</a></p>
-    </div>
    </div>
    <div ref={ticket} id="cupom" className="gj-promo gj-ticket" onPointerEnter={e=>{if(e.pointerType==='mouse')pulse();}} onPointerDown={pulse} onPointerLeave={clear} onPointerCancel={clear}>
     <div className="gj-ticket__surface">
@@ -98,6 +93,10 @@ export default function Price(){
      </div>:<div className="gj-ticket__body"><h3>{m.promo.t}</h3><p>{m.promo.ended}</p><a className="gj-btn gj-btn--solid" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></div>}
     </div>
    </div>
+   <div className="gj-price__details">
+    <p ref={links} className="gj-links"><button type="button" className="gj-link gj-price__info-link" aria-haspopup="dialog" aria-controls="gj-price-info" onClick={()=>info.current?.showModal()}>{infoLabel} ↗</button> <a className="gj-link" href={guideHref(PRICE.page)} target="_blank" rel="noopener noreferrer">{m.price.page} ↗</a> <a className="gj-link" href={guideHref(PRICE.plus)} target="_blank" rel="noopener noreferrer">{m.price.plus} ↗</a></p>
+   </div>
   </div></div>
+  <dialog ref={info} id="gj-price-info" className="gj-guide-dialog gj-price__info-dialog" aria-labelledby="gj-price-info-title"><header><h3 id="gj-price-info-title">{infoLabel}</h3><button type="button" aria-label={m.header.close} onClick={()=>info.current?.close()}>×</button></header><div className="gj-price__info-copy"><p className="gj-fine">{fmt(m.price.fromNote,{date:fmtDate(PRICE.asOf,lang,{month:'long',year:'numeric'})})}</p><p className="gj-lede">{m.price.p}</p><p className="gj-fine">{m.price.packages}</p></div></dialog>
  </section>;
 }
