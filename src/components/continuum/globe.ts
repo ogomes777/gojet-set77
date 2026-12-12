@@ -138,13 +138,13 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
     const selected=s.selected>=0&&(CITIES[s.selected]===a.city||CITIES[s.selected]===a.from);
     const active=selected||a.hero;
     const filtered=!!s.filter&&!s.filter.has(CITIES.indexOf(a.city))&&!s.filter.has(CITIES.indexOf(a.from));
-    const strength=filtered ? .22:selected?1:a.hero ? .94:.76;
-    const width=selected?2.65:a.hero?2.1:1.35;
+    const strength=filtered ? .20:selected ? .94:a.hero ? .83:.65;
+    const width=selected?2.15:a.hero?1.75:1.1;
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.globalAlpha=strength;
     // A wide atmospheric skirt, a saturated optical sheath and a fine
     // luminous core. Reuse the same canvas path rather than blur each segment.
-    path();ctx.strokeStyle=active?'#398dff29':'#338dff20';ctx.lineWidth=active?10:6;ctx.stroke();
-    ctx.strokeStyle=active?'#429fff9c':'#439bec65';ctx.lineWidth=width+2.5;ctx.stroke();
+    path();ctx.strokeStyle=active?'#398dff20':'#338dff17';ctx.lineWidth=active?8:5;ctx.stroke();
+    ctx.strokeStyle=active?'#429fff7d':'#439bec50';ctx.lineWidth=width+1.9;ctx.stroke();
     ctx.strokeStyle=active?'#d5f4ff':'#a6daff';ctx.lineWidth=width;ctx.stroke();
     // A short signal follows the actual revealed tip. Its position depends
     // exclusively on scroll progress, including while scrubbing backward.
@@ -154,11 +154,11 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
       if(pulseAlpha>.005){
         const tail=Math.max(0,pts.length-(active?17:12));
         const signal=(from:number,to:number)=>{ctx.beginPath();let pen=false;for(let j=from;j<to;j++){const q=pts[j];if(!visible(q)){pen=false;continue;}if(pen)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);pen=true;}};
-        ctx.globalAlpha=strength*pulseAlpha*.55;signal(tail,pts.length);ctx.strokeStyle='#40b8ff';ctx.lineWidth=width+5;ctx.stroke();
-        ctx.globalAlpha=strength*pulseAlpha;signal(Math.max(tail,pts.length-7),pts.length);ctx.strokeStyle='#effcff';ctx.lineWidth=width+1;ctx.stroke();
+        ctx.globalAlpha=strength*pulseAlpha*.42;signal(tail,pts.length);ctx.strokeStyle='#40b8ff';ctx.lineWidth=width+3.5;ctx.stroke();
+        ctx.globalAlpha=strength*pulseAlpha;signal(Math.max(tail,pts.length-7),pts.length);ctx.strokeStyle='#effcff';ctx.lineWidth=width+.7;ctx.stroke();
         const tip=pts[pts.length-1];if(tip&&visible(tip)){
-          ctx.globalAlpha=pulseAlpha*strength*.26;ctx.fillStyle='#48aaff';ctx.beginPath();ctx.arc(tip.x,tip.y,active?9:6,0,Math.PI*2);ctx.fill();
-          ctx.globalAlpha=pulseAlpha*strength;ctx.fillStyle='#f5fcff';ctx.beginPath();ctx.arc(tip.x,tip.y,active?3.5:2.4,0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=pulseAlpha*strength*.26;ctx.fillStyle='#48aaff';ctx.beginPath();ctx.arc(tip.x,tip.y,active?7:5,0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=pulseAlpha*strength;ctx.fillStyle='#f5fcff';ctx.beginPath();ctx.arc(tip.x,tip.y,active?3:2,0,Math.PI*2);ctx.fill();
         }
       }
     }
@@ -183,7 +183,7 @@ export function paintGlobe(c: HTMLCanvasElement, s: GlobeState): Projected[] {
       const arrival=arcWindows[edge].end;
       const burst=ramp(s.progress,arrival-.035,arrival+.09);
       const power=ramp(s.progress,arrival-.035,arrival)*(1-ramp(s.progress,arrival+.015,arrival+.09));
-      if(power>.005){ctx.save();ctx.globalAlpha=cityAlpha*power;ctx.strokeStyle='#a2e2ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(q.x,q.y,r+3+burst*13,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#e7f9ff';ctx.beginPath();ctx.arc(q.x,q.y,r+power*1.6,0,Math.PI*2);ctx.fill();ctx.restore();}
+      if(power>.005){ctx.save();ctx.globalAlpha=cityAlpha*power*.78;ctx.strokeStyle='#a2e2ff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(q.x,q.y,r+3+burst*10,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#e7f9ff';ctx.beginPath();ctx.arc(q.x,q.y,r+power*1.2,0,Math.PI*2);ctx.fill();ctx.restore();}
     }
     if (sel) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, Math.PI * 2); ctx.stroke(); }
   }
