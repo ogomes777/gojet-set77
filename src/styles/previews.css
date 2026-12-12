@@ -160,3 +160,11 @@ html[data-theme=dark] .gj-previews--inline .gj-previews__header h2,html[data-the
 @keyframes gj-preview-title-sweep{from{background-position:140% center}to{background-position:0% center}}
 html[data-motion=reduced] .gj-previews--inline :is(.gj-previews__header h2,.gj-previews__placeholder){animation:none;background:none;-webkit-text-fill-color:currentColor}
 @media(prefers-reduced-motion:reduce){.gj-previews--inline :is(.gj-previews__header h2,.gj-previews__placeholder){animation:none;background:none;-webkit-text-fill-color:currentColor}}
+
+/* Smaller editorial title, aligned closer to the upper-left edge.
+   Keep its original blue glow and safe clearance from the fixed navbar. */
+.gj-previews--inline .gj-previews__header{left:max(clamp(18px,2.8vw,46px),env(safe-area-inset-left));top:clamp(76px,10svh,112px)}
+.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{font-size:clamp(35px,4.9vw,78px)}
+.gj-previews--inline .gj-previews__placeholder{left:max(clamp(18px,2.8vw,46px),env(safe-area-inset-left));top:clamp(76px,10svh,112px)}
+.gj-previews--inline[data-full=true] .gj-previews__header,.gj-previews--inline[data-full=true] .gj-previews__placeholder{top:max(20px,env(safe-area-inset-top))}
+@media(max-width:860px){.gj-previews--inline .gj-previews__header h2,.gj-previews--inline .gj-previews__placeholder{font-size:clamp(32px,8.4vw,62px)}}

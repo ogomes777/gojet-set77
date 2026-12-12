@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ui, writeMotionPreference, type MotionMode } from '@/experience/motion';
 import { navigate } from './navigation';
 import { track } from '@/lib/analytics';
-import { waLink } from '@/content/jet';
+import { SUPPORT, waLink } from '@/content/jet';
 import GoJetLogo from './GoJetLogo';
 import MenuIdentity from './MenuIdentity';
 import HeaderRasterLogo from './HeaderRasterLogo';
@@ -137,7 +137,7 @@ export default function SiteHeader() {
           <AppDownloadLink className="sfh__app-icon"  target="_blank" rel="noopener noreferrer" aria-label={m.header.download} title={m.header.download} onClick={() => track('app_click', { from: 'header' })}>
             <span className="sfh__app-word" aria-hidden="true"><span>Go</span><b>JET</b></span><svg className="sfh__app-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
           </AppDownloadLink>
-          <a className="sfh__contact-icon" href="#contato" aria-label={m.nav.contato} title={m.nav.contato} onClick={(e) => go(e, '#contato')}>
+          <a className="sfh__contact-icon" href={`mailto:${SUPPORT.email}`} aria-label={`${m.nav.contato}: ${SUPPORT.email}`} title={SUPPORT.email} onClick={()=>track('support_click',{from:'header',channel:'email'})}>
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 8.5h23a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-23a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="m4 9 10.4 8.2a2.5 2.5 0 0 0 3.2 0L28 9M4 23l8-7.5m16 7.5-8-7.5"/></svg>
           </a>
           <button ref={menuBtn} type="button" className="sfh__burger" aria-haspopup="dialog" aria-expanded={menu} aria-label={m.header.menu} onClick={() => setMenu(true)}><i /><i /></button>

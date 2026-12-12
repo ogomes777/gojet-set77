@@ -16,18 +16,21 @@ export default function HowTo() {
       const r=el.getBoundingClientRect(), reduced=isReduced();
       const span=Math.max(1,r.height-stage.offsetHeight);
       const p=clamp(-r.top/span);
-      const title=reduced?1:ramp(p,0,.10)*(1-ramp(p,.20,.29));
+      const title=reduced?1:ramp(p,0,.10)*(1-ramp(p,.16,.29));
       const night=reduced?0:ramp(p,.90,1);
-      const video=reduced?1:ramp(p,.29,.38)*(1-ramp(p,.975,1));
-      const t=clamp((p-.39)/.53)*4;
+      // The final instruction and the playing film leave together over a
+      // wider scroll interval. Reversing scroll restores the same frame of the reveal.
+      const exit=reduced?0:ramp(p,.90,1);
+      const video=reduced?1:ramp(p,.29,.38)*(1-exit);
+      const t=clamp((p-.39)/.51)*4;
       const active=Math.min(3,Math.floor(t));
-      const phase=reduced?'all':p<.29?'title':p>.97?'exit':'film';
+      const phase=reduced?'all':p<.29?'title':p>=.998?'exit':'film';
       const number=head.current.querySelector<HTMLElement>('[data-howto-number]');if(number)number.textContent=String(reduced?4:Math.round(4*ramp(p,0,.15)));
       head.current.style.opacity=String(title);head.current.style.transform=reduced?'none':`translateY(${(1-title)*-18}px)`;
-      film.current.style.opacity=String(video);film.current.style.transform=reduced?'none':`translateY(calc(${(1-ramp(p,.29,.38))*20}px - ${night*9}svh))`;
+      film.current.style.opacity=String(video);film.current.style.transform=reduced?'none':`translateY(calc(${(1-ramp(p,.29,.38))*20}px - ${exit*4}svh))`;
       film.current.inert=!reduced&&video<.75;
       Array.from(list.children).forEach((node,i)=>{const li=node as HTMLElement;const f=reduced?1:clamp(t-i);
-        const visible=reduced?1:i===active?ramp(p,.38,.42)*ramp(f,0,.14)*(i===3?1:1-ramp(f,.84,1)):0;
+        const visible=reduced?1:i===active?ramp(p,.38,.42)*ramp(f,0,.18)*(i===3?1:1-ramp(f,.65,1)):0;
         li.style.setProperty('--step-progress',String(f));li.style.setProperty('--step-alpha',String(visible));
         li.setAttribute('aria-hidden',String(!reduced&&i!==active));
       });
