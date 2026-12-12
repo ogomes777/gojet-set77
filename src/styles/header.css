@@ -292,3 +292,21 @@ html[data-motion=reduced] .sfh__raster-sweep{animation:none}
 @media(max-width:600px){.sfh__theme-dot span{width:14px;height:14px}.sfh__switch.sfh__theme-dots{gap:2px}}
 @media(prefers-reduced-motion:reduce){.sfh__theme-dot span{transition:none}}
 
+
+/* Menu utilities: quiet, compact lower-left signature, independent of the
+   main chapter navigation. Keep touch hit areas larger than the visual glyphs. */
+.sfm__foot{justify-self:start;justify-content:flex-start;text-align:left;gap:4px 16px;padding-top:8px;opacity:.78;max-width:100%}
+.sfm__app{gap:2px;flex-wrap:nowrap}
+.sfm__app a.sfm__app-download,.sfm__app a.sfm__whatsapp{width:32px;height:32px;border-color:transparent;background:transparent}
+.sfm__app a.sfm__app-download svg,.sfm__app a.sfm__whatsapp svg{width:15px;height:15px}
+.sfm__app a:is(.sfm__app-download,.sfm__whatsapp):is(:hover,:focus-visible){background:#b8d7ff0b;border-color:#c4deff45;transform:translateY(-1px)}
+.sfm__langs,.sfm__motion{justify-content:flex-start;gap:0 8px}
+.sfm__langs button,.sfm__motion button{font-size:9px;font-weight:500;letter-spacing:.075em;line-height:1.2;padding:8px 1px;min-height:26px;color:color-mix(in srgb,currentColor 74%,transparent)}
+.sfm__langs button[aria-checked=true],.sfm__motion button[aria-checked=true]{color:currentColor;text-underline-offset:3px;text-decoration-thickness:1px}
+.sfm__foot:focus-within,.sfm__foot:hover{opacity:1}
+@media(max-width:700px){
+ .sfm__foot{justify-self:center;justify-content:center;gap:0 12px;padding-top:4px;text-align:center}
+ .sfm__langs,.sfm__motion{justify-content:center;gap:0 7px}
+ .sfm__langs button,.sfm__motion button{font-size:9px;min-height:32px;padding:8px 2px}
+ .sfm__app a.sfm__app-download,.sfm__app a.sfm__whatsapp{width:36px;height:36px}
+}
