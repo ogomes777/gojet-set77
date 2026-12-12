@@ -463,14 +463,16 @@ function softShadow(fl, x, z, rotY, sx, sz, k = 1) {
   return g;
 }
 
-// 1 — 18+ : deep navy glossy glass glyphs (the bust's family: near blue-black body, clean studio reflections, a faint
-//           inner glow from the base) with one thin luminous cyan / thin-film rim line along each front bevel crest.
+// 1 — 18+ : deep navy glossy glass glyphs (the bust's family: near blue-black body, only soft, broad, low-contrast studio
+//           reflections, a smooth gradient highlight along the top bevels, a faint inner glow from the base; no streaks or
+//           hard specular bands) with one thin, even cyan / thin-film rim line along each front bevel crest.
 //           They float at a gentle 3/4 over a very thin dark navy glass plate whose side wall is a hairline of cyan
 //           light, with a soft, low cyan light trace on the plate right under them. Nothing else.
 S[1] = () => {
   const main = new THREE.Scene(); const fl = new THREE.Scene();
   addLights(main, { key: 1.0, keyPos: [-5, 8, 7], rimA: 1.2, rimAPos: [6, 4, -6], rimB: 0.8, rimBPos: [-7, 3, -5], target: [0, 1.2, 0], envI: 1.0, fill: 0.3 });
-  const env = makeStudioEnv({ keyK: 5.5, rimK: 4.5, violetK: 2.6, topK: 2.8 });
+  // dark studio floor (no pale lavender bounce in the down-facing bevels), moderate softboxes
+  const env = makeStudioEnv({ keyK: Number(Q.get('keyk') ?? 5.5), rimK: 4.5, violetK: 2.6, topK: Number(Q.get('topK') ?? 1.4), bot: Number(Q.get('ebot') ?? 0x161c2e) });
   main.environment = env;
   const cap = 2.0, D = Number(Q.get('d') ?? 0.3), bT = Number(Q.get('bt') ?? 0.11), bS = Number(Q.get('bs') ?? 0.075);
   const glyphGeos = textGeometry('18+', cap, { depth: D, bevelT: bT, bevelS: bS, bevelSeg: 12, smooth: 35 * DEG }, true);
@@ -480,21 +482,24 @@ S[1] = () => {
   const CREST = /* glsl */`
     float crestF(vec3 on, vec3 p){
       float front = step(${(zF - 0.002).toFixed(4)}, p.z), back = step(p.z, ${(-zF + 0.002).toFixed(4)});
-      return exp(-pow((abs(on.z) - 0.5) / 0.11, 2.0)) * (front + 0.35 * back);
+      return exp(-pow((abs(on.z) - 0.5) / ${Number(Q.get('cw') ?? 0.075).toFixed(3)}, 2.0)) * (front + 0.3 * back);
     }
 `;
-  const spec = glassSpec({ envI: Number(Q.get('envi') ?? 1.7), irid: 0.6 });
+  // soft, broad reflections only (rough coat): no hard softbox streaks across the faces
+  const spec = glassSpec({ envI: Number(Q.get('envi') ?? 0.9), irid: 0.35, rough: Number(Q.get('srough') ?? 0.2), ccRough: Number(Q.get('sccr') ?? 0.18) });
   spec.onBeforeCompile = (sh) => {
     sh.vertexShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vObjN = normal;');
     sh.fragmentShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + THIN_FILM_GLSL + CREST + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       vec3 on = normalize(vObjN);
-      // one crisp hairline reflection across the front caps
+      // one smooth gradient highlight along the top bevels / top faces, very soft falloff (no lines across the caps)
+      float upF = smoothstep(0.15, 0.95, on.y) * (1.0 - smoothstep(0.9, 1.0, on.z));
+      float hy = smoothstep(-0.2, 2.2, vObj.y);
+      gl_FragColor.rgb += vec3(0.55, 0.72, 1.0) * upF * hy * ${Number(Q.get('topk') ?? 0.12).toFixed(3)};
+      // a faint cool gradient on the front caps: darker at the base, a touch lighter at the top
       float capF = smoothstep(0.96, 0.995, on.z) * step(${(zF + bT - 0.002).toFixed(4)}, vObj.z);
-      float s = vObj.x * 0.36 + vObj.y;
-      float sb = ${Number(Q.get('sb') ?? 1.45).toFixed(3)};
-      gl_FragColor.rgb += vec3(0.88, 0.95, 1.0) * (exp(-pow((s - sb) / 0.16, 2.0)) * ${Number(Q.get('band') ?? 0.12).toFixed(3)} + exp(-pow((s - sb - 0.3) / 0.018, 2.0)) * 0.55 + exp(-pow((s - sb + 0.62) / 0.03, 2.0)) * 0.12) * capF;
-      vec3 tf = mix(vec3(0.55, 0.9, 1.0), thinFilm(vObj.x * 0.14 + vObj.y * 0.2 + on.x * 0.15 + 0.05), 0.55);
-      gl_FragColor.rgb += tf * crestF(on, vObj) * 1.15;`);
+      gl_FragColor.rgb += vec3(0.2, 0.32, 0.6) * capF * smoothstep(0.0, 2.4, vObj.y) * ${Number(Q.get('capk') ?? 0.06).toFixed(3)};
+      vec3 tf = mix(vec3(0.5, 0.86, 1.0), thinFilm(vObj.x * 0.14 + vObj.y * 0.2 + on.x * 0.15 + 0.05), 0.3);
+      gl_FragColor.rgb += tf * crestF(on, vObj) * ${Number(Q.get('crest') ?? 1.0).toFixed(3)};`);
   };
   spec.customProgramCacheKey = () => 'glass18-spec';
   const crestMask = new THREE.ShaderMaterial({
@@ -529,8 +534,8 @@ S[1] = () => {
   pgeo.rotateX(Math.PI / 2); pgeo.translate(0, -0.006, 0); // top cap at y = 0, body below
   toCreasedNormals(pgeo, 40 * DEG);
   const plate = new THREE.Group();
-  const pBody = new THREE.Mesh(pgeo, glassBody({ face: Number(Q.get('pface') ?? 0x0d1934), edge: Number(Q.get('pedge') ?? 0x03081a), a0: Number(Q.get('pa0') ?? 0.55), a1: Number(Q.get('pa1') ?? 0.9), pow: 2.5 })); pBody.renderOrder = 2;
-  const pSpec = new THREE.Mesh(pgeo, glassSpec({ envI: Number(Q.get('penvi') ?? 0.5), irid: 0.4 })); pSpec.renderOrder = 3;
+  const pBody = new THREE.Mesh(pgeo, glassBody({ face: Number(Q.get('pface') ?? 0x0d1934), edge: Number(Q.get('pedge') ?? 0x03081a), a0: Number(Q.get('pa0') ?? 0.75), a1: Number(Q.get('pa1') ?? 0.9), pow: 2.5 })); pBody.renderOrder = 2;
+  const pSpec = new THREE.Mesh(pgeo, glassSpec({ envI: Number(Q.get('penvi') ?? 0.25), irid: 0.2, rough: 0.35, ccRough: 0.35 })); pSpec.renderOrder = 3;
   // the plate's thin side wall is the light trace: a hairline of cyan / thin-film light all round
   pSpec.material.onBeforeCompile = (sh) => {
     sh.vertexShader = 'varying vec3 vObj; varying vec3 vObjN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position; vObjN = normal;');
@@ -550,7 +555,7 @@ S[1] = () => {
   plate.traverse((o) => { o.userData.noReflect = true; }); pBody.userData.maskHide = true;
   main.add(plate);
   // light trace: a soft cyan glow on the plate right under the glyphs
-  const trace = place(floorGlow(0x4ca8ff, (bb.max.x - bb.min.x) * 1.1, Number(Q.get('trd') ?? 0.9), Number(Q.get('trace') ?? 0.5)), 0, 0.0012, 0);
+  const trace = place(floorGlow(0x4ca8ff, (bb.max.x - bb.min.x) * 1.1, Number(Q.get('trd') ?? 0.9), Number(Q.get('trace') ?? 0.3)), 0, 0.0012, 0);
   trace.rotation.z = rotY; trace.renderOrder = 2; fl.add(trace);
   // soft shadow on the page under the plate
   softShadow(fl, 0, 0.0, rotY, pw * 0.92, pd * 0.7, 0.55).position.y = -pt - 0.001;

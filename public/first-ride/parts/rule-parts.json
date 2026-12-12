@@ -13,8 +13,8 @@
     "h": 186,
     "depth": 0.646,
     "order": 1,
-    "bytes": 17106,
-    "bytes800": 7442
+    "bytes": 14104,
+    "bytes800": 6568
    },
    {
     "id": "1",
@@ -26,8 +26,8 @@
     "h": 430,
     "depth": 1,
     "order": 2,
-    "bytes": 8978,
-    "bytes800": 4596
+    "bytes": 8944,
+    "bytes800": 4506
    },
    {
     "id": "8",
@@ -39,8 +39,8 @@
     "h": 462,
     "depth": 0.4396,
     "order": 3,
-    "bytes": 23100,
-    "bytes800": 10780
+    "bytes": 22112,
+    "bytes800": 10412
    },
    {
     "id": "+",
@@ -52,8 +52,8 @@
     "h": 324,
     "depth": 0,
     "order": 4,
-    "bytes": 10340,
-    "bytes800": 5172
+    "bytes": 9654,
+    "bytes800": 4930
    }
   ],
   "ground": {
@@ -61,13 +61,13 @@
    "file": "/first-ride/parts/rule-01-age--ground.webp",
    "file800": "/first-ride/parts/rule-01-age--ground-800.webp",
    "x": 320,
-   "y": 252,
+   "y": 264,
    "w": 1020,
-   "h": 720,
+   "h": 708,
    "depth": 1,
    "order": 0,
-   "bytes": 23478,
-   "bytes800": 10674
+   "bytes": 22658,
+   "bytes800": 10342
   }
  },
  "rule-02-license": {

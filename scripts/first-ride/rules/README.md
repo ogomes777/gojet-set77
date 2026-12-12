@@ -45,8 +45,8 @@ scooter is leaned −3.7° onto it automatically (lean is computed from the foot
 
 | File | Size | Bytes | sha256 | Shows |
 | --- | --- | --- | --- | --- |
-| `rule-01-age.webp` | 1600×1200 | 71434 | `802aa3b2b6a98c37fb1cfd0d90da8c825f59659be112e1dd02524a0e92c5b975` | Only "18+": deep navy glossy glass glyphs in the hero bust's family (near blue-black body, clean studio reflections and one crisp diagonal softbox streak, a faint inner glow from the base, back walls seen through only at the edges), with one thin luminous cyan / thin-film rim line along each front bevel crest, floating at a gentle 3/4 over a very thin dark navy glass plate whose side wall is a hairline of cyan light, with a low cyan light trace on the plate under them; subtle soft shadow. |
-| `rule-01-age-800.webp` | 800×600 | 31560 | `c6361e8f37b89ff59a1f2be3205a76c17e7005f2af5483686d774ec36f5f4d9e` | same |
+| `rule-01-age.webp` | 1600×1200 | 66990 | `cc4c9bc2ffbf4e36fb9ac4d18f342f0242dc1b0d5dc6779056716b10dc682ae6` | Only "18+": deep navy glossy glass glyphs in the hero bust's family (near blue-black body lit only by soft, broad, low-contrast studio reflections, a smooth gradient highlight along the top bevels, a faint inner glow from the base; no streaks or hard specular bands), with one thin, even cyan / thin-film rim line along each front bevel crest, floating at a gentle 3/4 over a very thin, quiet dark navy glass plate whose side wall is a hairline of cyan light, with a low cyan light trace under the glyphs; subtle soft shadow. |
+| `rule-01-age-800.webp` | 800×600 | 29934 | `91446ffe6b1c67dc2f8be3c14c855ff32276ee12c0b0364d2246c23103bc60d2` | same |
 | `rule-02-license.webp` | 1600×1200 | 78612 | `606976cb02cc6874b17365abdfd9cd820f4ba0b38827904942bd9e61a22e6d64` | A generic driver's-licence-like card (landscape, navy lacquer glass; fine guilloche security lines, a header band, a photo window with a neutral silhouette, a small iridescent chip-like square, field bars, two machine-zone-like hairlines; no text, numbers, flags, coats of arms or seals) at 3/4. Its right part breaks up along a ragged grid front (thin cyan light on the exposed cell edges) into ~128 fine cubes (navy lacquer and glowing cyan) drifting right, getting smaller and sparser; soft shadow. |
 | `rule-02-license-800.webp` | 800×600 | 33244 | `e224967d3508df52d1b1d57bf1cfd71a40fec269f8ec35f028b7c6cd41ccf634` | same |
 | `rule-03-speed.webp` | 1600×1200 | 68188 | `c27f7bd48e6100bdaf8fadfdce55307455dbb830cdc79ef1b8365bb57a344eb1` | Rider's-eye view from behind/above the handlebar: the JET's own stem display (the box at the bar centre) shows a small glowing "20" / "km/h" on a dark glass screen; four thin light lines and a faint beam project up from it to a floating dark tinted-glass card (thin iridescent edge, a fine arc gauge with the lit segment up to the limit) that reads a large crisp "20" with "km/h"; stem and bar partly framed, fading out at the bottom. |
@@ -70,8 +70,10 @@ Renders are deterministic (same inputs give byte-identical outputs on the same t
   environment reflections, the clearcoat and the thin-film iridescence are added). Luminous crest lines and hairlines are small shader
   patches (`onBeforeCompile`) that also write the glow mask, so bloom stays on them.
 - **Rule 01**: "18+" outlines from `glyphs.json`, extruded with a 12-segment bevel and creased normals; the same glass technique
-  tuned dark (face `#061128`, edge `#01040c`, head-on alpha 0.94, env reflections 1.7, glow 0.1); a thin rounded dark navy glass plate
-  under them (alpha 0.55–0.9, cyan side wall), and a soft cyan floor-glow trace (`floorMaterial()`, the shared floor shader that `makeFloor()` now uses;
+  tuned dark (face `#061128`, edge `#01040c`, head-on alpha 0.94, glow 0.1) and deliberately soft: the reflection coat is rough
+  (0.2 / clearcoat 0.18, env 0.9) and the scene's studio environment has a dark floor and a weak top softbox, so there are no
+  streaks or pale bounces in the bevels; one smooth shader gradient on the up-facing bevels and an even, fine crest line (no cap
+  hairlines); a thin rounded dark navy glass plate under them (alpha 0.75–0.9, soft low reflections, cyan side wall), and a soft cyan floor-glow trace (`floorMaterial()`, the shared floor shader that `makeFloor()` now uses;
   its output for rule 06 is unchanged).
 - **Rule 02**: the card face is a canvas texture (guilloche, rosette, bands, field bars, photo silhouette); the break-up is a 0.06 grid with
   a ragged sine threshold, tidied of lone cells and single holes. A data texture per cell drives the discard and lights only the cell
@@ -122,20 +124,20 @@ How the split works (`render.js`):
 x, y, w, h are in 1600 px (halve them for the `-800` file). `depth` is 0..1 from the camera distance of the part's centre, normalised across the scene's parts (0 = nearest); ground is order 0, depth 1.
 Ground has holes where parts are (shadows and reflections under parts stay in ground, the part itself does not).
 
-`rule-parts.json`: 10557 bytes, sha256 `806f73dc043898a7864485cd1165f3204c91cb2d3396d6a757a8e6b11e2773f5`.
+`rule-parts.json`: 10556 bytes, sha256 `a1dacb59a77ea55c417c420200c07ea4a984e69c51813112a1e0903bd916c2b4`.
 
 | Scene | Layer (order, depth) | Box x,y,w,h @1600 | File | Bytes | sha256 |
 | --- | --- | --- | --- | --- | --- |
-| `rule-01-age` | `ground` (0, 1) | 320,252,1020,720 | `rule-01-age--ground.webp` | 23478 | `70eab8d158f24b13a555bef7a3b9bb18fc3ca317a32748cae3870f3b6290d830` |
-| `rule-01-age` | `ground` (0, 1) | 320,252,1020,720 | `rule-01-age--ground-800.webp` | 10674 | `2f192ce5d9dd98680f0d395320cdccd00454d0f93a5bdbd741c52540ad56f04c` |
-| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate.webp` | 17106 | `c473ff4cbb3baca2073878b06170ac06b76f4980746616092167c23bb5f3790c` |
-| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate-800.webp` | 7442 | `b377e5d218934eaa91f37eb12665c639527326d245fb215d89dc201474150cd6` |
-| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1.webp` | 8978 | `1766ba3a0a4aeae5c5d5a07e3e1c7bdab53ed381eab27c80a2bf47a45469833d` |
-| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1-800.webp` | 4596 | `8325f344ac0fab13b2f420db472b43e43ec182525370111567e6c863178ca3ac` |
-| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8.webp` | 23100 | `bd4f7bfb07a8aa66570d3631049b478d2d837309a7e4c4ff6fe01a2b1bddf6e5` |
-| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8-800.webp` | 10780 | `c1045359536ca23743eaaa8c3f3565d526edfa219af48f4811ed227de75bd2d7` |
-| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus.webp` | 10340 | `b6ebd8d85dc459ae0801ca472149bed7a91b21ba2ca72c4467c789471b2c55ab` |
-| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus-800.webp` | 5172 | `12775d0d405965d4e2b4694db849d2170d31badd0207e7f1f48768f1f45f3676` |
+| `rule-01-age` | `ground` (0, 1) | 320,264,1020,708 | `rule-01-age--ground.webp` | 22658 | `060b6456d5a36f8b2d27146477cdb48cfce3bd0390e25c1f65b363686907b24a` |
+| `rule-01-age` | `ground` (0, 1) | 320,264,1020,708 | `rule-01-age--ground-800.webp` | 10342 | `d821aaf9a831ddce912c546fed1da09a6e54832d77f7fa4cee8ac11d9a789a0e` |
+| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate.webp` | 14104 | `16ba45954cccc7f40e7e007e60b7c7d5b06fa1539a3ceb3b35df3124176448ca` |
+| `rule-01-age` | `plate` (1, 0.646) | 354,718,944,186 | `rule-01-age--plate-800.webp` | 6568 | `b2ab2d3cb1d2a837cba60e507cae5861a72e7c76b2e6ec2cad0e6d8f3170aaff` |
+| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1.webp` | 8944 | `025e75f378339631b20d84d253b737a98b36b730147b1a6016eefc8f63a1ef3f` |
+| `rule-01-age` | `1` (2, 1) | 398,294,212,430 | `rule-01-age--1-800.webp` | 4506 | `010a41389dde5541e2b1f843037501153655b17b3f9ffd0200a533031873b097` |
+| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8.webp` | 22112 | `f644857f85c5f520943a857ebf8b350f43cb1ed48ee4d8896ef83116774598e8` |
+| `rule-01-age` | `8` (3, 0.4396) | 612,294,322,462 | `rule-01-age--8-800.webp` | 10412 | `4354430abe5b10bb0cb8d6d7f78ee8325b8dc2980c88d1b6710fced974a6bd86` |
+| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus.webp` | 9654 | `377201042bae8e8401971290eed714ad7f24bbfb27fe1aac4f14d9041440979f` |
+| `rule-01-age` | `+` (4, 0) | 924,390,324,324 | `rule-01-age--plus-800.webp` | 4930 | `2f2cc63a70b71c5f92d5263cecb2d9cd540e46d8f429dcfc85e2201a52dc8fad` |
 | `rule-02-license` | `ground` (0, 1) | 352,210,1036,798 | `rule-02-license--ground.webp` | 25040 | `d8846a9346499bc067fa7039b9bed4e145dd344d7db5c6a0ad69c726009ae20e` |
 | `rule-02-license` | `ground` (0, 1) | 352,210,1036,798 | `rule-02-license--ground-800.webp` | 11060 | `22c9992026305310cc62e44ed7a0331ce0bd87e6be6a4f2fec2e757babbaca58` |
 | `rule-02-license` | `slab` (1, 0.3529) | 254,322,762,580 | `rule-02-license--slab.webp` | 48104 | `38b162baabe28aa596e22375101067906a7733a25653aab675e58b6f101fac69` |
@@ -199,7 +201,7 @@ Ground has holes where parts are (shadows and reflections under parts stay in gr
 
 | Scene | Σ parts 1600 (≤ 240,000) | Σ parts 800 (≤ 90,000) |
 | --- | --- | --- |
-| `rule-01-age` | 83002 | 38664 |
+| `rule-01-age` | 77472 | 36758 |
 | `rule-02-license` | 105506 | 50508 |
 | `rule-03-speed` | 86276 | 43086 |
 | `rule-04-rider` | 71936 | 31482 |
