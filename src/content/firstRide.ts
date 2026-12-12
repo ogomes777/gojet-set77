@@ -1,3 +1,4 @@
+import rulePartsJson from './ruleParts.json';
 /**
  * Mídia do capítulo "Primeira corrida" (public/first-ride). Origem e licença em handoff/first-ride.
  * - Busto: derivado transcodificado do vídeo 4K de referência indicado pelo usuário + cérebro de vidro procedural
@@ -32,5 +33,10 @@ export const RULE_VISUALS = [
   { id: 'alcool', file: 'rule-05-alcohol' },
   { id: 'fim', file: 'rule-06-parking' },
 ] as const;
+
+/** Peças de cada cena (renders em camadas, mesma luz do quadro final) para a cena se montar na tela. Gerado por scripts/first-ride/rules. */
+export type RulePart = { id: string; file: string; file800: string; x: number; y: number; w: number; h: number; depth: number; order: number };
+export type RuleParts = { w: number; h: number; parts: RulePart[]; ground?: RulePart };
+export const RULE_PARTS = rulePartsJson as Record<string, RuleParts>;
 
 export const ruleSrc = (file: string) => ({ src: `/first-ride/${file}.webp`, srcSet: `/first-ride/${file}-800.webp 800w, /first-ride/${file}.webp 1600w` });

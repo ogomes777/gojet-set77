@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, type RefObject } from 'react';
-import { clamp, mix, isReduced } from '@/experience/motion';
+import { clamp, mix, ramp, isReduced } from '@/experience/motion';
 import { BUST } from '@/content/firstRide';
 import { breath, cardDepth, copyGlow, firstRideTimeline, panelProgress, type FirstRideState } from './timeline';
 
@@ -78,6 +78,23 @@ export function useFirstRide(refs: Refs) {
     const h2 = cover.querySelector<HTMLElement>('h2')!;
     const cards = Array.from(track.children) as HTMLElement[];
     const rail = Array.from(stage.querySelectorAll<HTMLElement>('.gj-fr__rail i'));
+    /** Peças de cada cena: a cena se monta quando o painel chega ao centro (e se desmonta na volta). */
+    type Piece = { el: HTMLImageElement; ground: boolean; dx: number; dy: number; rot: number; s0: number; from: number; last: string };
+    const scenes = cards.map((c) => {
+      const art = c.querySelector<HTMLElement>('.gj-fr__art[data-parts]');
+      const imgs = art ? Array.from(art.querySelectorAll<HTMLImageElement>('.gj-fr__part')) : [];
+      const n = Math.max(1, imgs.filter((im) => im.dataset.part !== 'ground').length);
+      const pieces: Piece[] = imgs.map((el) => {
+        const ground = el.dataset.part === 'ground';
+        const cx = +(el.dataset.cx ?? 0.5) - 0.5, cy = +(el.dataset.cy ?? 0.5) - 0.5, depth = +(el.dataset.depth ?? 0.5), k = +(el.dataset.order ?? 0);
+        // direção: do centro da cena para fora (peças centrais saem num ângulo pela ordem); as mais próximas vêm de mais longe e maiores
+        const len = Math.hypot(cx, cy), ang = len > 0.04 ? Math.atan2(cy, cx) : (k * 2.4) - 1.2;
+        const reach = 0.32 + (1 - depth) * 0.42;
+        return { el, ground, dx: Math.cos(ang) * reach, dy: Math.sin(ang) * reach * 0.8, rot: (k % 2 ? 1 : -1) * (9 + (1 - depth) * 16),
+          s0: mix(0.72, 1.35, 1 - depth), from: ground ? 0.55 : (k / n) * 0.5, last: '' };
+      });
+      return { art, pieces, w: 1, built: false };
+    });
     const line = wire.querySelector<SVGPathElement>('.gj-fr__wire-line')!;
     const spark = wire.querySelector<SVGCircleElement>('.gj-fr__spark')!;
     const root = document.documentElement;
@@ -105,6 +122,10 @@ export function useFirstRide(refs: Refs) {
       if (loaded) return;
       // imagens dos episódios já decodificadas antes de entrarem na tela (sem "pipocar")
       for (const img of track.querySelectorAll('img')) img.loading = 'eager';
+      for (const sc of scenes) {
+        const hi = (sc.art?.clientWidth ?? 0) * (devicePixelRatio || 1) > 820;
+        for (const pc of sc.pieces) { const src = (hi ? pc.el.dataset.src : pc.el.dataset.src800) ?? ''; if (src && !pc.el.getAttribute('src')) pc.el.src = src; }
+      }
       if (mode() !== 'cinematic') return;
       loaded = true;
       // menor fonte que ainda entrega 1 px de vídeo por px de tela no close do mergulho (4K nativo em telas densas)
@@ -129,6 +150,7 @@ export function useFirstRide(refs: Refs) {
     const measure = () => {
       W = stage.clientWidth; H = stage.clientHeight;
       cardW = cards[0]?.offsetWidth || 1;
+      for (const sc of scenes) sc.w = sc.art?.clientWidth || 1;
       centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
       // percurso = do 1º ao último painel centrado (a palavra de fundo vaza do card e não conta)
       travel = cards.length ? Math.max(0, centers[centers.length - 1] - centers[0]) : 0;
@@ -225,6 +247,7 @@ export function useFirstRide(refs: Refs) {
         for (const el of [figure, body, track, wire, viewport]) el.style.transform = '';
         figure.style.width = figure.style.height = figure.style.opacity = '';
         for (const c of cards) { c.style.transform = c.style.opacity = ''; c.removeAttribute('style'); c.inert = false; }
+        for (const sc of scenes) for (const pc of sc.pieces) { pc.el.style.transform = pc.el.style.opacity = ''; pc.last = ''; }
         return;
       }
       // portal: a capa (noite + letras vazadas) cresce a partir de dentro do ponto final
@@ -268,6 +291,23 @@ export function useFirstRide(refs: Refs) {
         c.style.opacity = (k.alpha * s.gallery).toFixed(3);
         const current = i === ep && s.gallery > 0.5;
         c.toggleAttribute('data-current', current);
+        const sc = scenes[i];
+        if (sc.pieces.length) {
+          // montagem: começa ao entrar pela direita e termina quando o painel pousa; o 1º painel monta com a entrada da galeria
+          const A = i === 0 ? ramp(s.p, 0.335, 0.405) : clamp((s.scan - i + 0.55) / 0.6);
+          // montada: volta para o quadro único idêntico (sem costura entre peças, menos camadas na GPU)
+          const built = A >= 0.999;
+          if (sc.built !== built) { sc.built = built; sc.art?.toggleAttribute('data-built', built); if (built) for (const pc of sc.pieces) pc.last = ''; }
+          if (!built) for (const pc of sc.pieces) {
+            const a = clamp((A - pc.from) / (pc.ground ? 0.45 : 0.5)), e = 1 - (1 - a) ** 3, r = 1 - e;
+            const key = pc.ground ? a.toFixed(3) : e.toFixed(4);
+            if (key === pc.last) continue;
+            pc.last = key;
+            if (pc.ground) { pc.el.style.opacity = a.toFixed(3); continue; }
+            pc.el.style.transform = r < 1e-4 ? '' : `translate3d(${(pc.dx * sc.w * r).toFixed(1)}px,${(pc.dy * sc.w * r).toFixed(1)}px,0) rotate(${(pc.rot * r).toFixed(2)}deg) scale(${(1 + (pc.s0 - 1) * r).toFixed(4)})`;
+            pc.el.style.opacity = Math.min(1, a * 1.8).toFixed(3);
+          }
+        }
       });
       rail.forEach((r, i) => r.style.setProperty('--on', (clamp(1 - Math.abs(s.episode - i)) * s.gallery).toFixed(3)));
       const drawn = wireLen * clamp(s.track * 1.02 + 0.01);

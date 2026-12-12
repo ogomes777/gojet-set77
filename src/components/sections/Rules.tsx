@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { guideHref } from '@/content/guides';
 import { useM, fmt } from '@/i18n';
 import { LINKS, PRODUCT } from '@/content/jet';
-import { BUST, RULE_VISUALS, ruleSrc } from '@/content/firstRide';
+import { BUST, RULE_PARTS, RULE_VISUALS, ruleSrc, type RulePart } from '@/content/firstRide';
 import Words from '../Words';
 import { useFirstRide } from '../first-ride/useFirstRide';
 
@@ -43,13 +43,23 @@ export default function Rules() {
               {rows.map((r, i) => {
                 const v = RULE_VISUALS[i];
                 const img = v ? ruleSrc(v.file) : null;
+                const parts = v ? RULE_PARTS[v.file] : undefined;
                 const val = fmt(r.v, { kmh: PRODUCT.limitKmh });
                 return (
                   <li key={r.k} className="gj-fr__ep" data-ep={v?.id ?? i}>
                     <span className="gj-fr__ghost" aria-hidden="true">{r.k}</span>
-                    {img && <figure className="gj-fr__art" aria-hidden="true" data-layer="art">
+                    {img && <figure className="gj-fr__art" aria-hidden="true" data-layer="art" data-parts={parts ? '' : undefined}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img.src} srcSet={img.srcSet} sizes="(max-width: 700px) 86vw, 50vw" alt="" loading="lazy" decoding="async" width={1600} height={1200} />
+                      <img className="gj-fr__flat" src={img.src} srcSet={img.srcSet} sizes="(max-width: 700px) 86vw, 50vw" alt="" loading="lazy" decoding="async" width={1600} height={1200} />
+                      {parts && <div className="gj-fr__parts">
+                        {[parts.ground, ...parts.parts].filter((q): q is RulePart => !!q).map((q) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={q.id} className="gj-fr__part" alt="" decoding="async" width={q.w} height={q.h}
+                            data-part={q === parts.ground ? 'ground' : q.id} data-src={q.file} data-src800={q.file800}
+                            data-cx={((q.x + q.w / 2) / parts.w).toFixed(4)} data-cy={((q.y + q.h / 2) / parts.h).toFixed(4)} data-depth={q.depth} data-order={q.order}
+                            style={{ left: `${(q.x / parts.w) * 100}%`, top: `${(q.y / parts.h) * 100}%`, width: `${(q.w / parts.w) * 100}%` }} />
+                        ))}
+                      </div>}
                     </figure>}
                     <div className="gj-fr__copy">
                       <h3>{r.k}</h3>
