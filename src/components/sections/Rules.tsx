@@ -9,7 +9,7 @@ import { useFirstRide } from '../first-ride/useFirstRide';
 
 /**
  * Capítulo "Primeira corrida" (#regras). Palco sticky com timeline pura e reversível:
- * título na noite → mergulho pelo ponto final até o cérebro → busto vivo (cursor/toque) → galeria horizontal com os seis
+ * título na noite → mergulho pelo ponto final até o cérebro → busto vivo (cursor/toque) → seis conexões neurais com os
  * episódios + painel de guias (capacete e links) → papel do Preço.
  * Os fatos são texto estável no DOM (heading + lista); a animação só revela.
  */
@@ -43,7 +43,7 @@ export default function Rules() {
           <div className="gj-fr__entry-light" aria-hidden="true"><i/><b/></div>
 
           <div ref={refs.viewport} className="gj-fr__viewport">
-            <svg ref={refs.wire} className="gj-fr__wire" aria-hidden="true"><path className="gj-fr__wire-line" /><circle className="gj-fr__spark" r="3" /></svg>
+            <svg ref={refs.wire} className="gj-fr__wire" aria-hidden="true">{rows.map((r, i) => <g key={i}><path className="gj-fr__wire-line" pathLength={1} /><circle className="gj-fr__wire-node" r="2.2" /></g>)}</svg>
             <ol ref={refs.track} className="gj-fr__track" aria-label={`${m.rules.t1} ${m.rules.t2}`}>
               {rows.map((r, i) => {
                 const v = RULE_VISUALS[i];
@@ -54,7 +54,6 @@ export default function Rules() {
                 const words = val.split(/\s+/).filter(Boolean);
                 return (
                   <li key={r.k} className="gj-fr__ep" data-ep={v?.id ?? i}>
-                    <span className="gj-fr__ghost" aria-hidden="true">{r.k}</span>
                     {img && <figure className="gj-fr__art" aria-hidden="true" data-layer="art" data-optical={optical ? '' : undefined} data-parts={parts ? '' : undefined}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="gj-fr__flat" src={img.src} srcSet={img.srcSet} sizes="(max-width: 700px) 86vw, 50vw" alt="" loading="lazy" decoding="async" width={1600} height={1200} />
@@ -82,7 +81,6 @@ export default function Rules() {
                 );
               })}
               <li className="gj-fr__ep gj-fr__guides" data-ep="guias">
-                <span className="gj-fr__ghost" aria-hidden="true">JET</span>
                 <div className="gj-fr__copy">
                   <h3>{m.rules.guidesTitle}</h3>
                   <p className="gj-rules__note">{m.rules.helmet}</p>

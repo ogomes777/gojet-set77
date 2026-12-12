@@ -2,7 +2,7 @@
 import { useEffect, type RefObject } from 'react';
 import { clamp, mix, ramp, isReduced } from '@/experience/motion';
 import { BUST } from '@/content/firstRide';
-import { breath, cardDepth, copyGlow, copyIn, firstRideTimeline, panelProgress, type FirstRideState } from './timeline';
+import { breath, copyGlow, firstRideTimeline, type FirstRideState } from './timeline';
 
 type Refs = {
   section: RefObject<HTMLElement | null>; runway: RefObject<HTMLDivElement | null>; stage: RefObject<HTMLDivElement | null>;
@@ -57,17 +57,9 @@ function portalOrigin(h2: HTMLElement, stage: DOMRect) {
   return { x: rect.left + (bxk - bx) - stage.left, y: baseline + (byk - by) - stage.top, r: best };
 }
 
-/** Caminho suave pelos centros dos visuais dos episódios (o "sinal" que sai do cérebro e percorre a galeria). */
-function wirePath(points: { x: number; y: number }[]) {
-  if (!points.length) return '';
-  let d = `M${points[0].x - 400},${points[0].y + 60} C${points[0].x - 200},${points[0].y + 60} ${points[0].x - 160},${points[0].y} ${points[0].x},${points[0].y}`;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1], b = points[i], dx = (b.x - a.x) * 0.5, sway = i % 2 ? -1 : 1;
-    d += ` C${a.x + dx},${a.y + sway * 120} ${b.x - dx},${b.y - sway * 120} ${b.x},${b.y}`;
-  }
-  const z = points[points.length - 1];
-  return d + ` C${z.x + 200},${z.y} ${z.x + 240},${z.y + 80} ${z.x + 460},${z.y + 80}`;
-}
+/** Six independent, reversible connections from the brain to the original rule renders. */
+const NODE_START = .375, NODE_END = .79, GUIDE_START = .805, GUIDE_FULL = .855;
+const nodeProgress = (p: number, i: number) => ramp(p, NODE_START + i * (NODE_END - NODE_START) / 6, NODE_START + (i + .82) * (NODE_END - NODE_START) / 6);
 
 export function useFirstRide(refs: Refs) {
   useEffect(() => {
@@ -95,18 +87,19 @@ export function useFirstRide(refs: Refs) {
       });
       return { art, pieces, w: 1, built: false };
     });
-    const line = wire.querySelector<SVGPathElement>('.gj-fr__wire-line')!;
-    const spark = wire.querySelector<SVGCircleElement>('.gj-fr__spark')!;
+    const lines = Array.from(wire.querySelectorAll<SVGPathElement>('.gj-fr__wire-line'));
+    const nodes = Array.from(wire.querySelectorAll<SVGCircleElement>('.gj-fr__wire-node'));
     const root = document.documentElement;
     const fine = matchMedia('(pointer: fine)');
     const reducedMq = matchMedia('(prefers-reduced-motion: reduce)');
 
     let raf = 0, alive = true, inView = false, loaded = false, primed = false;
-    let W = 0, H = 0, travel = 0, wireLen = 0, zoomMax = 42, cardW = 1;
+    let W = 0, H = 0, zoomMax = 42;
+    let endpoints: {x:number;y:number}[] = [];
+    let brain = {x:0,y:0,w:0};
     let origin = { x: 0, y: 0, r: 8 };
     /** Caixa do título com escala 1 (relativa ao palco): o portal escala a FONTE, não um bitmap, para ficar nítido. */
     let head = { x: 0, y: 0, w: 0, font: 100 }, zoomed = false;
-    let centers: number[] = [];
     // busto: quadro atual (giro) e inclinação (olhar para cima/baixo), ambos com inércia
     let yaw = FRONT, shown = -1, landed = -1, diveA = 0, settle = false, kSize = 1, pitch = 0, lastT = 0, lastScroll = scrollY, scrollV = 0;
     let pointer = { x: 0.5, y: 0.5, inside: false };
@@ -150,21 +143,14 @@ export function useFirstRide(refs: Refs) {
 
     const measure = () => {
       W = stage.clientWidth; H = stage.clientHeight;
-      cardW = cards[0]?.offsetWidth || 1;
       for (const sc of scenes) sc.w = sc.art?.clientWidth || 1;
-      centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-      // percurso = do 1º ao último painel centrado (a palavra de fundo vaza do card e não conta)
-      travel = cards.length ? Math.max(0, centers[centers.length - 1] - centers[0]) : 0;
-      const pts = cards.map((c) => {
-        const art = c.querySelector<HTMLElement>('.gj-fr__art') ?? c.querySelector<HTMLElement>('.gj-fr__links') ?? c;
-        return { x: c.offsetLeft + art.offsetLeft + art.offsetWidth / 2, y: art.offsetTop + art.offsetHeight * 0.55 };
-      });
-      const span = (cards.at(-1)?.offsetLeft ?? 0) + cardW + (cards[0]?.offsetLeft ?? 0);
-      wire.setAttribute('width', String(span)); wire.setAttribute('height', String(H));
-      wire.setAttribute('viewBox', `0 0 ${span} ${H}`);
-      const d = wirePath(pts); line.setAttribute('d', d);
-      wireLen = d ? line.getTotalLength() : 0;
-      line.style.strokeDasharray = `${wireLen} ${wireLen}`;
+      endpoints = cards.slice(0,6).map(c => ({
+        x: track.offsetLeft + c.offsetLeft - 8,
+        y: track.offsetTop + c.offsetTop + c.offsetHeight / 2
+      }));
+      wire.setAttribute('width', String(W)); wire.setAttribute('height', String(H));
+      wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      for (const line of lines) line.style.strokeDasharray = '1 1';
       unzoom(); h2.style.transform = 'none';
       const sr = stage.getBoundingClientRect(), hr = h2.getBoundingClientRect();
       head = { x: hr.left - sr.left, y: hr.top - sr.top, w: hr.width, font: parseFloat(getComputedStyle(h2).fontSize) || 100 };
@@ -190,17 +176,16 @@ export function useFirstRide(refs: Refs) {
       const vh = H * (portrait ? 0.86 : 1.22), vw = vh * BUST.aspect;
       const bx = BUST.brain.x * vw, by = BUST.brain.y * vh;
       const dv = s.dive * s.dive * (3 - 2 * s.dive);
-      // cena: busto central → na galeria recua para o fundo; no mergulho o cérebro nasce dentro do ponto final
-      // travelling: o busto está no fundo, então desliza devagar no sentido oposto ao da câmera e recua um pouco quando ela viaja
-      const truck = (s.track - 0.5) * (portrait ? 0.16 : 0.24);
-      let x = mix(W * 0.5, W * ((portrait ? 0.5 : 0.36) - truck), s.gallery);
-      let y = mix(H * (portrait ? 0.33 : 0.34), H * (portrait ? 0.27 : 0.36), s.gallery);
+      // The revealed bust keeps its original size and full exposure while shifting left.
+      const shift = ramp(s.p, .30, .385);
+      let x = mix(W * .5, W * (portrait ? .23 : .30), shift);
+      let y = H * (portrait ? .33 : .34);
       x = mix(x, origin.x, dv); y = mix(y, origin.y, dv);
-      // impulso: enquanto o ponto cresce, a câmera também avança no cérebro (acelera junto com o ponto); depois recua
-      const push = mix(0.7, 1, s.portal * s.portal);
-      let k = mix(1, portrait ? 1.05 : 1.18, s.gallery) * mix(1, (portrait ? 3.2 : 3) * push, dv) * (1 - s.move * 0.05);
-      y -= s.exit * H * 0.55; k *= 1 - s.exit * 0.12;
-      x += tiltS.x * W * 0.01; y += tiltS.y * H * 0.008;
+      const push = mix(.7, 1, s.portal * s.portal);
+      let k = mix(1, (portrait ? 3.2 : 3) * push, dv);
+      y -= s.exit * H * .55; k *= 1 - s.exit * .12;
+      x += tiltS.x * W * .006; y += tiltS.y * H * .005;
+      brain = {x, y, w: vw * k};
       // escala por TAMANHO (não por transform scale): vídeo e still são desenhados na resolução real da tela em todo
       // quadro; com scale() o navegador ampliava uma rasterização antiga (borrado) e só refazia ao parar a rolagem
       // fora do mergulho a escala varia pouco (galeria): mantém o tamanho e ajusta o resto por transform, sem relayout
@@ -208,7 +193,7 @@ export function useFirstRide(refs: Refs) {
       const fw = vw * kSize, fh = vh * kSize, sc = k / kSize;
       if (figure.dataset.w !== fw.toFixed(1)) { figure.dataset.w = fw.toFixed(1); figure.style.width = `${fw.toFixed(1)}px`; figure.style.height = `${fh.toFixed(1)}px`; }
       figure.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px,${(y - by * k).toFixed(1)}px,0)${sc !== 1 ? ` scale(${sc.toFixed(4)})` : ''}`;
-      figure.style.opacity = (s.figure * mix(1, portrait ? 0.26 : 0.43, s.gallery)).toFixed(3);
+      figure.style.opacity = s.figure.toFixed(3);
       // respiração (ombros sobem, peito expande) + olhar para cima/baixo com pivô no pescoço
       const b = breath(now / 1000);
       body.style.transformOrigin = `${(bx * kSize).toFixed(1)}px ${(fh * 0.52).toFixed(1)}px`;
@@ -221,10 +206,11 @@ export function useFirstRide(refs: Refs) {
      * No mergulho o rosto fica de frente (o quadro bate com o still em alta do cérebro).
      */
     const targetYaw = (s: FirstRideState) => {
-      const base = mix(FRONT, FRONT + (s.track - 0.5) * 56, s.gallery);
-      const hand = (pointer.inside ? (pointer.x - 0.5) * LAST * 0.9 : 0) + drag;
-      // dentro do ponto a cabeça fica de frente; assim que a câmera começa a recuar, o cursor/toque já respondem
-      return Math.max(0, Math.min(LAST, base + hand * (1 - ramp(s.dive, 0.5, 0.85))));
+      const shift = ramp(s.p, .30, .385);
+      const sway = Math.sin(Math.PI * 2 * ramp(s.p, .30, .385)) * 4;
+      const base = mix(FRONT, 16, shift) + sway;
+      const hand = (pointer.inside ? (pointer.x - .5) * LAST * .9 : 0) + drag;
+      return Math.max(0, Math.min(LAST, base + hand * mix(1,.12,shift) * (1 - ramp(s.dive,.5,.85))));
     };
     const targetPitch = (s: FirstRideState) => {
       // desktop: altura do cursor; toque: a própria rolagem do dedo (sem capturar o scroll)
@@ -240,7 +226,7 @@ export function useFirstRide(refs: Refs) {
       const m = mode();
       const reduced = m === 'reduced';
       const p = progress();
-      const s = firstRideTimeline(p, travel, reduced, zoomMax, entering());
+      const s = firstRideTimeline(p, 0, reduced, zoomMax, entering());
       section.dataset.phase = s.phase;
       if (section.dataset.tone !== s.tone) section.dataset.tone = s.tone;
       const st = section.style;
@@ -264,7 +250,7 @@ export function useFirstRide(refs: Refs) {
         unzoom(); cover.style.visibility = '';
         for (const el of [figure, body, track, wire, viewport]) el.style.transform = '';
         figure.style.width = figure.style.height = figure.style.opacity = '';
-        for (const c of cards) { c.style.transform = c.style.opacity = ''; c.removeAttribute('style'); c.inert = false; }
+        for (const c of cards) { c.style.transform = c.style.opacity = ''; c.removeAttribute('style'); c.removeAttribute('aria-hidden'); c.inert = false; }
         for (const sc of scenes) for (const pc of sc.pieces) { pc.el.style.transform = pc.el.style.opacity = ''; pc.last = ''; }
         return;
       }
@@ -303,51 +289,58 @@ export function useFirstRide(refs: Refs) {
         if (dive.dataset.a !== key) { dive.dataset.a = key; dive.style.opacity = key; dive.style.visibility = a > 0 ? 'visible' : 'hidden'; }
       }
 
-      // galeria: track medido + profundidade por painel; camadas (fundo, visual, texto) com paralaxes próprias
-      // câmera: gira para o lado da viagem e abre o quadro no meio do deslocamento; pousa reta em cada painel
-      viewport.style.transform = `translate3d(0,${(-s.exit * H * 0.34).toFixed(1)}px,0) perspective(${(W * 1.1).toFixed(0)}px) rotateY(${(-s.move * 4).toFixed(3)}deg) scale(${(1 - s.move * 0.07).toFixed(4)})`;
-      st.setProperty('--fr-move', s.move.toFixed(4));
-      st.setProperty('--fr-track', s.track.toFixed(4));
-      track.style.transform = wire.style.transform = `translate3d(${s.x.toFixed(1)}px,0,0)`;
+      // Static neural composition: the only progression is the scroll-driven reveal.
+      const guides = ramp(p, GUIDE_START, GUIDE_FULL);
+      const ruleFade = 1 - ramp(p, GUIDE_START - .012, GUIDE_START + .035);
+      const exitFade = 1 - ramp(p, .90, .95);
+      viewport.style.transform = `translate3d(0,${(-s.exit * H * .34).toFixed(1)}px,0)`;
+      st.setProperty('--fr-move','0'); st.setProperty('--fr-track','0');
+      track.style.transform = wire.style.transform = '';
       track.style.setProperty('--tx', tiltS.x.toFixed(3)); track.style.setProperty('--ty', tiltS.y.toFixed(3));
-      const centre = viewport.clientWidth / 2 - s.x;
-      const ep = Math.round(s.episode);
-      cards.forEach((c, i) => {
-        const d = (centers[i] - centre) / Math.max(1, cardW);
-        const k = cardDepth(d), glow = copyGlow(i - s.scan);
-        c.style.setProperty('--d', d.toFixed(3));
-        c.style.setProperty('--reveal', (k.reveal * (s.p < 0.7 ? s.gallery : 1)).toFixed(3));
-        c.style.setProperty('--glow-pos', glow.pos.toFixed(3));
-        c.style.setProperty('--glow', (glow.power * s.gallery).toFixed(3));
-        c.style.setProperty('--copy', copyIn(i, s.p, s.scan).toFixed(3));
-        c.style.transform = `translate3d(0,${((1 - s.gallery) * 60 + k.lift).toFixed(1)}px,0) perspective(1600px) rotateY(${k.rotate.toFixed(2)}deg) scale(${k.scale.toFixed(4)})`;
-        c.style.opacity = (k.alpha * s.gallery).toFixed(3);
-        const current = i === ep && s.gallery > 0.5;
-        c.toggleAttribute('data-current', current);
+      const scan = (p - NODE_START) / (NODE_END - NODE_START) * 6;
+      cards.forEach((c,i) => {
+        const A = i < 6 ? nodeProgress(p,i) : guides;
+        const reveal = i < 6 ? ramp(A,.34,.95) : guides;
+        const glow = copyGlow(i - scan);
+        const alpha = reveal * (i < 6 ? ruleFade : 1) * exitFade;
+        c.style.setProperty('--d','0');
+        c.style.setProperty('--reveal',reveal.toFixed(3));
+        c.style.setProperty('--copy',reveal.toFixed(3));
+        c.style.setProperty('--glow-pos',glow.pos.toFixed(3));
+        c.style.setProperty('--glow',(glow.power * .4).toFixed(3));
+        c.style.transform = `translate3d(0,${((1-reveal)*8).toFixed(1)}px,0)`;
+        c.style.opacity = alpha.toFixed(3);
+        c.toggleAttribute('data-current', i === 6 ? guides > .95 && exitFade > .5 : A > .5 && A < 1 && ruleFade > .5);
+        c.inert = i === 6 ? guides < .95 || exitFade < .5 : false;
+        c.setAttribute('aria-hidden', String(alpha < .01));
         const sc = scenes[i];
         if (sc.pieces.length) {
-          // montagem: começa ao entrar pela direita e termina um pouco antes do painel pousar (nada ainda voando na leitura); o 1º painel monta com a entrada da galeria
-          const A = i === 0 ? ramp(s.p, 0.335, 0.405) : clamp((s.scan - i + 0.72) / 0.6);
-          // montada: volta para o quadro único idêntico (sem costura entre peças, menos camadas na GPU)
-          const built = A >= 0.999;
-          if (sc.built !== built) { sc.built = built; sc.art?.toggleAttribute('data-built', built); if (built) for (const pc of sc.pieces) pc.last = ''; }
+          const built = A >= .999;
+          if (sc.built !== built) { sc.built = built; sc.art?.toggleAttribute('data-built',built); if (built) for (const pc of sc.pieces) pc.last = ''; }
           if (!built) for (const pc of sc.pieces) {
-            // acelera e encaixa (ímã): quase nada de tempo meio alinhado ao lado do próprio encaixe
-            const a = clamp((A - pc.from) / (pc.ground ? 0.45 : 0.5)), e = a * a, r = 1 - e;
+            const a = clamp((A-pc.from)/(pc.ground ? .45 : .5)), e = a*a, r = 1-e;
             const key = pc.ground ? a.toFixed(3) : e.toFixed(4);
             if (key === pc.last) continue;
             pc.last = key;
             if (pc.ground) { pc.el.style.opacity = a.toFixed(3); continue; }
-            pc.el.style.transform = r < 1e-4 ? '' : `translate3d(${(pc.dx * sc.w * r).toFixed(1)}px,${(pc.dy * sc.w * r).toFixed(1)}px,0) rotate(${(pc.rot * r).toFixed(2)}deg) scale(${(1 + (pc.s0 - 1) * r).toFixed(4)})`;
-            pc.el.style.opacity = Math.min(1, a * 1.8).toFixed(3);
+            pc.el.style.transform = r < 1e-4 ? '' : `translate3d(${(pc.dx*sc.w*r).toFixed(1)}px,${(pc.dy*sc.w*r).toFixed(1)}px,0) rotate(${(pc.rot*r).toFixed(2)}deg) scale(${(1+(pc.s0-1)*r).toFixed(4)})`;
+            pc.el.style.opacity = Math.min(1,a*1.8).toFixed(3);
           }
         }
       });
-      rail.forEach((r, i) => r.style.setProperty('--on', (clamp(1 - Math.abs(s.episode - i)) * s.gallery).toFixed(3)));
-      const drawn = wireLen * clamp(s.track * 1.02 + 0.01);
-      line.style.strokeDashoffset = String(wireLen - drawn);
-      if (wireLen) { const pt = line.getPointAtLength(drawn); spark.setAttribute('cx', pt.x.toFixed(1)); spark.setAttribute('cy', pt.y.toFixed(1)); }
-      wire.style.opacity = s.gallery.toFixed(3);
+      // Each path starts on the right half of the visible brain and terminates at its own row.
+      lines.forEach((line,i) => {
+        const target = endpoints[i]; if (!target) return;
+        const a = nodeProgress(p,i), x = brain.x + brain.w * .045, y = brain.y + (i-2.5)*brain.w*.009;
+        const endX = target.x, endY = target.y, dx = Math.max(12,endX-x);
+        const d = `M ${x.toFixed(1)} ${y.toFixed(1)} C ${(x+dx*.38).toFixed(1)} ${y.toFixed(1)} ${(endX-dx*.28).toFixed(1)} ${endY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+        line.setAttribute('d',d);
+        line.style.strokeDashoffset = String(1-a);
+        line.style.opacity = String(a > 0 ? (.44 + .36 * Math.sin(Math.PI*a)) : 0);
+        const node=nodes[i]; if(node){node.setAttribute('cx',String(endX));node.setAttribute('cy',String(endY));node.style.opacity=String(ramp(a,.8,1));}
+      });
+      wire.style.opacity = String(ruleFade * exitFade);
+      rail.forEach((r,i)=>r.style.setProperty('--on',(i<6 ? nodeProgress(p,i)*ruleFade : guides).toFixed(3)));
 
       // laço contínuo só enquanto há algo vivo na tela (busto respirando ou paralaxe assentando)
       const settling = settle || Math.abs(tilt.x - tiltS.x) + Math.abs(tilt.y - tiltS.y) > 0.002; settle = false;
@@ -386,7 +379,7 @@ export function useFirstRide(refs: Refs) {
       const i = cards.indexOf(li);
       const span = runway.offsetHeight - stage.offsetHeight;
       const top = runway.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + panelProgress(i) * span, behavior: 'instant' as ScrollBehavior });
+      scrollTo({ top: top + (i === 6 ? GUIDE_FULL : NODE_START + (i + .9) * (NODE_END - NODE_START) / 6) * span, behavior: 'instant' as ScrollBehavior });
     };
 
     /** Toque: o cartão de vidro acompanha o dedo que passa sobre os guias (sem capturar o scroll). */
