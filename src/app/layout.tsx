@@ -4,6 +4,7 @@ import '@/styles/base.css';
 import '@/styles/header.css';
 import '@/styles/sections.css';
 import '@/styles/finale.css';
+import '@/styles/previews.css';
 import '@/styles/cities.css';
 import '@/styles/first-ride.css';
 import { PREFS_BOOT } from '@/i18n/boot';

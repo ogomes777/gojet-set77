@@ -9,6 +9,7 @@ import { track } from '@/lib/analytics';
 import BrandMark from './BrandMark';
 import WheelMacro from './WheelMacro';
 import OfficialScooterMotion from './OfficialScooterMotion';
+import Previews from './Previews';
 
 /** Contact: the approved scooter asset travels through the scene, followed by the existing footer. */
 export default function JetFinale() {
@@ -33,6 +34,8 @@ export default function JetFinale() {
       set('--front', smooth(0.48, 0.66, p));
       set('--foot', smooth(0.58, 0.79, p));
       set('--glow', smooth(0.63, 0.84, p));
+      set('--preview-entry', reduced() ? 1 : smooth(.90,.98,p));
+      const gate=el.querySelector<HTMLButtonElement>('[data-previews-gate]');if(gate)gate.disabled=!reduced()&&p<.96;
       // Two joined sweeps keep the highlight alive, and the same progress yields the same frame in reverse.
       set('--contact-glow', reduced() ? 1 : p < .30 ? smooth(.12,.30,p) : 1-smooth(.30,.49,p));
       set('--copy-a', reduced() ? 1 : smooth(0.12, 0.28, p) * (1 - smooth(0.43, 0.54, p)));
@@ -114,6 +117,7 @@ export default function JetFinale() {
             <p className="jf__credits">{m.footer.credits}</p>
             <p className="jf__concept">{fmt(m.meta.concept, { date: fmtDate(CHECKED_AT, lang) })} <a href={SITE} target="_blank" rel="noopener noreferrer">{m.footer.official} ↗</a></p>
           </div>
+          <Previews/>
         </footer>
       </div>
     </div>
