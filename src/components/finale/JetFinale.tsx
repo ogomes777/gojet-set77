@@ -26,7 +26,7 @@ export default function JetFinale({act}:{act:'contact'|'footer'}) {
       raf = 0;
       void now;
       const vh = innerHeight, r = el.getBoundingClientRect();
-      const local=clamp((vh-r.top)/r.height);
+      const local=clamp((vh-r.top)/(contact?r.height:Math.max(1,vh*.9)));
       const p=reduced() ? (contact ? .33 : .82) : contact ? local*.36 : .44+local*.56;
       const set = (k: string, v: number) => { const s = v.toFixed(4); if (el.style.getPropertyValue(k) !== s) el.style.setProperty(k, s); };
       set('--rise', smooth(0.02, 0.29, p));

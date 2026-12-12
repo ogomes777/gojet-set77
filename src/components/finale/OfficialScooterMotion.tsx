@@ -9,33 +9,38 @@ export default function OfficialScooterMotion(){
  const host=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null);
  useEffect(()=>{
   const el=host.current,v=video.current,section=el?.closest<HTMLElement>('.gj-finale-tail');if(!el||!v||!section)return;
-  const gallery=section.querySelector<HTMLElement>('#previews'),faq=section.querySelector<HTMLElement>('#ajuda'),footer=section.querySelector<HTMLElement>('#rodape');if(!gallery||!faq||!footer)return;
+  const faq=section.querySelector<HTMLElement>('#ajuda'),footer=section.querySelector<HTMLElement>('#rodape');if(!faq||!footer)return;
   const clamp=(x:number)=>Math.max(0,Math.min(1,x));
   const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
   const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
-  let frame=0,opacity=0,nearFooter=false;
+  let frame=0,opacity=0,nearFaq=false;
   const safari=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Android/.test(navigator.userAgent));
   const sources=safari?[...files.mov,...files.webm]:[...files.webm,...files.mov];
   const mq=matchMedia('(prefers-reduced-motion: reduce)');let visible=false,index=-1,disposed=false;
   const reduced=()=>mq.matches||document.documentElement.dataset.motion==='reduced';
-  const active=()=>visible&&!document.hidden&&!reduced()&&nearFooter&&opacity>.03;
-  const next=()=>{if(disposed||!active())return;el.dataset.videoReady='false';if(++index>=sources.length)return;v.src=sources[index];v.load();void v.play().catch(()=>{});};
-  const sync=()=>{if(disposed)return;if(active()){if(index<0)next();else if(index<sources.length&&v.paused)void v.play().catch(()=>{});else if(v.readyState>=2)el.dataset.videoReady='true';}else{v.pause();el.dataset.videoReady='false';}};
+  const active=()=>visible&&!document.hidden&&!reduced()&&nearFaq&&opacity>.01;
+  const next=()=>{if(disposed||!nearFaq)return;el.dataset.videoReady='false';if(++index>=sources.length)return;v.src=sources[index];v.preload='auto';v.load();if(active())void v.play().catch(()=>{});};
+  const sync=()=>{if(disposed)return;if(nearFaq&&visible&&!reduced()&&index<0)next();if(active()){if(index<sources.length&&v.paused)void v.play().catch(()=>{});else if(index<sources.length&&v.readyState>=2)el.dataset.videoReady='true';}else{v.pause();if(reduced())el.dataset.videoReady='false';}};
   const ready=()=>{if(active())el.dataset.videoReady='true';};
   const fail=()=>{el.dataset.videoReady='false';next();};
   const draw=()=>{frame=0;
-    const h=innerHeight,w=section.clientWidth,base=section.getBoundingClientRect(),g=gallery.getBoundingClientRect(),q=faq.getBoundingClientRect(),f=footer.getBoundingClientRect();
-    const gp=clamp(-g.top/Math.max(1,g.height-h));
-    const entry=smooth((gp-.58)/.30), crossing=smooth((h-q.top)/(h*.90)), final=smooth((h-f.top)/(h*.90));
+    const h=innerHeight,w=section.clientWidth,base=section.getBoundingClientRect(),q=faq.getBoundingClientRect(),f=footer.getBoundingClientRect();
     const mobile=w<=860;
-    // One continuous path, in document coordinates. No clipping at the FAQ/footer boundary.
-    const width=mix(mix(Math.min(w*.40,h*.68),Math.min(w*(mobile ? .32:.24),h*.38),crossing),Math.min(w*(mobile ? .66:.50),h*(mobile ? .48:.80)),final);
-    const x=mix(mix(w*.78,w*(mobile ? .84:.87),crossing),w*(mobile ? .72:.73),final);
-    const centerY=mix(mix(h*.35,h*.52,entry),h*(mobile ? .30:.48),final);
-    const localY=Math.max(0,Math.min(section.offsetHeight-h,-base.top))+centerY-width/2;
-    opacity=reduced()?0:entry*(mobile?mix(1,.18,crossing*(1-final)):mix(1,.65,crossing*(1-final)));
-    nearFooter=final>.85;
-    el.style.width=width+'px';el.style.transform='translate3d('+(x-width/2)+'px,'+localY+'px,0)';el.style.opacity=String(opacity);
+    // The scooter starts only when the FAQ enters the viewport. Its position and
+    // partial turn are derived from scroll, never from accumulated scroll deltas.
+    const entry=smooth((h*.82-q.top)/(h*.60));
+    const approach=smooth((h*.85-f.top)/(h*.85));
+    const initialWidth=Math.min(w*(mobile ? .32 : .25),h*.42);
+    const finalWidth=Math.min(w*(mobile ? .62 : .50),h*(mobile ? .46 : .80));
+    const width=mix(initialWidth,finalWidth,approach);
+    const x=mix(w*(mobile ? .85 : .86),w*(mobile ? .72 : .73),approach);
+    const centerY=mix(mix(h*.13,h*.46,entry),h*(mobile ? .29 : .48),approach);
+    const localY=Math.max(0,Math.min(Math.max(0,section.offsetHeight-h),-base.top))+centerY-width/2;
+    opacity=reduced()?0:entry*mix(mobile ? .48 : .88,1,approach);
+    nearFaq=q.top<h*1.25;
+    const turn=(1-approach)*mix(-19,-7,entry);
+    el.style.width=width+'px';el.style.transform='translate3d('+(x-width/2)+'px,'+localY+'px,0)';
+    el.style.setProperty('--tail-turn',turn+'deg');el.style.opacity=String(opacity);
     sync();
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};

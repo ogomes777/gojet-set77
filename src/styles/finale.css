@@ -241,8 +241,8 @@ html[data-motion='reduced'] .jf-b .jf__logo-orbit .gj-logo b{animation:none}
 
 /* Independent final chapters: retain the original wheel and footer assets, but split their scroll acts. */
 .jf--contact{height:185svh}
-.jf--footer{height:180svh}
-@media(max-width:860px){.jf--contact{height:190svh}.jf--footer{height:170svh}}
+.jf--footer{height:auto;min-height:100svh}
+@media(max-width:860px){.jf--contact{height:190svh}.jf--footer{height:auto}}
 html[data-motion=reduced] :is(.jf--contact,.jf--footer){height:auto}
 html[data-motion=reduced] .jf--contact .jf__stage{min-height:0}
 @media(prefers-reduced-motion:reduce){.jf--contact,.jf--footer{height:auto}.jf--contact .jf__stage,.jf--footer .jf__stage{position:relative;height:auto;min-height:100svh}.jf--contact .jf-a{position:relative;top:auto;transform:none;max-width:none;padding:100px 0 40px;opacity:1}.jf--footer .jf-b{position:relative;inset:auto;min-height:100svh;opacity:1}}
@@ -262,3 +262,10 @@ html[data-theme=dark] .jf--contact .jf__stage{background:linear-gradient(180deg,
 .gj-finale-tail:has(.gj-previews__viewer) .gj-tail-scooter{visibility:hidden}
 html[data-motion=reduced] .gj-tail-scooter{display:none}
 @media(prefers-reduced-motion:reduce){.gj-tail-scooter{display:none}}
+
+/* End the landing at the actual footer content. No empty pinned tail. */
+.jf--footer .jf__stage{position:relative;top:auto;height:auto;min-height:100svh;overflow:visible;display:flow-root}
+.jf--footer .jf-b{position:relative;inset:auto;min-height:100svh;box-sizing:border-box;overflow:visible;padding-bottom:clamp(76px,12svh,130px)}
+.jf--footer .jf__giant--b{max-width:100%;overflow:hidden;pointer-events:none}
+.gj-tail-scooter :is(img,video){transform:perspective(1000px) rotateY(var(--tail-turn,0deg));transform-origin:center}
+@media(max-width:860px){.jf--footer .jf-b{padding-bottom:max(24px,env(safe-area-inset-bottom));min-height:100svh}.jf--footer .jf__foot{position:static}}
