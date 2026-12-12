@@ -68,6 +68,10 @@ export default function Product() {
       // Visual reveal is independent of the parked/interactive threshold.
       const controls=reduced?1:ramp(p,.87,.93);
       el.style.setProperty('--product-controls',String(controls));
+      // Fade during the physical departure of the sticky stage, not the clamped
+      // inspection timeline. The bottom-left marker stays legible until it fades.
+      const markerExit=reduced?0:1-(1-ramp(p,.955,1)*.72)*(1-ramp(1-r.bottom/Math.max(1,stage.offsetHeight),0,.045));
+      el.style.setProperty('--product-rotation-alpha',String(controls*(1-markerExit)));
       el.dataset.controlsVisible=String(controls>.001);
       el.dataset.inspect=String(inspection.current>.99);
       if(flowLink.current)flowLink.current.inert=inspection.current<.99;
