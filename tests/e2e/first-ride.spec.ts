@@ -93,6 +93,6 @@ test('crystal entrance is reversible and dissolves before the gallery', async ({
   const entry=await exposure(.21); const calm=await exposure(.38);
   expect(entry.blue).toBeGreaterThan(.85);expect(calm.blue).toBeCloseTo(0);expect(calm.clear).toBeCloseTo(1);
   const back=await exposure(.21);expect(back.blue).toBeCloseTo(entry.blue,1);
-  await expect(page.locator('[data-ep=idade] [data-part=plate]')).toHaveAttribute('data-src',/crystal\.svg$/);
-  await expect(page.locator('[data-ep=velocidade] [data-part=panel]')).toHaveAttribute('data-src',/crystal\.svg$/);
+  await expect(page.locator('[data-ep=idade] [data-part=plate]')).toHaveCount(0);
+  await expect(page.locator('[data-ep=velocidade] [data-part=panel]')).toHaveAttribute('data-src',/instrument\.svg$/);
 });

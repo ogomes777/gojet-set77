@@ -4,56 +4,43 @@
     "h": 1200,
     "parts": [
       {
-        "id": "plate",
-        "file": "/first-ride/parts/rule-01-age--crystal.svg",
-        "file800": "/first-ride/parts/rule-01-age--crystal.svg",
-        "x": 285,
-        "y": 190,
-        "w": 1050,
-        "h": 660,
-        "depth": 0.8,
-        "order": 1,
-        "bytes": 0,
-        "bytes800": 0
-      },
-      {
         "id": "1",
-        "file": "/first-ride/parts/rule-01-age--1.webp",
-        "file800": "/first-ride/parts/rule-01-age--1-800.webp",
+        "file": "/first-ride/parts/rule-01-age--sculpted-1.svg",
+        "file800": "/first-ride/parts/rule-01-age--sculpted-1.svg",
         "x": 398,
         "y": 294,
         "w": 212,
         "h": 430,
         "depth": 1,
-        "order": 2,
-        "bytes": 8944,
-        "bytes800": 4506
+        "order": 0,
+        "bytes": 2011,
+        "bytes800": 2011
       },
       {
         "id": "8",
-        "file": "/first-ride/parts/rule-01-age--8.webp",
-        "file800": "/first-ride/parts/rule-01-age--8-800.webp",
+        "file": "/first-ride/parts/rule-01-age--sculpted-8.svg",
+        "file800": "/first-ride/parts/rule-01-age--sculpted-8.svg",
         "x": 612,
         "y": 294,
         "w": 322,
         "h": 462,
         "depth": 0.4396,
-        "order": 3,
-        "bytes": 22112,
-        "bytes800": 10412
+        "order": 1,
+        "bytes": 2684,
+        "bytes800": 2684
       },
       {
         "id": "+",
-        "file": "/first-ride/parts/rule-01-age--plus.webp",
-        "file800": "/first-ride/parts/rule-01-age--plus-800.webp",
+        "file": "/first-ride/parts/rule-01-age--sculpted-plus.svg",
+        "file800": "/first-ride/parts/rule-01-age--sculpted-plus.svg",
         "x": 924,
         "y": 390,
         "w": 324,
         "h": 324,
         "depth": 0,
-        "order": 4,
-        "bytes": 9654,
-        "bytes800": 4930
+        "order": 2,
+        "bytes": 2021,
+        "bytes800": 2021
       }
     ]
   },
@@ -212,42 +199,16 @@
       },
       {
         "id": "panel",
-        "file": "/first-ride/parts/rule-03-speed--crystal.svg",
-        "file800": "/first-ride/parts/rule-03-speed--crystal.svg",
+        "file": "/first-ride/parts/rule-03-speed--instrument.svg",
+        "file800": "/first-ride/parts/rule-03-speed--instrument.svg",
         "x": 436,
         "y": 126,
         "w": 808,
         "h": 532,
         "depth": 0.1604,
         "order": 4,
-        "bytes": 27118,
-        "bytes800": 14292
-      },
-      {
-        "id": "20",
-        "file": "/first-ride/parts/rule-03-speed--20.webp",
-        "file800": "/first-ride/parts/rule-03-speed--20-800.webp",
-        "x": 682,
-        "y": 280,
-        "w": 332,
-        "h": 222,
-        "depth": 0.1358,
-        "order": 5,
-        "bytes": 7372,
-        "bytes800": 4398
-      },
-      {
-        "id": "km/h",
-        "file": "/first-ride/parts/rule-03-speed--kmh.webp",
-        "file800": "/first-ride/parts/rule-03-speed--kmh-800.webp",
-        "x": 768,
-        "y": 512,
-        "w": 160,
-        "h": 64,
-        "depth": 0.0837,
-        "order": 6,
-        "bytes": 2350,
-        "bytes800": 1318
+        "bytes": 3423,
+        "bytes800": 3423
       }
     ],
     "ground": {
