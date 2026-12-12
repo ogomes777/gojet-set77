@@ -757,3 +757,19 @@ html[data-theme=dark] .gj-ticket__stubbody .gj-ticket__copy:focus-visible{outlin
 @media(max-width:480px){.gj-ticket__stubbody .gj-ticket__copy{min-height:48px;padding:9px 4px;font-size:10px;letter-spacing:0}.gj-ticket__copy-content{flex-direction:column;gap:4px}}
 html[data-motion=reduced] .gj-ticket__copy,html[data-motion=reduced] .gj-ticket__copy-light{transition:none!important;animation:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.gj-ticket__copy,.gj-ticket__copy-light{transition:none!important;animation:none!important;transform:none!important}}
+
+
+/* Compact source-check seal: not an account or brand certification. */
+.gj-ticket .gj-promo__code{display:flex;align-items:center;gap:clamp(6px,1vw,12px);flex-wrap:wrap}
+.gj-ticket__verified{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:30px;height:30px;padding:2px;color:#fff;text-decoration:none;touch-action:manipulation;transition:transform .28s var(--ease-ui),filter .28s;filter:drop-shadow(0 2px 3px #2059ac40)}
+.gj-ticket__verified svg{width:100%;height:100%;overflow:visible}
+.gj-ticket__verified-shape{fill:#2059ac;stroke:#8acaff;stroke-width:.8;stroke-linejoin:round}
+.gj-ticket__verified-check{stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.gj-ticket__verified::after{content:"";position:absolute;inset:4px;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at 30% 18%,#e0f4ff80,transparent 63%);mix-blend-mode:screen}
+.gj-ticket__verified:is(:hover,:focus-visible){transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 0 8px #4ca8ff95)}
+.gj-ticket__verified:active{transform:scale(.94)}
+.gj-ticket__verified:focus-visible{outline:2px solid #2778cf;outline-offset:3px;border-radius:50%}
+html[data-theme=dark] .gj-ticket__verified-shape{fill:#347ed2;stroke:#a5dcff}
+@media(max-width:480px){.gj-ticket .gj-promo__code{gap:5px}.gj-ticket__verified{width:24px;height:24px}}
+html[data-motion=reduced] .gj-ticket__verified{transition:none;transform:none!important}
+@media(prefers-reduced-motion:reduce){.gj-ticket__verified{transition:none;transform:none!important}}

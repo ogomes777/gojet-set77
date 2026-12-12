@@ -80,7 +80,7 @@ export default function Price(){
       <div className="gj-ticket__main">
        <div className="gj-ticket__top"><p className="gj-promo__badge">{fmt(m.promo.badge,{pct:PROMO.percent})}</p></div>
        <div className="gj-ticket__body"><h3>{m.promo.t}</h3>
-        <div className="gj-promo__code"><code aria-label={PROMO.code} data-blur={blur}>{PROMO.code}</code></div>
+        <div className="gj-promo__code"><code aria-label={PROMO.code} data-blur={blur}>{PROMO.code}</code><a className="gj-ticket__verified" href={PROMO.page} target="_blank" rel="noopener noreferrer" aria-label={fmt(m.promo.checked,{date:checked})+' '+m.promo.page} title={fmt(m.promo.checked,{date:checked})}><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path className="gj-ticket__verified-shape" d="M16 2.5 20 5.3 24.8 5.7 26.5 10.2 30 13.7 28.5 18.4 29 23.2 24.6 25.5 21.8 29.3 16 28 10.2 29.3 7.4 25.5 3 23.2 3.5 18.4 2 13.7 5.5 10.2 7.2 5.7 12 5.3Z"/><path className="gj-ticket__verified-check" d="m10 16 4 4 8-9"/></svg></a></div>
         <div className="gj-ticket__terms"><p>{fmt(m.promo.terms,{code:PROMO.code,pct:PROMO.percent,rides:PROMO.rides,cap:PROMO.capBRL,days:PROMO.days,acts:fmtNum(PROMO.activations,lang)})}</p><p className="gj-fine">{m.promo.how}</p><p className="gj-fine">{fmt(m.promo.checked,{date:checked})} <a className="gj-link" href={guideHref(PROMO.page)} target="_blank" rel="noopener noreferrer">{m.promo.page} ↗</a></p></div>
        </div>
       </div>
