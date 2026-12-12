@@ -255,7 +255,7 @@ html[data-theme=dark] .jf--contact .jf__stage{background:linear-gradient(180deg,
 .gj-finale-tail{position:relative;isolation:isolate;background:var(--gj-paper);overflow:visible}
 .jf--contact .jf__stage{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--gj-paper) 65%,#dbeaf8) 35%,var(--gj-paper) 100%)}
 html[data-theme=dark] .jf--contact .jf__stage{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--gj-paper) 65%,#193758) 35%,var(--gj-paper) 100%)}
-.gj-finale-contact:has(.jf--contact) .gj-sky{mask-image:linear-gradient(to bottom,#000 0%,#000 65%,transparent 100%)}
+.gj-finale-contact:has(.jf--contact) .gj-sky{mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 65%,transparent 100%)}
 .gj-tail-scooter{position:absolute;left:0;top:0;aspect-ratio:1;z-index:2;pointer-events:none;opacity:0;will-change:transform,opacity;display:grid;place-items:center;filter:none}
 .gj-finale-tail .gj-faq-end{z-index:3;background:transparent}
 .gj-finale-tail .gj-finale-footer{z-index:1}
