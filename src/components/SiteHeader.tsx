@@ -8,6 +8,7 @@ import { waLink } from '@/content/jet';
 import GoJetLogo from './GoJetLogo';
 import MenuIdentity from './MenuIdentity';
 import HeaderRasterLogo from './HeaderRasterLogo';
+import { gameCopy } from '@/game/copy';
 import { LANGS, initPrefs, setLang, setTheme, useLang, useM, useTheme, type Lang } from '@/i18n';
 
 const SECTIONS = ['produto', 'uso', 'cidades', 'preco', 'ajuda', 'contato'] as const;
@@ -163,6 +164,7 @@ export default function SiteHeader() {
         <div className="sfm__inner">
           <div className="sfm__top">
             <span className="sfm__logo"><GoJetLogo /></span>
+            <a className="sfm__flow-link" href="/play">GOJET FLOW <span>{gameCopy(lang).play} ↗</span></a>
             <button ref={closeBtn} type="button" className="sfh__burger sfh__burger--x" data-closing={closing ? 'true' : undefined} onClick={closeWithSpin} autoFocus aria-label={m.header.close}><span className="sfm__close-glyph" aria-hidden="true"><i /><i /></span></button>
           </div>
           <nav className="sfm__nav" aria-label={m.header.nav}>
